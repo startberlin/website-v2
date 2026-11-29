@@ -18,7 +18,7 @@ Every page also follows the [SEO and AI-search contract](docs/SEO.md). Register 
 
 ## Local setup
 
-Use Node.js 22.23.4 or newer within the 22.x release line and pnpm 11.25.0. Package engines, CI and Vercel use Node.js 22. Deployment checks compare the actual runtime major with the CI runtime before assigning domains. Install with the pinned pnpm lockfile, then create a private local configuration:
+Use Node.js 22.23.5 or newer within the 22.x release line and pnpm 11.25.0. Package engines, CI and Vercel use Node.js 22. Deployment checks compare the actual runtime major with the CI runtime before assigning domains. Install with the pinned pnpm lockfile, then create a private local configuration:
 
 ```sh
 pnpm install --frozen-lockfile
