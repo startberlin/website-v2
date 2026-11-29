@@ -1,191 +1,105 @@
 ---
 import LegalLayout from '../layouts/LegalLayout.astro';
+import { jobboardMetricsState } from '../lib/jobboard/api';
 import { pageSeo } from '../lib/seo/pages';
 
-// Text migrated from website-raw/legal/privacy.html on 5 October 2026.
-// Hosting and service disclosures need reconciliation with the selected V2 host before release.
+export const prerender = false;
+Astro.response.headers.set('Cache-Control', 'no-store');
+const jobboardMeasurement = jobboardMetricsState() === 'configured';
 ---
 
 <LegalLayout title={['Privacy', 'Policy']} seo={pageSeo('/privacy-policy')}>
-	<section class="legal-chapter">
-		<h2>1. Data protection at a glance</h2>
+	<section class="legal-chapter" aria-labelledby="controller">
+		<h2 id="controller">Who is responsible</h2>
+		<p>START Berlin e.V. is the controller for the processing described in this notice under the EU General Data Protection Regulation (GDPR).</p>
+		<p>START Berlin e.V.<br />Luisenstraße 53<br />c/o HU-Gründerhaus<br />10117 Berlin, Germany<br /><a href="mailto:vorstand@start-berlin.com">vorstand@start-berlin.com</a></p>
+	</section>
+
+	<section class="legal-chapter" aria-labelledby="hosting-privacy">
+		<h2 id="hosting-privacy">Hosting and website delivery</h2>
+		<p>We host this website with Vercel Inc., 440 N Barranca Avenue #4133, Covina, CA 91723, USA. When you request a page, Vercel processes technical information such as your IP address, browser information, requested address, request time and response status. Where your browser sends it, this can include the referring address. We need this information to serve the website over HTTPS, troubleshoot errors and protect the service from abuse. Our legal basis is our legitimate interest in operating a secure and reliable website under Article 6(1)(f) GDPR.</p>
+		<p>Vercel's technical logs are kept according to the retention settings for the relevant service and log type. We may retain records needed to investigate a specific incident for as long as that investigation or any resulting legal claim requires. Preview deployments can also load Vercel's toolbar for preview and collaboration features. See <a href="https://vercel.com/legal/privacy-notice">Vercel's privacy notice</a> and <a href="https://vercel.com/docs/logs/runtime#limits">runtime log retention periods</a>.</p>
+		<p>The public website runs without advertising or analytics cookies set by START. The embedded calendar and the separately hosted forms may use their own cookies or similar technologies. Under section 25 TDDDG, device storage or access generally requires consent unless an exception applies, for example when it is strictly necessary for a service you explicitly request.</p>
+	</section>
+
+	<section class="legal-chapter" aria-labelledby="contact-privacy">
+		<h2 id="contact-privacy">Contact and membership applications</h2>
 		<div class="legal-section">
-			<h3>General information</h3>
-			<p>The following information provides a simple overview of what happens to your personal data when you visit this website. Personal data is any data that can be used to identify you personally. Detailed information on the subject of data protection can be found in our data protection declaration listed below this text.</p>
+			<h3>Contacting us</h3>
+			<p>When you contact us, we use your name, contact details, message and any other information you provide to route and answer your enquiry. The contact form also asks about the topic of your message. The relevant START team handles the enquiry. We use <a href="https://cloud.google.com/terms/cloud-privacy-notice">Google Workspace</a> for email. If your enquiry concerns a contract with you or steps you request before entering one, Article 6(1)(b) GDPR applies. For other enquiries, our legitimate interest in responding and handling follow-up is the basis under Article 6(1)(f) GDPR.</p>
+			<p>We keep enquiries while we handle them and as long as we need the correspondence for follow-up or to meet legal obligations. You can email us at <a href="mailto:vorstand@start-berlin.com">vorstand@start-berlin.com</a>.</p>
 		</div>
 		<div class="legal-section">
-			<h3>data collection on this website</h3>
-			<div class="legal-paragraph">
-				<h4>Who is responsible for the data collection on this website?</h4>
-				<p>Data processing on this website is carried out by the website operator. Its contact details can be found in the section &#x27;Responsible body START Berlin&#x27; in this privacy policy.</p>
-			</div>
-			<div class="legal-paragraph">
-				<h4>How do we collect your data?</h4>
-				<p>On the one hand, your data is collected when you provide it to us. This can be, for example data that you enter in a contact form. Other data is collected automatically or with your consent by our IT systems when you visit the website. systems when you visit the website. This is primarily technical data (e.g. internet browser, operating system or time of the of the page view). This data is collected automatically as soon as you enter this website.</p>
-			</div>
-			<div class="legal-paragraph">
-				<h4>Why do we use your data?</h4>
-				<p>Some of the data is collected to ensure that the website is provided without errors. Other data may be used to analyse your user behaviour. If contracts can be concluded or initiated via the website can be concluded or initiated via the website, the transmitted data will also be processed for contract offers, orders or other order enquiries.</p>
-			</div>
-			<div class="legal-paragraph">
-				<h4>Your rights</h4>
-				<p>You have the right to receive information free of charge at any time about the origin, recipient and purpose of your stored personal data at any time. You also have the right to request the rectification or deletion of this data. If you have given your consent to data processing, you can revoke this consent at any time for the future. You also have the right, under certain circumstances to request the restriction of the processing of your personal data under certain circumstances. Furthermore, you have the right to lodge a complaint with the competent supervisory authority.</p>
-			</div>
+			<h3>Applying to join START Berlin</h3>
+			<p>When applications are open, we use the information in your application, such as contact details, study information and your answers to the application questions, to assess your application, organise interviews and tell you the outcome. The recruiting team reviews applications. We process required information to take steps at your request before a possible membership agreement under Article 6(1)(b) GDPR. We need the required fields to consider your application.</p>
+			<p>We keep application information for the selection process and any necessary follow-up. If you join, we keep the information we need to administer your membership. We may retain records longer where needed to comply with legal obligations or handle legal claims.</p>
 		</div>
 		<div class="legal-section">
-			<h3>Analysis tools and tools from third-party providers</h3>
-			<p>When you visit this website, your surfing behaviour may be statistically evaluated. This is mainly done with so-called analysis programmes. Detailed information on these analysis programmes can be found in the following privacy policy.</p>
+			<h3>Hosted forms</h3>
+			<p>Our contact and membership application forms at forms.start-berlin.com are hosted by Tally BV in Belgium. Tally processes your responses on our behalf and stores form responses in Europe. See <a href="https://tally.so/help/privacy-policy">Tally's privacy notice</a> and <a href="https://tally.so/help/data-processing-agreement">Tally's data processing agreement</a>.</p>
+			<p>The hosted forms can load Google Tag Manager and Google Ads tags, PostHog and Simple Analytics. Depending on the service and its settings, these tools can process page visits, device or browser information and interactions with the form for usage or conversion measurement. Optional measurement requires consent under Article 6(1)(a) GDPR and, where the tool stores or accesses information on your device, section 25(1) TDDDG. See the privacy information from <a href="https://policies.google.com/privacy">Google</a>, <a href="https://posthog.com/privacy">PostHog</a> and <a href="https://www.simpleanalytics.com/privacy-policy">Simple Analytics</a>.</p>
 		</div>
 	</section>
-	<section class="legal-chapter">
-		<h2>2. HOSTING</h2>
-		<div class="legal-section">
-			<p>We host the content of our website with the following provider:</p>
-		</div>
-		<div class="legal-section">
-			<h3>webflow</h3>
-			<p>The provider is Webflow, Inc, 398 11th Street, 2nd Floor, San Francisco, CA 94103, USA (hereinafter referred to as Webflow). When you visit our website, Webflow records various log files including your IP addresses.</p>
-			<p>Webflow is a tool for creating and hosting websites. Webflow stores cookies or other recognition technologies that are required to display the page, to provide certain website functions and to ensure security (necessary cookies).</p>
-			<p>Details can be found in Webflow&#x27;s privacy policy: <a href="https://webflow.com/legal/eu-privacy-policy" target="_blank" rel="noopener noreferrer">https://webflow.com/legal/eu-privacy-policy</a>.</p>
-			<p>The use of Webflow is based on Art. 6 para. 1 lit. f GDPR. We have a legitimate interest in displaying our website as reliably as possible. If a corresponding consent has been requested, the processing is carried out exclusively on the basis of Art. 6 para. 1 lit. a GDPR and § 25 para. 1 TDDDG, insofar as the consent includes the storage of cookies or access to information in the user&#x27;s terminal device (e.g. device fingerprinting) within the meaning of the TDDDG. Consent can be revoked at any time.</p>
-			<p>Data transfer to the USA is based on the standard contractual clauses of the EU Commission. Details can be found here: <a href="https://webflow.com/legal/eu-privacy-policy" target="_blank" rel="noopener noreferrer">https://webflow.com/legal/eu-privacy-policy</a>.</p>
-			<p>The company is certified in accordance with the &#x27;EU-US Data Privacy Framework&#x27; (DPF). The DPF is an agreement between the European Union and the USA that is intended to ensure compliance with European data protection standards for data processing in the USA. Every company certified under the DPF undertakes to comply with these data protection standards. Further information on this can be obtained from the provider at the following link: <a href="https://www.dataprivacyframework.gov/participant/6365" target="_blank" rel="noopener noreferrer">https://www.dataprivacyframework.gov/participant/6365</a>.</p>
-			<div class="legal-paragraph">
-				<h4>Data processing agreement</h4>
-				<p>We have concluded a data processing agreement (DPA) for the use of the above-mentioned service. This is a contract prescribed by data protection law, which guarantees that it processes the personal data of our website visitors only in accordance with our instructions and in compliance with the GDPR.</p>
-			</div>
-		</div>
+
+	<section class="legal-chapter" aria-labelledby="events-privacy">
+		<h2 id="events-privacy">Events on Luma</h2>
+		<p>We embed the public START Berlin events calendar from Luma Labs, Inc., USA. When the calendar loads, your browser connects to Luma and sends technical information such as your IP address and browser details. Luma may use cookies or similar technologies in the calendar. Our legitimate interest in making public event information available is the basis for processing needed to display the calendar under Article 6(1)(f) GDPR.</p>
+		<p>If you register for one of our events on Luma, Luma shares your registration details, such as your name, email address and any answers you provide, with the START event team. We use these details to manage places and contact participants about the event. The legal basis is Article 6(1)(b) GDPR for registration and attendance, and Article 6(1)(f) GDPR for our legitimate interest in organising and following up on the event. We keep registration information while needed for those purposes or for applicable legal obligations.</p>
+		<p>Luma hosts data in the United States. Its <a href="https://luma.com/dpa">data processing agreement</a> provides for EU standard contractual clauses where it processes registration information on our behalf and no adequacy decision applies. Luma's <a href="https://luma.com/privacy-policy">privacy policy</a> describes how it handles data for its own services.</p>
 	</section>
-	<section class="legal-chapter">
-		<h2>3. General Information and Mandatory Disclosures</h2>
-		<div class="legal-section">
-			<h3>data protection</h3>
-			<p>The operators of these pages take the protection of your personal data very seriously. We treat your personal data confidentially and in accordance with the statutory data protection regulations and this privacy policy.</p>
-			<p>When you use this website, various personal data is collected. Personal data is data that can be used to identify you personally. This privacy policy explains what data we collect and what we use it for. It also explains how and for what purpose this is done.</p>
-			<p>We would like to point out that data transmission over the Internet (e.g. when communicating by e-mail) may be subject to security vulnerabilities. Complete protection of data against access by third parties is not possible.</p>
-		</div>
-		<div class="legal-section">
-			<h3>DATA CONTROLLER</h3>
-			<p>START Berlin e.V.<br />Luisenstraße 53<br />c/o HU-Gründerhaus<br />10117 Berlin<br /><br />Email: <a href="mailto:vorstand@start-berlin.com">vorstand@start-berlin.com</a></p>
-			<p>The controller is the natural or legal person who alone or jointly with others determines the purposes and means of the processing of personal data (e.g. names, email addresses, etc.).</p>
-		</div>
-		<div class="legal-section">
-			<h3>storage duration</h3>
-			<p>Unless a more specific storage period has been specified in this privacy policy, your personal data will remain with us until the purpose for data processing no longer applies. If you assert a justified request for deletion or revoke your consent to data processing, your data will be deleted unless we have other legally permissible reasons for storing your personal data (e.g. retention periods under tax or commercial law); in the latter case, the deletion will take place after these reasons no longer apply.</p>
-		</div>
-		<div class="legal-section">
-			<h3>General information on the legal basis for data processing on this website</h3>
-			<p>If you have consented to data processing, we process your personal data on the basis of Art. 6 para. 1 lit. a GDPR or Art. 9 para. 2 lit. a GDPR, insofar as special categories of data are processed in accordance with Art. 9 para. 1 GDPR. In the event of express consent to the transfer of personal data to third countries, data processing is also carried out on the basis of Art. 49 para. 1 lit. a GDPR. If you have consented to the storage of cookies or access to information in your end device (e.g. via device fingerprinting), the data processing is also carried out on the basis of Section 25 (1) TDDDG. Consent can be revoked at any time. If your data is required for the fulfilment of a contract or for the implementation of pre-contractual measures, we process your data on the basis of Art. 6 para. 1 lit. b GDPR. Furthermore, we process your data if this is necessary to fulfil a legal obligation on the basis of Art. 6 para. 1 lit. c GDPR. Data processing may also be carried out on the basis of our legitimate interest in accordance with Art. 6 para. 1 lit. f GDPR. Information on the relevant legal bases in each individual case is provided in the following paragraphs of this privacy policy.</p>
-		</div>
-		<div class="legal-section">
-			<h3>Recipients of personal data</h3>
-			<p>As part of our business activities, we work together with various external organisations. In some cases, it is also necessary to transfer personal data to these external organisations. We only pass on personal data to external bodies if this is necessary for the fulfilment of a contract, if we are legally obliged to do so (e.g. passing on data to tax authorities), if we have a legitimate interest in the transfer in accordance with Art. 6 para. 1 lit. f GDPR or if another legal basis permits the transfer of data. When using processors, we only pass on our customers&#x27; personal data on the basis of a valid contract for order processing. In the case of joint processing, a joint processing agreement is concluded.</p>
-		</div>
-		<div class="legal-section">
-			<h3>withdrawal of consent</h3>
-			<p>Many data processing operations are only possible with your express consent. You can withdraw your consent at any time. The legality of the data processing carried out until the revocation remains unaffected by the revocation.</p>
-		</div>
-		<div class="legal-section">
-			<h3>Right to object to the collection of data in special cases and to direct marketing (Art. 21 GDPR)</h3>
-			<p>IF THE DATA PROCESSING IS BASED ON ART. 6 ABS. 1 LIT. E OR F GDPR, YOU HAVE THE RIGHT TO OBJECT TO THE PROCESSING OF YOUR PERSONAL DATA AT ANY TIME ON GROUNDS RELATING TO YOUR PARTICULAR SITUATION; THIS ALSO APPLIES TO PROFILING BASED ON THESE PROVISIONS. THE RESPECTIVE LEGAL BASIS ON WHICH PROCESSING IS BASED CAN BE FOUND IN THIS PRIVACY POLICY. IF YOU OBJECT, WE WILL NO LONGER PROCESS YOUR PERSONAL DATA CONCERNED UNLESS WE CAN DEMONSTRATE COMPELLING LEGITIMATE GROUNDS FOR THE PROCESSING WHICH OVERRIDE YOUR INTERESTS, RIGHTS AND FREEDOMS OR THE PROCESSING SERVES THE ESTABLISHMENT, EXERCISE OR DEFENCE OF LEGAL CLAIMS (OBJECTION PURSUANT TO ART. 21 PARA. 1 GDPR).</p>
-			<p>IF YOUR PERSONAL DATA ARE PROCESSED FOR THE PURPOSE OF DIRECT MARKETING, YOU HAVE THE RIGHT TO OBJECT AT ANY TIME TO THE PROCESSING OF PERSONAL DATA CONCERNING YOU FOR THE PURPOSE OF SUCH MARKETING; THIS ALSO APPLIES TO PROFILING INSOFAR AS IT IS RELATED TO SUCH DIRECT MARKETING. IF YOU OBJECT, YOUR PERSONAL DATA WILL SUBSEQUENTLY NO LONGER BE USED FOR THE PURPOSE OF DIRECT MARKETING (OBJECTION PURSUANT TO ART. 21 PARA. 2 GDPR).</p>
-		</div>
-		<div class="legal-section">
-			<h3>Right to lodge a complaint with the competent supervisory authority</h3>
-			<p>In the event of violations of the GDPR, data subjects have the right to lodge a complaint with a supervisory authority, in particular in the Member State of their habitual residence, place of work or place of the alleged violation. The right to lodge a complaint is without prejudice to any other administrative or judicial remedies.</p>
-		</div>
-		<div class="legal-section">
-			<h3>Right to Data Portability</h3>
-			<p>You have the right to have data that we process automatically on the basis of your consent or in fulfilment of a contract handed over to you or to a third party in a commonly used, machine-readable format. If you request the direct transfer of the data to another controller, this will only take place if it is technically feasible.</p>
-		</div>
-		<div class="legal-section">
-			<h3>Information, correction and deletion</h3>
-			<p>Within the framework of the applicable legal provisions, you have the right at any time to free information about your stored personal data, its origin and recipient and the purpose of the data processing and, if necessary, a right to correction or deletion of this data. You can contact us at any time if you have further questions on the subject of personal data.</p>
-		</div>
-		<div class="legal-section">
-			<h3>Right to restriction of processing</h3>
-			<p>You have the right to request the restriction of the processing of your personal data. You can contact us at any time to do this. The right to restriction of processing exists in the following cases:</p>
-			<ul>
-				<li>
-					<p>If you dispute the accuracy of your personal data stored by us, we generally need time to check this. For the duration of the review, you have the right to request that the processing of your personal data be restricted.</p>
-				</li>
-				<li>
-					<p>If the processing of your personal data was/is unlawful, you can request the restriction of data processing instead of erasure.</p>
-				</li>
-				<li>
-					<p>If we no longer need your personal data, but you need it for the exercise, defence or assertion of legal claims, you have the right to request the restriction of the processing of your personal data instead of its erasure.</p>
-				</li>
-				<li>
-					<p>If you have lodged an objection in accordance with Art. 21 (1) GDPR, a balance must be struck between your interests and ours. As long as it has not yet been determined whose interests prevail, you have the right to request the restriction of the processing of your personal data.</p>
-				</li>
-			</ul>
-			<p>If you have restricted the processing of your personal data, this data - apart from its storage - may only be processed with your consent or for the establishment, exercise or defence of legal claims or for the protection of the rights of another natural or legal person or for reasons of important public interest of the European Union or of a Member State.</p>
-		</div>
-		<div class="legal-section">
-			<h3>SSL/TLS Encryption</h3>
-			<p>This site uses SSL or TLS encryption for security reasons and to protect the transmission of confidential content, such as orders or enquiries that you send to us as the site operator. You can recognise an encrypted connection by the fact that the address line of the browser changes from &#x27;http://&#x27; to &#x27;https://&#x27; and by the lock symbol in your browser line.</p>
-			<p>If SSL or TLS encryption is activated, the data you transmit to us cannot be read by third parties.</p>
-		</div>
-	</section>
-	<section class="legal-chapter">
-		<h2>4. data collection on this website</h2>
-		<div class="legal-section">
-			<h3>cookies</h3>
-			<p>Our Internet pages use so-called &quot;cookies&quot;. Cookies are small data packets and do not harm your do no damage to your end device. They are either stored temporarily for the duration of a session (session cookies) or permanently (permanent cookies) on your end device. Session cookies are automatically deleted at the end of your visit. Permanent cookies remain stored on your end device until you delete them yourself or they are automatically deleted by your web browser.</p>
-			<p>Cookies may originate from us (first-party cookies) or from third-party companies (so-called third-party cookies). Third-party cookies enable the integration of certain services from third-party companies within websites (e.g. cookies for processing payment services).</p>
-			<p>Cookies have various functions. Many cookies are technically necessary, as certain website functions would not work without them (e.g. the shopping cart function or the display of videos). Other cookies can be used to evaluate user behavior or for advertising purposes.</p>
-			<p>Cookies that are required to carry out the electronic communication process, to provide certain functions that you have requested (e.g. for the shopping cart function) or to optimize the website (e.g. cookies to measure the web audience) (necessary cookies) are stored on the basis of Art. 6 para. 1 lit. f GDPR, unless another legal basis is specified. The website operator has a legitimate interest in the storage of necessary cookies for the technically error-free and optimized provision of its services. If consent to the storage of cookies and comparable recognition technologies has been requested, the processing is carried out exclusively on the basis of this consent (Art. 6 para. 1 lit. a GDPR and § 25 para. 1 TDDDG); the consent can be revoked at any time.</p>
-			<p>You can set your browser so that you are informed about the setting of cookies and only allow cookies in individual cases, exclude the acceptance of cookies for certain cases or in general and activate the automatic deletion of cookies when closing the browser. If cookies are deactivated, the functionality of this website may be restricted.</p>
-			<p>You can find out which cookies and services are used on this website in this privacy policy.</p>
-		</div>
-		<div class="legal-section">
-			<h3>server log files</h3>
-			<p>The provider of the pages automatically collects and stores information in so-called server log files, which your browser automatically transmits to us. These are</p>
-			<ul>
-				<li>
-					<p>Browser type/version</p>
-				</li>
-				<li>
-					<p>OS</p>
-				</li>
-				<li>
-					<p>Referrer URL</p>
-				</li>
-				<li>
-					<p>Hostname</p>
-				</li>
-				<li>
-					<p>Time of request</p>
-				</li>
-				<li>
-					<p>IP address</p>
-				</li>
-			</ul>
-			<p>This data is not merged with other data sources.</p>
-			<p>This data is collected on the basis of Art. 6 para. 1 lit. f GDPR. The website operator has a legitimate interest in the technically error-free presentation and optimization of its website. The server log files must be recorded for this purpose.</p>
-		</div>
-		<div class="legal-section">
-			<h3>contact form</h3>
-			<p>If you send us inquiries via the contact form, your details from the inquiry form, including the contact details you provide there, will be stored by us for the purpose of processing the inquiry and in the event of follow-up questions. We will not pass on this data without your consent.</p>
-			<p>This data is processed on the basis of Art. 6 para. 1 lit. b GDPR if your request is related to the performance of a contract or is necessary for the implementation of pre-contractual measures. In all other cases, the processing is based on our legitimate interest in the effective processing of the inquiries addressed to us (Art. 6 para. 1 lit. f GDPR) or on your consent (Art. 6 para. 1 lit. a GDPR) if this has been requested; consent can be revoked at any time.</p>
-			<p>We will retain the data you provide on the contact form until you request its deletion, revoke your consent for its storage, or the purpose for its storage no longer pertains (e.g. after fulfilling your request). Mandatory statutory provisions - in particular retention periods - remain unaffected.</p>
-		</div>
-		<div class="legal-section">
-			<h3>REQUESTS VIA email, phone, fax</h3>
-			<p>If you contact us by e-mail, telephone or fax, we will store and process your inquiry, including all personal data (name, inquiry), for the purpose of processing your request. We will not pass on this data without your consent.</p>
-			<p>This data is processed on the basis of Art. 6 para. 1 lit. b GDPR if your request is related to the performance of a contract or is necessary for the implementation of pre-contractual measures. In all other cases, the processing is based on our legitimate interest in the effective processing of the inquiries addressed to us (Art. 6 para. 1 lit. f GDPR) or on your consent (Art. 6 para. 1 lit. a GDPR) if this has been requested; consent can be revoked at any time.</p>
-			<p>The data you send to us via contact requests will remain with us until you ask us to delete it, revoke your consent to storage or the purpose for data storage no longer applies (e.g. after your request has been processed). Mandatory statutory provisions - in particular statutory retention periods - remain unaffected.</p>
-		</div>
-	</section>
+
 	<section class="legal-chapter" aria-labelledby="newsletter-privacy">
-		<h2 id="newsletter-privacy">Newsletter</h2>
-		<p>We use your email address to send you a confirmation link when you request the START Berlin newsletter and application updates. The link expires after 24 hours. Once you confirm, we add your address to our newsletter list. Resend processes your email address and subscription preferences for confirmation, newsletter delivery and unsubscribe requests.</p>
-		<p>You can withdraw your consent at any time through the unsubscribe link in each newsletter. We use your unsubscribe preference to honour your request. For questions about your data, email <a href="mailto:vorstand@start-berlin.com">vorstand@start-berlin.com</a>. See <a href="https://resend.com/legal/privacy-policy">Resend's privacy policy</a>.</p>
+		<h2 id="newsletter-privacy">Newsletter and application updates</h2>
+		<p>When you sign up, we use your email address to send a confirmation link that expires after 24 hours. We add your address to the newsletter list once you confirm. You then receive the newsletter and updates about membership applications, subject to your preferences. The basis is your consent under Article 6(1)(a) GDPR. Resend (Plus Five Five, Inc., USA) processes your email address, subscription preferences and email delivery information on our behalf.</p>
+		<p>The sign-up form uses the same temporary network-address hashing described under <a href="#jobboard-privacy">Jobboard</a> to protect against automated requests. Our legitimate interest in preventing misuse is the basis under Article 6(1)(f) GDPR.</p>
+		<p>Our email sending domain has Resend's open and click tracking enabled. An image in the email can report an open when it loads. Links can go through Resend's servers, which record clicks, including on the confirmation link. Resend can associate these interactions with the email sent to you. Optional engagement measurement requires separate consent under Article 6(1)(a) GDPR and, where applicable, section 25(1) TDDDG. We use the confirmation itself to record your subscription choice.</p>
+		<p>We keep your active subscription while you want to receive these emails. You can withdraw consent at any time using the unsubscribe link in a newsletter. We may retain the opt-out and proof of consent for as long as needed to honour your choice or document compliance. See <a href="https://resend.com/legal/privacy-policy">Resend's privacy policy</a> and <a href="https://resend.com/legal/dpa">data processing addendum</a>.</p>
 	</section>
-	<section class="legal-chapter">
+
+	<section class="legal-chapter" aria-labelledby="jobboard-privacy">
+		<h2 id="jobboard-privacy">Jobboard</h2>
 		<div class="legal-section">
-			<p>Source: <a href="https://www.e-recht24.de" target="_blank" rel="noopener noreferrer">https://www.e-recht24.de</a></p>
+			<h3>Browsing roles and request counts</h3>
+			<p>You can browse roles without a START account. Request counts are generated on our server without cookies, browser storage identifiers or advertising trackers. The hosting and security processing described above still applies.</p>
+			{jobboardMeasurement ? <>
+				<p>We count requests for the jobs list and open role pages, and redirects to application and sharing services. Daily totals help us understand which listings people open and which links they follow. Our legitimate interest in measuring use without visitor profiles is the basis under Article 6(1)(f) GDPR. We skip requests with a Do Not Track or a Global Privacy Control signal, and exclude recognised bots and prefetch requests.</p>
+				<p>For each counted request, the website sends our internal Cockpit system the event type, time, website surface, listing ID where relevant, and a predefined source category or sharing channel. The measurement data excludes visitor identifiers, IP addresses, search text, full URLs and referrers. Each event has its own ID to prevent double counting. Scheduled maintenance removes these IDs after 48 hours and keeps daily totals for 13 calendar months.</p>
+			</> : <p>Jobboard request measurement is off on this deployment. No browsing events are sent to Cockpit.</p>}
+		</div>
+		<div class="legal-section">
+			<h3>Submitting a role</h3>
+			<p>We use the company and job details, business contact details and permission to publish supplied by you or your company's representative to review the listing and coordinate publication. This can include discussing a referral-based fee. Submissions go to our private Cockpit review queue. We publish approved company and listing information. The contact details in the private contact fields stay in the review system.</p>
+			<p>We rely on our legitimate interest in reviewing submissions and coordinating listings under Article 6(1)(f) GDPR. If you personally request a contract, Article 6(1)(b) GDPR applies to the steps needed to prepare it. The required contact and listing fields allow us to review and follow up on a submission. We retain the information while needed for review, publication or the agreed relationship, and as required to meet legal retention obligations.</p>
+			<p>To limit automated abuse, we use a hidden form field and temporarily count requests using a hash of the network address. The rate-limit window lasts 15 minutes, after which the entry expires and is cleared during cleanup. Our legal basis for these controls is our legitimate interest in protecting the service under Article 6(1)(f) GDPR.</p>
+		</div>
+		<div class="legal-section">
+			<h3>Job applications and sharing</h3>
+			<p>The Apply link takes you to the employer's application destination. Your documents go to the employer or its application provider, whose privacy information applies. START's measurement ends at the redirect to the application destination. Sharing on WhatsApp or LinkedIn takes you to those services. Copying a link takes place locally in your browser.</p>
 		</div>
 	</section>
-	<p class="legal-related">For details about job listings and employer submissions, see our <a href="/jobs/privacy">jobboard privacy notice</a>.</p>
+
+	<section class="legal-chapter" aria-labelledby="public-profiles">
+		<h2 id="public-profiles">People featured on the website and external links</h2>
+		<p>We display member names, photos and association roles, and in some cases biographies and professional contact links. We obtain the information from the people featured, our association records and public professional profiles. We use it to introduce our team, make contact channels available and present our association's activities. We rely on consent where obtained (Article 6(1)(a) GDPR) or on our legitimate interest in presenting the association where that interest is not overridden by the rights of the person featured (Article 6(1)(f) GDPR). Information remains public while needed for that purpose. Tell us if it needs updating or if you want to exercise your rights.</p>
+		<p>Our social media and partner links take you to other websites when you follow them. The destination's privacy notice applies to its processing.</p>
+	</section>
+
+	<section class="legal-chapter" aria-labelledby="recipients-transfers">
+		<h2 id="recipients-transfers">Recipients, international transfers and retention</h2>
+		<p>Personal data is available to START team members who need it for the purpose described and to the service providers involved. We may also disclose it where a legal obligation requires this or where necessary to establish, exercise or defend a legal claim.</p>
+		<p>Some providers process data outside the European Economic Area, including in the United States. Transfers to recipients certified under the EU-U.S. Data Privacy Framework, such as Resend, can be covered by the EU adequacy decision under Article 45 GDPR. Where that decision does not cover a transfer, provider agreements such as <a href="https://vercel.com/legal/dpa">Vercel's data processing addendum</a> set out safeguards including the EU standard contractual clauses under Article 46 GDPR. Contact us for the safeguards applicable to your data or a copy of the relevant clauses.</p>
+		<p>Unless a specific period or criterion is given above, we keep personal data only as long as necessary for the purpose for which we collected it. We may retain records longer where required by law or needed for legal claims.</p>
+	</section>
+
+	<section class="legal-chapter" aria-labelledby="privacy-rights">
+		<h2 id="privacy-rights">Your rights</h2>
+		<div class="legal-section">
+			<p>Under the GDPR, you can request access to and a copy of your personal data, correction of inaccurate data, deletion or restriction of processing. You can request portability where we process your data by automated means on the basis of consent or a contract. You can withdraw consent at any time with effect for the future.</p>
+			<p>To exercise your rights, email <a href="mailto:vorstand@start-berlin.com">vorstand@start-berlin.com</a>. You can also complain to a data protection authority, including in the country of your usual residence or workplace or where you believe an infringement occurred. Our local authority is the <a href="https://www.datenschutz-berlin.de/buergerinnen-und-buerger/rechte/beschwerderecht/">Berlin Commissioner for Data Protection and Freedom of Information</a>.</p>
+		</div>
+		<div class="legal-section">
+			<h3>Right to object under Article 21 GDPR</h3>
+			<p>You can object at any time to processing based on legitimate interests on grounds relating to your particular situation. We will stop that processing unless we demonstrate compelling grounds that override your interests, rights and freedoms, or the processing is needed for legal claims. You can object to direct marketing at any time, including related profiling. In that case, we will stop using your personal data for direct marketing.</p>
+		</div>
+	</section>
 </LegalLayout>

@@ -39,6 +39,7 @@ export async function smoke(base, { commit = null, tree = null, jobs = 'optional
   for (const [path, destination] of [
     ['/legal/legal-notice.html', '/legal-notice'],
     ['/legal/privacy.html', '/privacy-policy'],
+    ['/jobs/privacy', '/privacy-policy#jobboard-privacy'],
     ...legacyCampaignRedirects,
   ]) {
     const response = await get(path, [301]);
