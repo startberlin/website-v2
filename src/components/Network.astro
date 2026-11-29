@@ -1,9 +1,9 @@
 ---
 import SectionHeading from './SectionHeading.astro';
+import { startNetworkCities } from '../data/start-network';
 
-// Shared across the START Network; content matches startmunich.de.
 const stats = [
-	{ value: '22', label: 'Cities' },
+	{ value: `${startNetworkCities.count}${startNetworkCities.suffix}`, label: startNetworkCities.label },
 	{ value: '17', label: 'Countries' },
 	{ value: '+1800', label: 'Members' },
 ];
@@ -79,7 +79,7 @@ const toneFor = (city: string, index: number) =>
 			</div>
 
 			<div class="network__cities">
-				<ul class="network__city-list" aria-label="START Network cities">
+				<ul class="network__city-list" aria-label="Selected START Network cities">
 					{
 						[...cities, ...cities].map((city, index) => (
 							<li
