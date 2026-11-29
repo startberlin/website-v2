@@ -5,6 +5,7 @@ import startupVisitsPhoto from '../assets/events/startup-visits.jpg';
 import vcVisitsPhoto from '../assets/events/vc-visits.jpg';
 import workshopsPhoto from '../assets/events/workshops.jpg';
 // START Berlin's own event graphics, also used as the Luma covers; rights confirmed by the page owner.
+import hackathonGraphic from '../assets/events/past/2026-11-28-start-hackathon.webp';
 import qontoGraphic from '../assets/events/past/2026-10-21-qonto.jpg';
 import foundersTalkGraphic from '../assets/events/past/2026-10-19-founders-talk.jpg';
 import runGraphic from '../assets/events/past/2026-10-18-5k-run.jpg';
@@ -102,8 +103,17 @@ export const pastEvents = {
 	linkLabel: 'View past public events on Luma',
 };
 
+export const startHackathon: PastEvent = {
+	title: 'START Berlin x IBM x ICEYE Hackathon',
+	date: '2026-11-28',
+	location: 'Berlin',
+	url: 'https://luma.com/i50c46oh',
+	graphic: hackathonGraphic,
+};
+
 // Selected events, newest first, as published on Luma.
 export const pastEventList: PastEvent[] = [
+	startHackathon,
 	{
 		title: 'Qonto x START Berlin',
 		date: '2026-10-21',

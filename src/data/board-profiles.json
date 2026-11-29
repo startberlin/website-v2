@@ -88,8 +88,14 @@
 		"projects": []
 	},
 	"Tobias Burger": {
-		"introduction": "Tobias is Head of Partnerships at START Berlin. He studies Business Management and Entrepreneurship at CODE University of Applied Sciences. He works in Revenue Operations at Superchat. He previously led the SpaceZ team in the national CanSat competition.",
+		"introduction": "Tobias is Head of Partnerships at START Berlin. He studies Business Management and Entrepreneurship at CODE University of Applied Sciences. He works in Revenue Operations at Superchat. He is the founder of drebbellabs.com. He previously led the SpaceZ team in the national CanSat competition.",
 		"experience": [
+			{
+				"title": "Founder",
+				"organisation": "drebbellabs.com",
+				"url": "https://drebbellabs.com",
+				"period": "Oct 2026 - present"
+			},
 			{
 				"title": "Revenue Operations",
 				"organisation": "Superchat"

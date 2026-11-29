@@ -1,6 +1,7 @@
 import groupPicture from '../assets/member-journey/start-group-picture.jpg';
 import heroPhoto from '../assets/join/team-four.jpg';
 import { departments, memberStories, type MemberStory } from './member-journey';
+import { startNetworkCities } from './start-network';
 
 // About Us page content. Member quotes are approved Member Stories, quoted verbatim
 // from src/data/member-journey.ts; department summaries quote one sentence of each
@@ -41,8 +42,8 @@ export const community = {
 	photo: { src: groupPicture, alt: 'START Berlin members in navy team shirts posing and laughing together' },
 };
 
-// One sentence per department, chosen from its approved text for a consistent "we"
-// voice and length. The build fails if a sentence no longer appears verbatim.
+// Each card opens with a sentence from its approved department text.
+// The build fails if that sentence no longer appears verbatim.
 const summaries: Record<string, string> = {
 	events: 'We create opportunities for students to connect with founders, investors, and fellow entrepreneurs, turning ideas into meaningful experiences.',
 	growth: 'We create content for our social and marketing channels and build the brand and visual identity, with the aim of growing our community of members and partners.',
@@ -56,7 +57,13 @@ export const departmentSummaries = departments.map((department) => {
 	if (!summary || !department.paragraphs.some((paragraph) => paragraph.includes(summary))) {
 		throw new Error(`The About Us summary for ${department.name} must quote its approved department text`);
 	}
-	return { id: department.id, name: department.name, summary };
+	return {
+		id: department.id,
+		name: department.name,
+		summary: department.id === 'people'
+			? `${summary} We organise social events and trips that bring STARTies together.`
+			: summary,
+	};
 });
 
 export const organisation = {
@@ -75,11 +82,9 @@ export const network = {
 		'START began in 1996 as a student initiative at the University of St. Gallen and has grown into a network of chapters across Europe and Latin America, including START Global.',
 		'Members exchange ideas across chapters and meet at international events like the START Summit. After their active seasons they stay part of it: alumni find co-founders and investors, mentor new STARTies and open doors for the next batch.',
 	],
-	// Shown with the shared CommunityStats tiles. 22 cities plus the START Global
-	// chapter make 23 chapters; countries and members match the homepage Network section.
 	stats: [
 		{ count: 23, label: 'Chapters' },
-		{ count: 22, label: 'Cities' },
+		startNetworkCities,
 		{ count: 17, label: 'Countries' },
 		{ count: 1800, suffix: '+', label: 'Members' },
 	],
