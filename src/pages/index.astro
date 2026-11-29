@@ -7,7 +7,7 @@ import SectionHeading from '../components/SectionHeading.astro';
 import CommunityStats from '../components/CommunityStats.astro';
 import HomeAudiences from '../components/HomeAudiences.astro';
 import FeaturedPartner from '../components/FeaturedPartner.astro';
-import MembershipBenefits from '../components/MembershipBenefits.astro';
+import PhotoCardStack from '../components/PhotoCardStack.astro';
 import HomeEvents from '../components/HomeEvents.astro';
 import HomeDepartments from '../components/HomeDepartments.astro';
 import MemberStories from '../components/MemberStories.astro';
@@ -17,6 +17,7 @@ import workingTogether from '../assets/home/working-together.jpg';
 import langdockVisit from '../assets/member-journey/langdock-visit.jpg';
 import { pageSeo } from '../lib/seo/pages';
 
+const showFeaturedPartner = false;
 const stats = [
 	{ count: 13, label: 'Years in Berlin' },
 	{ count: 500, suffix: '+', label: 'Members in Berlin' },
@@ -69,14 +70,14 @@ const benefits = [
 
 		<HomeAudiences />
 
-		<FeaturedPartner />
+		{showFeaturedPartner && <FeaturedPartner />}
 
-		<MembershipBenefits
+		<PhotoCardStack
 			id="membership-benefits"
 			headingId="home-why-join-heading"
 			title={['What you get as a', 'member']}
 			lead="Open to students at any university in Berlin or Potsdam."
-			benefits={benefits}
+			cards={benefits}
 		/>
 
 		<HomeEvents />

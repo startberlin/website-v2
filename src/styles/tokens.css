@@ -111,6 +111,7 @@
 	--space-32: 8rem;
 	--space-40: 10rem;
 	--layout-page: 80rem;
+	--layout-photo-stack: 1120px;
 	--layout-reading: 44rem;
 	--layout-form: 52rem;
 	--layout-lead: 32rem;
@@ -163,6 +164,9 @@
 	--duration-ui: 200ms;
 	--duration-panel: 300ms;
 	--duration-image: 500ms;
+	--duration-card-entrance: 900ms;
+	--duration-card-entrance-compact: 800ms;
+	--ease-card-entrance: cubic-bezier(0.28, 0.2, 0.26, 1);
 	--duration-slideshow: 2000ms;
 	--duration-announcement: 95s;
 	--duration-city-list: 20s;

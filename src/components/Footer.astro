@@ -8,6 +8,7 @@ interface Props {
 }
 
 const { donationUrl } = Astro.props;
+const showDonate = false;
 const currentPath = Astro.url.pathname.replace(/\/+$/, '');
 const legalLinks = [
 	{ label: 'Legal Notice', href: '/legal-notice' },
@@ -25,13 +26,15 @@ const socials = [
 	<NewsletterSignup photo={currentPath === '' ? homeNewsletterPhoto : undefined} />
 	<div class="footer__details page-container">
 		<div class="footer__row">
-			<div class="footer__donation" id="footer-donation-status">
-				{donationUrl ? (
-					<a class="text-action footer__text-link" href={donationUrl} target="_blank" rel="noopener noreferrer">Donate</a>
-				) : (
-					<button class="text-action footer__text-link" type="button" disabled>Donate</button>
-				)}
-			</div>
+			{showDonate && (
+				<div class="footer__donation" id="footer-donation-status">
+					{donationUrl ? (
+						<a class="text-action footer__text-link" href={donationUrl} target="_blank" rel="noopener noreferrer">Donate</a>
+					) : (
+						<button class="text-action footer__text-link" type="button" disabled>Donate</button>
+					)}
+				</div>
+			)}
 			<nav class="footer__legal" aria-label="Legal">
 				{legalLinks.map(({ label, href }) => (
 					<a class="text-action footer__text-link" href={href} aria-current={currentPath === href ? 'page' : undefined}>{label}</a>
