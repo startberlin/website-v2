@@ -143,12 +143,7 @@ const faqs: { question: string; answer: string }[] = [
 				headingId="join-benefits-heading"
 				title={["Inside Berlin's", 'startup scene']}
 				cards={benefits}
-			>
-				<p class="fee" slot="intro">
-					<span class="fee__label">Membership fee</span>
-					<span class="fee__price"><strong>{membershipFee.amount}</strong> {membershipFee.period}</span>
-				</p>
-			</PhotoCardStack>
+			/>
 			<div class="page-container">
 				<CommunityStats id="join-stats" stats={stats} />
 			</div>
@@ -338,38 +333,6 @@ const faqs: { question: string; answer: string }[] = [
 		margin: 0 0 var(--space-6);
 		padding: 0;
 		list-style: none;
-	}
-
-	.fee {
-		display: grid;
-		gap: var(--space-2);
-		margin: var(--space-6) 0 0;
-	}
-
-	.fee__label {
-		font-size: var(--text-caption);
-		font-weight: var(--weight-bold);
-		line-height: var(--leading-ui);
-		letter-spacing: var(--tracking-wide);
-		text-transform: uppercase;
-		color: var(--text-muted);
-	}
-
-	.fee__price {
-		display: flex;
-		flex-wrap: wrap;
-		align-items: baseline;
-		gap: var(--space-2);
-		font-size: var(--text-base);
-		line-height: var(--leading-ui);
-		color: var(--text-copy);
-	}
-
-	.fee__price strong {
-		font-size: var(--text-4xl);
-		font-weight: var(--weight-display);
-		line-height: var(--leading-display);
-		color: var(--color-accent);
 	}
 
 	.checklist__item {

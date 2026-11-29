@@ -332,3 +332,9 @@ Both lockfile audits reported zero known findings. The dependency regression che
 ## 404 error page redesign, 19 November 2026
 
 The prerendered 404 page uses the shared layout and `pageSeo('/404')` for `noindex` and an omitted canonical URL. The same document serves every missing path without echoing request data. Both adapters return HTTP 404 for direct requests to `/404.html`. The team photo has no embedded EXIF, IPTC or XMP metadata. Recovery links use fixed internal destinations.
+
+## Dependency review, 29 November 2026
+
+The staging pipeline for `2e27814` ran on Node.js 22.23.5 and reported no known vulnerabilities in the pnpm lockfile. Node.js 22.23.5 is the documented minimum for local development following the November security release. The local npm audit could not reach the registry. [Staging audit](https://github.com/startberlin/website-v2/actions/runs/46256079356/job/141324934737), [Node.js release](https://nodejs.org/en/blog/release/v22.23.5).
+
+GitHub withdrew the advisory that prompted the Picomatch fork on 18 November. [GitHub advisory](https://github.com/advisories/GHSA-fc5q-39xc-vjpf).
