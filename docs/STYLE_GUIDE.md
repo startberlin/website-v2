@@ -85,7 +85,7 @@ Partners owns the shared partner inventory in `src/data/partners.ts`: name, grou
 
 Use SectionHeading for ordinary section titles and the shared reading width for long copy. Keep flexible children shrinkable and let headings and controls wrap where needed.
 
-Join uses the PageHero aside slot for the application link during an open round. The band below the hero shows the next application month when applications are closed. Each section opens with its title. The annual fee sits below the benefits heading, and the shared statistic tiles follow the cards before eligibility.
+Join uses the PageHero aside slot for the application link during an open round. The band below the hero shows the next application month when applications are closed. Each section opens with its title. The shared statistic tiles follow the benefit cards before eligibility.
 
 The trip section follows onboarding. The cards use native horizontal scrolling. The arrow controls move one card at a time when JavaScript is available. The START Summit card links to the organizer's St. Gallen event page. The Events callout and the two original trip cards use photos from the legacy START Berlin website, including the Berlin Road to START Summit event. Social Trips uses a group photo from a START Berlin bowling event.
 
