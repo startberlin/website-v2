@@ -12,7 +12,7 @@ import summitOfferPhoto from '../assets/partner-formats/road-to-start-summit.jpg
 import qontoGraphic from '../assets/events/past/2026-10-21-qonto.jpg';
 import foundersTalkGraphic from '../assets/events/past/2026-10-19-founders-talk.jpg';
 import procurosGraphic from '../assets/events/past/2026-10-14-procuros.jpg';
-import { pastEventList } from './events';
+import { pastEventList, startHackathon } from './events';
 import type { LumaEvent } from '../lib/luma-feed';
 
 // Partners page content and the shared partner inventory.
@@ -51,12 +51,12 @@ export const partnerGroups: PartnerGroup[] = [
 	{ id: 'community', name: 'Community & venues' },
 ];
 
-// The Partners page lists current partners here. The homepage strip loads the
-// same logo files from src/assets/partners.
+// The Partners page and homepage strip share this inventory.
 // DRAFT: keep the previously listed logos until Partnerships confirms the full list.
 export const partners: Partner[] = [
 	{ slug: 'antler', name: 'Antler', group: 'investors' },
 	{ slug: 'atlantic-labs', name: 'Atlantic Labs', group: 'investors' },
+	{ slug: 'auxxo', name: 'Auxxo', group: 'investors' },
 	{ slug: 'earlybird', name: 'Earlybird', group: 'investors', stripHeight: 36 },
 	{ slug: 'ewor', name: 'EWOR', group: 'investors' },
 	{ slug: 'lakestar', name: 'Lakestar', group: 'investors', stripHeight: 60 },
@@ -70,11 +70,15 @@ export const partners: Partner[] = [
 	{ slug: 'lanch', name: 'LANCH', group: 'startups' },
 	{ slug: 'langdock', name: 'Langdock', group: 'startups' },
 	{ slug: 'lexmea', name: 'LexMea', group: 'startups' },
+	{ slug: 'n8n', name: 'n8n', group: 'startups' },
 	{ slug: 'rows', name: 'Rows', group: 'startups' },
+	{ slug: 'stackgini', name: 'Stackgini', group: 'startups' },
+	{ slug: 'superchat', name: 'Superchat', group: 'startups' },
 	{ slug: 'velsa', name: 'Velsa', group: 'startups' },
 	{ slug: 'code-university', name: 'CODE University of Applied Sciences', group: 'universities' },
 	{ slug: 'humboldt-university', name: 'Humboldt-Universität zu Berlin', group: 'universities', stripHeight: 60 },
 	{ slug: 'university-of-st-gallen', name: 'Universität St.Gallen', group: 'universities' },
+	{ slug: 'baby-vc', name: 'baby vc', group: 'community' },
 	{ slug: 'bits-and-pretzels', name: 'Bits & Pretzels', group: 'community' },
 	{ slug: 'edge-workspaces', name: 'EDGE Workspaces', group: 'community' },
 	{ slug: 'fomo-berlin', name: 'FOMO Berlin', group: 'community' },
@@ -187,14 +191,19 @@ export interface Collaboration {
 	text?: string;
 	/** START Berlin's own event graphic; decorative, because the title names the card. */
 	graphic?: ImageMetadata;
+	/** Keep this collaboration at the front of the list. */
+	featured?: boolean;
 }
 
-// Hand-picked collaborations with their own wording and graphics; confirm each
-// partner may be named. The page merges them with collaboration events from START
-// Berlin's Luma feed and shows the three most recent, so new events appear without
-// a code change. Events hosted on a partner's own calendar, like Qonto's, only
-// appear through this list.
+// The featured collaboration leads, with remaining cards filled by the latest
+// entries from this list and the START Berlin Luma feed. Events on another
+// calendar, such as Qonto's, only appear through this list.
 export const curatedCollaborations: Collaboration[] = [
+	{
+		...startHackathon,
+		text: "At START Berlin's first hackathon, IBM provided its AI development tool IBM Bob. ICEYE brought a Baltic Sea challenge based on satellite radar imagery and maritime data.",
+		featured: true,
+	},
 	{
 		title: 'Qonto x START Berlin',
 		text: "A founders' finance webinar on banking, tools and insights for startups.",
@@ -224,7 +233,7 @@ export const collaborationPattern = /\sx\s|visit|talk|workshop|panel|masterclass
 
 const berlinDate = (date: Date) => new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Berlin' }).format(date);
 
-// The most recent past collaborations from the curated list and the Luma feed.
+// The featured collaboration and recent past events from the curated list and the Luma feed.
 // Feed events reuse the Events graphic for the same Luma link when there is one.
 export function recentCollaborations(events: LumaEvent[], now = new Date(), limit = 3): Collaboration[] {
 	const graphics = new Map(pastEventList.filter((event) => event.graphic).map((event) => [event.url, event.graphic!]));
@@ -236,7 +245,7 @@ export function recentCollaborations(events: LumaEvent[], now = new Date(), limi
 	const today = berlinDate(now);
 	return [...byUrl.values()]
 		.filter((item) => item.date <= today)
-		.sort((a, b) => b.date.localeCompare(a.date))
+		.sort((a, b) => Number(b.featured ?? false) - Number(a.featured ?? false) || b.date.localeCompare(a.date))
 		.slice(0, limit);
 }
 

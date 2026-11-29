@@ -4,7 +4,7 @@
 		{
 			"label": "26/27",
 			"snapshotDate": "2026-09-27",
-			"rosterUpdatedAt": "2026-11-21",
+			"rosterUpdatedAt": "2026-11-29",
 			"board": [
 				{ "name": "Antonia Hill", "role": "President" },
 				{ "name": "Julia Palm", "role": "Vice President" },
@@ -17,8 +17,6 @@
 						{ "name": "Tobias Burger", "role": "Head of Partnerships", "board": true },
 						{ "name": "Alisa Adamska", "role": "Co-Lead of Partnerships", "batch": 10 },
 						{ "name": "Arne Zalikowski", "batch": 10 },
-						{ "name": "Alberto Greene", "batch": 9 },
-						{ "name": "Gabriela Galindo", "batch": 9 },
 						{ "name": "Viktor Gandl", "batch": 10 },
 						{ "name": "Oliwier Arning", "batch": 9 }
 					]
