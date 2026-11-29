@@ -622,7 +622,7 @@ export function SubmissionForm() {
 				{errorText("permissionToPublish")}
 				<p className="jb-privacy-note">
 					Read how we use your contact details in our{" "}
-					<a href="/jobs/privacy">privacy notice</a>. Any fee is agreed with you
+					<a href="/privacy-policy#jobboard-privacy">privacy notice</a>. Any fee is agreed with you
 					before publication. Submitting this form does not create a payment
 					obligation or guarantee publication.
 				</p>

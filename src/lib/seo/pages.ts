@@ -54,11 +54,6 @@ export const pageDefinitions = {
     description: 'Submit an open role to the START Berlin jobboard. Share your company and job details with our team for review before publication.',
     canonicalPath: '/jobs/submit', noindex: true,
   },
-  '/jobs/privacy': {
-    title: 'Jobboard privacy',
-    description: 'Learn how START Berlin handles job listings, employer submissions and application links, and how to contact us about your data.',
-    canonicalPath: '/jobs/privacy', noindex: true,
-  },
   '/jobs/[id]/[slug]': {
     title: 'Job listing',
     description: 'View a role from the START Berlin network and its application details. Browse the jobboard to find current openings with employers.',
