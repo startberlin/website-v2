@@ -5,7 +5,7 @@ import Layout from '../layouts/Layout.astro';
 import PageHero from '../components/PageHero.astro';
 import SectionHeading from '../components/SectionHeading.astro';
 import CommunityStats from '../components/CommunityStats.astro';
-import MembershipBenefits from '../components/MembershipBenefits.astro';
+import PhotoCardStack from '../components/PhotoCardStack.astro';
 import DepartmentTabs from '../components/member-journey/DepartmentTabs.astro';
 import JoinTrips from '../components/JoinTrips.astro';
 import MemberStories from '../components/MemberStories.astro';
@@ -138,17 +138,17 @@ const faqs: { question: string; answer: string }[] = [
 		)}
 
 		<div class="join-benefits">
-			<MembershipBenefits
+			<PhotoCardStack
 				id="join-benefits"
 				headingId="join-benefits-heading"
 				title={["Inside Berlin's", 'startup scene']}
-				benefits={benefits}
+				cards={benefits}
 			>
 				<p class="fee" slot="intro">
 					<span class="fee__label">Membership fee</span>
 					<span class="fee__price"><strong>{membershipFee.amount}</strong> {membershipFee.period}</span>
 				</p>
-			</MembershipBenefits>
+			</PhotoCardStack>
 			<div class="page-container">
 				<CommunityStats id="join-stats" stats={stats} />
 			</div>
