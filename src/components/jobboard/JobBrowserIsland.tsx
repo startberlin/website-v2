@@ -1,4 +1,4 @@
-import { useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Icon } from '../icons/Icon';
 import { parseAsInteger, parseAsString, useQueryStates } from 'nuqs';
 import { NuqsAdapter } from 'nuqs/adapters/react';
@@ -36,8 +36,11 @@ const filterParsers = {
 
 function JobBrowser({ jobs, initialSource }: Omit<JobBrowserIslandProps, 'serverSearch'>) {
 	const [{ page: requestedPage, ...filters }, setFilters] = useQueryStates(filterParsers, { history: 'replace', shallow: true });
+	const [filtersReady, setFiltersReady] = useState(false);
 	const resultsHeading = useRef<HTMLParagraphElement>(null);
 	const searchInput = useRef<HTMLInputElement>(null);
+	// Show the server-filtered list immediately. Enable edits once React can update the results and URL together.
+	useEffect(() => { setFiltersReady(true); }, []);
 	const active = jobs.filter((job) => isActive(job));
 	const locations = [...new Set(active.flatMap((job) => job.content.locations))].sort();
 	const query = filters.q.toLocaleLowerCase().trim();
@@ -73,7 +76,7 @@ function JobBrowser({ jobs, initialSource }: Omit<JobBrowserIslandProps, 'server
 	return (
 		<section className="jb-board" aria-labelledby="jobs-list-heading">
 			<h2 className="sr-only" id="jobs-list-heading">Open jobs</h2>
-			<div className="jb-filters" role="search" aria-label="Filter jobs">
+			<div className="jb-filters" role="search" aria-label="Filter jobs" aria-busy={!filtersReady}>
 				<label className="jb-filter-field jb-filter-search">
 					<span>Search</span>
 					<span className="control-with-icon">
@@ -87,6 +90,7 @@ function JobBrowser({ jobs, initialSource }: Omit<JobBrowserIslandProps, 'server
 							type="search"
 							maxLength={180}
 							placeholder="Role or company"
+							disabled={!filtersReady}
 							value={filters.q}
 							onChange={(event) => update('q', event.target.value)}
 						/>
@@ -94,21 +98,21 @@ function JobBrowser({ jobs, initialSource }: Omit<JobBrowserIslandProps, 'server
 				</label>
 				<label className="jb-filter-field">
 					<span>Role type</span>
-					<select className="ui-control" name="type" value={filters.type} onChange={(event) => update('type', event.target.value)}>
+					<select className="ui-control" name="type" disabled={!filtersReady} value={filters.type} onChange={(event) => update('type', event.target.value)}>
 						<option value="">Any role type</option>
 						{employmentTypes.map((type) => <option key={type} value={type}>{employmentLabels[type]}</option>)}
 					</select>
 				</label>
 				<label className="jb-filter-field">
 					<span>Location</span>
-					<select className="ui-control" name="location" value={filters.location} onChange={(event) => update('location', event.target.value)}>
+					<select className="ui-control" name="location" disabled={!filtersReady} value={filters.location} onChange={(event) => update('location', event.target.value)}>
 						<option value="">Anywhere</option>
 						{locations.map((location) => <option key={location}>{location}</option>)}
 					</select>
 				</label>
 				<label className="jb-filter-field">
 					<span>Working setup</span>
-					<select className="ui-control" name="mode" value={filters.mode} onChange={(event) => update('mode', event.target.value)}>
+					<select className="ui-control" name="mode" disabled={!filtersReady} value={filters.mode} onChange={(event) => update('mode', event.target.value)}>
 						<option value="">Any setup</option>
 						<option value="onsite">On-site</option>
 						<option value="hybrid">Hybrid</option>
@@ -121,7 +125,7 @@ function JobBrowser({ jobs, initialSource }: Omit<JobBrowserIslandProps, 'server
 					{matches.length} {matches.length === 1 ? 'open role' : 'open roles'}{filtered ? ' matching your filters' : ''}
 					{range.pageCount > 1 ? ` · Page ${range.page} of ${range.pageCount}` : ''}
 				</p>
-				{filtered ? <button className="text-action" type="button" onClick={reset}>Clear filters</button> : null}
+				{filtered ? <button className="text-action" type="button" disabled={!filtersReady} onClick={reset}>Clear filters</button> : null}
 			</div>
 			<div className="jb-results" id="job-results">
 				{matches.length ? matches.slice(range.offset, range.offset + range.limit).map((job) => <JobRow key={job.id} job={job} source={sourceFrom(initialSource)} />) : (
