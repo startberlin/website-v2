@@ -59,6 +59,7 @@
 	--weight-bold: 700;
 	--weight-heavy: 800;
 	--weight-display: 900;
+	--text-announcement-mobile: 0.71875rem;
 	--text-xs: 0.75rem;
 	--text-sm: 0.875rem;
 	--text-base: 1rem;
@@ -168,7 +169,7 @@
 	--duration-card-entrance-compact: 800ms;
 	--ease-card-entrance: cubic-bezier(0.28, 0.2, 0.26, 1);
 	--duration-slideshow: 2000ms;
-	--duration-announcement: 95s;
+	--duration-announcement: 60s;
 	--duration-city-list: 20s;
 	--duration-story: 560ms;
 	--ease-story: cubic-bezier(0.22, 1, 0.36, 1);
@@ -179,6 +180,7 @@
 	:root {
 		--page-gutter: var(--space-6);
 		--home-partner-gap: var(--space-40);
+		--duration-announcement: 95s;
 		--type-news-title: 3.75rem;
 	}
 }
