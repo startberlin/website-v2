@@ -114,8 +114,9 @@ const wave = points
 			const fraction = next === undefined || tops[current] > line
 				? 0
 				: Math.min(1, Math.max(0, (line - tops[current]) / (next - tops[current])));
-			const position = reducedMotion.matches ? current : current + fraction;
-			root.style.setProperty('--journey-progress', String(position / Math.max(1, stages.length - 1)));
+			const stageProgress = reducedMotion.matches ? 0 : fraction;
+			root.style.setProperty('--stage-progress', String(stageProgress));
+			root.style.setProperty('--journey-progress', String((current + stageProgress) / Math.max(1, stages.length - 1)));
 
 			stages.forEach((stage, index) => {
 				const state = index < current ? 'reached' : index === current ? 'current' : 'upcoming';
@@ -150,6 +151,7 @@ const wave = points
 		--node-size: 3.5rem;
 		--rail-height: 8rem;
 		--journey-progress: 0;
+		--stage-progress: 0;
 		container: journey / inline-size;
 	}
 
@@ -193,7 +195,6 @@ const wave = points
 
 	.rail__fill {
 		clip-path: inset(-1rem calc(100% - var(--journey-progress) * 100%) -1rem -1rem);
-		transition: clip-path var(--duration-ui) ease-out;
 	}
 
 	.rail__nodes {
@@ -281,21 +282,26 @@ const wave = points
 
 	@container journey (width < 40rem) {
 		.stage:not(:last-child) { padding-block-end: var(--space-8); }
-	}
 
-	/* Vertical rail segment from this node to the next one. */
-	.stage:not(:last-child)::before {
-		content: '';
-		position: absolute;
-		top: calc(var(--stage-node) + var(--space-2));
-		bottom: var(--space-2);
-		left: calc(var(--stage-node) / 2 - var(--border-width));
-		border-left: var(--border-width-accent) dotted var(--border-control);
-	}
+		.stage:not(:last-child)::before,
+		.stage:not(:last-child)::after {
+			content: '';
+			position: absolute;
+			top: calc(var(--stage-node) + var(--space-2));
+			bottom: var(--space-2);
+			left: calc(var(--stage-node) / 2 - var(--border-width));
+			pointer-events: none;
+		}
 
-	.stage[data-state='reached']::before {
-		border-left-style: solid;
-		border-left-color: var(--color-accent);
+		.stage::before { border-left: var(--border-width-accent) dotted var(--border-control); }
+		.stage::after {
+			width: var(--border-width-accent);
+			background: var(--color-accent);
+			transform: scaleY(0);
+			transform-origin: top;
+		}
+		.stage[data-state='current']::after { transform: scaleY(var(--stage-progress)); }
+		.stage[data-state='reached']::after { transform: scaleY(1); }
 	}
 
 	.stage__node {
@@ -403,7 +409,6 @@ const wave = points
 			padding-block: var(--space-12) var(--space-16);
 		}
 
-		.stage::before,
 		.stage__node {
 			display: none;
 		}
@@ -445,7 +450,4 @@ const wave = points
 		}
 	}
 
-	@media (prefers-reduced-motion: reduce) {
-		.rail__fill { transition: none; }
-	}
 </style>
