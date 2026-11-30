@@ -66,11 +66,11 @@ const requirements = [
 const steps: { title: string; text: string; date?: string }[] = [
 	{
 		title: 'Apply',
-		text: 'Complete a short application questionnaire and upload your CV. You will receive an email confirming that we have received your application.',
+		text: "Upload your CV and answer the application questions in a short video or in writing. If you're comfortable recording one, we'd love to see a video because it helps us get to know you. We'll email you to confirm we received your application.",
 	},
 	{
 		title: 'Interview',
-		text: 'After an initial screening of the written applications, selected candidates are invited to a short interview with START members.',
+		text: 'After reviewing applications, we invite selected candidates to a short interview with START members.',
 	},
 	{
 		title: 'Onboarding',
@@ -190,6 +190,10 @@ const faqs: { question: string; answer: string }[] = [
 				}
 			</ol>
 			<p class="note">We share the interview and onboarding dates for each application round.</p>
+			<p class="note">
+				If you have questions about eligibility or need an adjustment to the application process, email
+				<a href="mailto:recruiting@start-berlin.com">recruiting@start-berlin.com</a>.
+			</p>
 		</section>
 
 		<JoinTrips />
@@ -425,6 +429,15 @@ const faqs: { question: string; answer: string }[] = [
 		font-size: var(--text-compact);
 		line-height: var(--leading-copy);
 		color: var(--text-subtle);
+	}
+
+	.note + .note {
+		margin-block-start: var(--space-2);
+	}
+
+	.note a {
+		color: var(--color-accent);
+		text-decoration: underline;
 	}
 
 	/* Full-bleed photo bands */

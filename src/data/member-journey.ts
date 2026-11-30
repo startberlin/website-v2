@@ -61,7 +61,7 @@ export const stages: JourneyStage[] = [
 		intro: 'Your entry into START Berlin. Two stages that tell us who you are and what drives you.',
 		points: [
 			'Apply in April or October',
-			'Stage 1: Written application',
+			'Stage 1: Short video or written answers, plus your CV',
 			'Stage 2: Personal interview',
 			'Open to students at any university in Berlin or Potsdam',
 		],
