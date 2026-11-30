@@ -6,7 +6,7 @@
 - Read [docs/SECURITY.md] for the security guidelines to follow.
 - Read [docs/SEO.md](docs/SEO.md) before adding or changing pages, metadata, public URLs or crawler rules.
 - Check `git status --short --branch` and preserve existing work.
-- Develop in `src/`. `first-draft/` and `design/handoff/` are historical references.
+- Develop in `src/`. The design handoff is in `design/handoff/`. Git history preserves the [August homepage draft](https://github.com/startberlin/website-v2/tree/b8afab6256def59b6572a52a3d340156568bd913/first-draft) and its [content checklist](https://github.com/startberlin/website-v2/blob/b8afab6256def59b6572a52a3d340156568bd913/CONTENT-TODO.md).
 - In the parent START workspace, also read its README, baseline and working plan.
 
 ## Commands
