@@ -1,0 +1,241 @@
+---
+import { Image } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
+import SectionHeading from './SectionHeading.astro';
+
+interface Props {
+	id: string;
+	headingId: string;
+	title: [string, string] | string;
+	lead?: string;
+	layout?: 'split' | 'full';
+	cards: {
+		id?: string;
+		title: string;
+		text: string;
+		photo: ImageMetadata;
+		alt: string;
+		position?: string;
+		accent?: boolean;
+	}[];
+}
+
+const { id, headingId, title, lead, layout = 'split', cards } = Astro.props;
+const full = layout === 'full';
+const widths = [400, 720, 1080, 1440];
+const fullWidths = [...widths, 1920];
+const sizes = full ? 'min(100vw, 1120px)' : '(min-width: 52rem) min(56vw, 46rem), 100vw';
+---
+
+<section class:list={['photo-stack', `photo-stack--${layout}`, { 'page-container': !full }]} id={id} aria-labelledby={headingId}>
+	<div class="photo-stack__layout">
+		<div class:list={['photo-stack__intro', { 'page-container': full }]}>
+			<SectionHeading id={headingId} flush={full || Astro.slots.has('intro')}>
+				{typeof title === 'string' ? title : <>{title[0]}{' '}<span data-outline>{title[1]}</span></>}
+				{lead && <Fragment slot="lead">{lead}</Fragment>}
+			</SectionHeading>
+			<slot name="intro" />
+		</div>
+
+		<ul class="photo-stack__cards" role="list">
+			{cards.map((card, index) => (
+				<li class:list={['photo-stack__card', { 'photo-stack__card--accent': card.accent }]} id={card.id} style={full ? undefined : `--stack-index: ${index}`}>
+					<div class="photo-stack__surface">
+						<div class="photo-stack__copy">
+							<h3>{card.title}</h3>
+							<p>{card.text}</p>
+						</div>
+						<div class="photo-stack__frame" style={full ? `--stack-photo-height: ${card.photo.height}px` : undefined}>
+							<Image
+								src={card.photo}
+								alt={card.alt}
+								widths={full ? fullWidths.filter((width) => width < card.photo.width).concat(Math.min(card.photo.width, 2240)) : widths}
+								sizes={sizes}
+								format="webp"
+								quality={full ? 88 : undefined}
+								loading="lazy"
+								class="photo-stack__photo"
+								style={card.position ? `--stack-photo-position: ${card.position}` : undefined}
+							/>
+						</div>
+					</div>
+				</li>
+			))}
+		</ul>
+	</div>
+	<slot name="after" />
+</section>
+
+<script>
+	const cards = document.querySelectorAll('.photo-stack--full .photo-stack__card');
+	if (cards.length && 'IntersectionObserver' in window) {
+		const firstViewport = Math.min(window.innerHeight, window.visualViewport?.height ?? window.innerHeight);
+		const reveal = (card: Element, animate: boolean) => {
+			card.toggleAttribute('data-card-moving', animate);
+			card.removeAttribute('data-card-enter');
+			observer.unobserve(card);
+		};
+		const observer = new IntersectionObserver((entries) => {
+			for (const entry of entries) {
+				if (!entry.isIntersecting) continue;
+				// A direct jump into the reading area should settle immediately.
+				const bottom = entry.rootBounds?.bottom ?? window.innerHeight;
+				reveal(entry.target, entry.boundingClientRect.top > bottom / 2 && !entry.target.matches(':target'));
+			}
+		}, { rootMargin: '0px 0px -40px 0px' });
+
+		for (const card of cards) {
+			if (card.getBoundingClientRect().top >= firstViewport && !card.matches(':target')) {
+				card.setAttribute('data-card-enter', '');
+				observer.observe(card);
+			}
+		}
+
+		window.addEventListener('hashchange', () => {
+			const target = document.querySelector('.photo-stack--full .photo-stack__card:target');
+			if (target) reveal(target, false);
+		});
+	}
+</script>
+
+<style>
+	.photo-stack { container: photo-stack / inline-size; }
+
+	.photo-stack__layout {
+		display: grid;
+		align-items: start;
+		gap: var(--space-columns);
+	}
+
+	.photo-stack__cards {
+		isolation: isolate;
+		min-inline-size: 0;
+		margin: 0;
+		padding: 0;
+		list-style: none;
+	}
+
+	.photo-stack__surface {
+		overflow: clip;
+		border: var(--border-width) solid var(--border-subtle);
+		border-radius: var(--radius-card);
+		background: var(--surface-floating);
+	}
+
+	.photo-stack__card + .photo-stack__card { margin-block-start: var(--space-grid); }
+
+	.photo-stack__card--accent .photo-stack__surface {
+		border-color: var(--color-accent);
+		background: var(--color-accent);
+		color: var(--color-dark-blue);
+	}
+
+	.photo-stack__frame {
+		inline-size: 100%;
+		overflow: clip;
+		aspect-ratio: var(--ratio-photo);
+	}
+
+	.photo-stack__photo {
+		display: block;
+		width: 100%;
+		height: 100%;
+		object-fit: cover;
+		object-position: var(--stack-photo-position, center);
+	}
+
+	.photo-stack__copy { padding: var(--space-card); }
+
+	.photo-stack__copy h3 {
+		margin: 0 0 var(--space-2);
+		font-size: var(--text-4xl);
+		font-weight: var(--weight-display);
+		line-height: var(--leading-display);
+		letter-spacing: -0.025em;
+		text-wrap: balance;
+	}
+
+	.photo-stack__copy p {
+		max-inline-size: var(--layout-reading);
+		margin: 0;
+		color: var(--text-copy);
+		font-size: var(--text-base);
+		line-height: var(--leading-copy);
+	}
+
+	.photo-stack__card--accent p { color: inherit; }
+
+	.photo-stack--split .photo-stack__surface { display: grid; }
+	.photo-stack--split .photo-stack__frame { grid-row: 1; }
+
+	.photo-stack--full .photo-stack__layout {
+		gap: var(--space-heading);
+		overflow-x: clip;
+	}
+
+	.photo-stack--full .photo-stack__intro,
+	.photo-stack--full .photo-stack__cards { max-inline-size: var(--layout-photo-stack); }
+
+	.photo-stack--full .photo-stack__cards {
+		--card-enter-duration: var(--duration-card-entrance);
+		inline-size: calc(100% - 2 * var(--page-gutter));
+		margin-inline: auto;
+	}
+
+	.photo-stack--full .photo-stack__frame {
+		--stack-caption-room: calc(2 * var(--space-40) + var(--space-4));
+		max-block-size: min(var(--stack-photo-height), clamp(28svh, calc(100svh - var(--scroll-header) - var(--stack-caption-room)), 54svh));
+	}
+
+	.photo-stack--full .photo-stack__copy p { font-size: var(--text-lg); }
+
+	@container photo-stack (max-width: 40rem) {
+		.photo-stack--full .photo-stack__cards { --card-enter-duration: var(--duration-card-entrance-compact); }
+		.photo-stack--full .photo-stack__copy h3 { font-size: var(--text-3xl); }
+		.photo-stack--full .photo-stack__copy p { font-size: var(--text-base); }
+	}
+
+	@media (max-height: 36rem) {
+		.photo-stack--full .photo-stack__cards { --card-enter-duration: var(--duration-card-entrance-compact); }
+	}
+
+	@media (prefers-reduced-motion: no-preference) and (forced-colors: none) {
+		.photo-stack--full [data-card-enter] .photo-stack__surface {
+			transform: translateX(calc(-50vw - 50%));
+		}
+
+		.photo-stack--full [data-card-enter]:nth-child(even) .photo-stack__surface {
+			transform: translateX(calc(50vw + 50%));
+		}
+
+		.photo-stack--full [data-card-moving] .photo-stack__surface {
+			transition: transform var(--card-enter-duration) var(--ease-card-entrance);
+		}
+
+		.photo-stack--full .photo-stack__card:target .photo-stack__surface {
+			transform: none;
+			transition: none;
+		}
+	}
+
+	@container photo-stack (min-width: 48rem) {
+		.photo-stack--split .photo-stack__layout { grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); }
+	}
+
+	@media (min-height: 42rem) and (prefers-reduced-motion: no-preference) and (forced-colors: none) {
+		@container photo-stack (min-width: 52rem) {
+			.photo-stack--split .photo-stack__intro,
+			.photo-stack--split .photo-stack__card {
+				position: sticky;
+				inset-block-start: calc(var(--header-height) + var(--space-6) + var(--stack-offset, 0px));
+			}
+
+			.photo-stack--split .photo-stack__card {
+				--stack-offset: calc(var(--stack-index) * var(--space-3));
+				margin-inline-start: var(--stack-offset);
+			}
+
+			.photo-stack--split .photo-stack__frame { max-block-size: 42svh; }
+		}
+	}
+</style>

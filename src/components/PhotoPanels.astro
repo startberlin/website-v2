@@ -1,0 +1,117 @@
+---
+import { Image } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
+
+interface Props {
+	panels: {
+		id?: string;
+		title: string;
+		text: string;
+		photo: ImageMetadata;
+		alt?: string;
+		link?: { href: string; label: string; ariaLabel?: string };
+	}[];
+	headingLevel?: 2 | 3;
+}
+
+const { panels, headingLevel = 2 } = Astro.props;
+const Heading = headingLevel === 2 ? 'h2' : 'h3';
+---
+
+<div class="photo-panels">
+	{panels.map(({ id, title, text, photo, alt = '', link }) => (
+		<div class="photo-panel" id={id}>
+			<div class="photo-panel__media">
+				<Image
+					src={photo}
+					alt={alt}
+					widths={[400, 640, 960, 1400].filter((width) => width < photo.width).concat(photo.width)}
+					sizes="(min-width: 56rem) 50vw, 100vw"
+					format="webp"
+					loading="lazy"
+					class="photo-panel__photo"
+				/>
+			</div>
+			<div class="photo-panel__copy">
+				<Heading class="photo-panel__title">{title}</Heading>
+				<div>
+					<p>{text}</p>
+					{link && <a class="button button--outline" href={link.href} aria-label={link.ariaLabel}>{link.label}</a>}
+				</div>
+			</div>
+		</div>
+	))}
+</div>
+
+<style>
+	.photo-panels { background: var(--color-white); color: var(--color-dark-blue); }
+	.photo-panel { display: grid; }
+
+	.photo-panel__media {
+		position: relative;
+		aspect-ratio: var(--ratio-photo);
+	}
+
+	.photo-panel__photo {
+		position: absolute;
+		inset: 0;
+		inline-size: 100%;
+		block-size: 100%;
+		object-fit: cover;
+	}
+
+	.photo-panel__copy {
+		display: grid;
+		align-content: space-between;
+		gap: var(--space-heading);
+		padding: var(--space-page-start) var(--page-gutter);
+		min-inline-size: 0;
+	}
+
+	.photo-panel__title {
+		margin: 0;
+		font-size: var(--type-home-panel);
+		font-weight: var(--weight-display);
+		line-height: var(--leading-display);
+		text-transform: uppercase;
+		text-wrap: balance;
+		overflow-wrap: anywhere;
+	}
+
+	.photo-panel__copy p {
+		max-inline-size: var(--layout-lead);
+		margin: 0;
+		line-height: var(--leading-copy);
+	}
+
+	.photo-panel .button--outline {
+		margin-block-start: var(--space-6);
+		border-color: var(--color-dark-blue);
+		color: var(--color-dark-blue);
+		letter-spacing: var(--tracking-label);
+		text-transform: uppercase;
+	}
+
+	.photo-panel .button--outline:hover {
+		background: var(--color-dark-blue);
+		color: var(--color-white);
+	}
+
+	.photo-panel .button:focus-visible { outline-color: var(--color-dark-blue); }
+
+	@media (min-width: 56rem) {
+		.photo-panel {
+			grid-template-columns: repeat(2, minmax(0, 1fr));
+			min-block-size: clamp(20rem, 37.5vw, 32rem);
+		}
+
+		.photo-panel__media { aspect-ratio: auto; }
+		.photo-panel__copy { padding: var(--space-columns); }
+		.photo-panel:nth-child(even) .photo-panel__media { grid-area: 1 / 2; }
+		.photo-panel:nth-child(even) .photo-panel__copy { grid-area: 1 / 1; }
+	}
+
+	@media (forced-colors: active) {
+		.photo-panel .button:focus-visible { outline-color: Highlight; }
+	}
+</style>

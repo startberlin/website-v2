@@ -1,0 +1,296 @@
+---
+import { Image } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
+import Layout from '../layouts/Layout.astro';
+import PageHero from '../components/PageHero.astro';
+import PageIntroduction from '../components/PageIntroduction.astro';
+import PhotoCardStack from '../components/PhotoCardStack.astro';
+import PhotoPanels from '../components/PhotoPanels.astro';
+import SectionHeading from '../components/SectionHeading.astro';
+import PersonChip from '../components/PersonChip.astro';
+import Marquee from '../components/Marquee.astro';
+import FooterContact from '../components/FooterContact.astro';
+import CollaborationList from '../components/partners/CollaborationList.astro';
+import RecentCollaborations from '../components/partners/RecentCollaborations.astro';
+import Icon from '../components/icons/Icon.astro';
+import { pageSeo } from '../lib/seo/pages';
+import { boardMembers } from '../lib/board-members';
+import { contact, hero, offers, offersIntro, partnerBenefits, partnerGroups, partners, recentCollaborations } from '../data/partners';
+
+const portraits = import.meta.glob<{ default: ImageMetadata }>('../assets/members/*.webp', { eager: true });
+const contactPerson = boardMembers.find((member) => member.name === contact.person);
+if (!contactPerson) throw new Error(`Missing board profile for ${contact.person}`);
+const contactPortrait = contactPerson.portrait ? portraits[`../assets/members/${contactPerson.portrait}`]?.default : undefined;
+
+// Logos are sized by visual area rather than height, so wide wordmarks and compact
+// marks read at a similar weight: about 2,400 px², 18–52 px high, at most 140 px wide.
+// The banner under the hero uses a smaller area.
+const logoHeight = (logo: ImageMetadata, area = 2400) => {
+	const aspect = logo.width / logo.height;
+	const height = Math.min(Math.max(Math.sqrt(area / aspect), 16), 52 * Math.sqrt(area / 2400));
+	return Math.round(Math.min(height, (140 * Math.sqrt(area / 2400)) / aspect));
+};
+const bannerArea = 1600;
+
+// Groups keep their order; empty groups are not rendered.
+const groups = partnerGroups
+	.map((group) => ({ ...group, partners: partners.filter((partner) => partner.group === group.id).sort((a, b) => a.name.localeCompare(b.name)) }))
+	.filter((group) => group.partners.length);
+
+---
+
+<Layout seo={pageSeo('/partners')}>
+	<PageHero title={hero.title} image={hero.photo.src} alt={hero.photo.alt} imagePosition="50% 40%" />
+	<PageIntroduction>{hero.description}</PageIntroduction>
+
+	<section class="logo-banner page-container" aria-label="Some of our partners">
+		<Marquee label="Partner logos" duration={70}>
+			<ul class="banner-logos" role="list">
+				{partners.map((partner) => (
+					<li class="banner-logo">
+						<Image src={partner.logo} alt={partner.name} height={logoHeight(partner.logo, bannerArea) * 2} style={`height: ${logoHeight(partner.logo, bannerArea)}px`} />
+					</li>
+				))}
+			</ul>
+		</Marquee>
+	</section>
+
+	<section class="why-partner" id="why-partner" aria-labelledby="why-partner-heading">
+		<div class="page-container">
+			<SectionHeading id="why-partner-heading">Why partner <span data-outline>with us?</span></SectionHeading>
+		</div>
+		<PhotoPanels panels={partnerBenefits} headingLevel={3} />
+	</section>
+
+	<div class="section band">
+		<PhotoCardStack id="offers" headingId="offers-heading" title={offersIntro.heading} lead={offersIntro.lead} cards={offers} layout="full">
+			<div class="page-container offers-contact" slot="after">
+				<a class="button button--outline" href="#get-in-touch">Talk to us about a format <Icon name="arrow-right" size={18} /></a>
+			</div>
+		</PhotoCardStack>
+	</div>
+
+	<section class="section page-container" id="stories" aria-labelledby="stories-heading">
+		<SectionHeading id="stories-heading">Recent collaborations</SectionHeading>
+		{/* Reads the Luma feed on request; the curated list shows until then or if Luma is unreachable. */}
+		<RecentCollaborations server:defer>
+			<CollaborationList slot="fallback" items={recentCollaborations([])} />
+		</RecentCollaborations>
+	</section>
+
+	<section class="band" aria-labelledby="our-partners-heading">
+		<div class="section page-container" id="our-partners">
+			<SectionHeading id="our-partners-heading">
+				Our <span data-outline>partners</span>
+				<Fragment slot="lead">Companies, investors, universities and venues that support START Berlin's community.</Fragment>
+			</SectionHeading>
+
+			{/* Hidden until the script turns the stacked groups into a filter. */}
+			<div class="filters" role="group" aria-label="Filter partners by group" hidden data-partner-filters>
+				<button type="button" class="filter" aria-pressed="true" data-filter="all">All</button>
+				{groups.map((group) => (
+					<button type="button" class="filter" aria-pressed="false" data-filter={group.id}>{group.name}</button>
+				))}
+			</div>
+			<p class="sr-only" role="status" aria-live="polite" data-partner-status></p>
+
+			<div class="partner-groups">
+				{groups.map((group) => (
+					<section class="partner-group" aria-labelledby={`partners-${group.id}`} data-group={group.id}>
+						<h3 class="partner-group__title" id={`partners-${group.id}`}>{group.name}</h3>
+						<ul class="logos" role="list">
+							{group.partners.map((partner) => (
+								<li class="logo">
+									<Image src={partner.logo} alt={partner.name} height={logoHeight(partner.logo) * 2} style={`height: ${logoHeight(partner.logo)}px`} class="logo__image" />
+								</li>
+							))}
+						</ul>
+					</section>
+				))}
+			</div>
+		</div>
+	</section>
+
+	<FooterContact slot="footer-contact" heading={contact.heading} text={`${contact.promise} ${contact.text}`} action={contact.form}>
+		<PersonChip name={contactPerson.name} role={contact.role} portrait={contactPortrait} profileUrl={`/members/${contactPerson.slug}`} email={contactPerson.email} linkedin={contactPerson.linkedin} size="large" />
+	</FooterContact>
+</Layout>
+
+<style>
+	.section {
+		padding-block: var(--space-16);
+	}
+
+	.band {
+		background: var(--surface-band);
+	}
+
+	/* Scrolling partner logos below the introduction. */
+	.logo-banner {
+		padding-block: var(--space-8);
+	}
+
+	.banner-logos {
+		display: flex;
+		align-items: center;
+		gap: var(--space-16);
+		margin: 0;
+		padding: 0;
+		list-style: none;
+	}
+
+	.banner-logo {
+		display: flex;
+		flex-shrink: 0;
+		align-items: center;
+		min-height: 3rem;
+		opacity: 0.85;
+	}
+
+	.banner-logo :global(img) {
+		width: auto;
+	}
+
+	.why-partner { padding-block-start: var(--space-8); }
+
+	.offers-contact {
+		display: flex;
+		max-inline-size: var(--layout-photo-stack);
+		margin-block-start: var(--space-grid);
+	}
+
+	@media (max-width: 40rem) {
+		.offers-contact .button { inline-size: 100%; }
+	}
+
+	/* Partner wall: one row per group, label beside the logos, no tiles. */
+	.filters {
+		display: flex;
+		flex-wrap: wrap;
+		gap: var(--space-2);
+		margin-bottom: var(--space-10);
+	}
+
+	.filters[hidden] { display: none; }
+
+	.filter {
+		min-height: var(--target-min);
+		padding: var(--space-2) var(--space-5);
+		color: var(--text-copy);
+		font: inherit;
+		font-size: var(--text-sm);
+		font-weight: var(--weight-bold);
+		border: var(--border-width) solid var(--border-default);
+		border-radius: var(--radius-pill);
+		background: transparent;
+		cursor: pointer;
+		transition: background-color var(--duration-fast), border-color var(--duration-fast), color var(--duration-fast);
+	}
+
+	.filter:hover {
+		border-color: var(--border-accent);
+	}
+
+	.filter[aria-pressed='true'] {
+		color: var(--color-dark-blue);
+		border-color: var(--color-accent);
+		background: var(--color-accent);
+	}
+
+	.partner-groups {
+		border-top: var(--border-width) solid var(--border-default);
+	}
+
+	.partner-group {
+		display: grid;
+		gap: var(--space-5) var(--space-10);
+		padding-block: var(--space-8);
+		border-bottom: var(--border-width) solid var(--border-default);
+	}
+
+	.partner-group[hidden] { display: none; }
+
+	.partner-group__title {
+		margin: 0;
+		color: var(--text-muted);
+		font-size: var(--text-sm);
+		font-weight: var(--weight-bold);
+		letter-spacing: var(--tracking-wide);
+		text-transform: uppercase;
+	}
+
+	/* Logos flow in a free row; sized by area, about three fit per row on phones. */
+	.logos {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: var(--space-8) var(--space-10);
+		margin: 0;
+		padding: 0;
+		list-style: none;
+	}
+
+	.logo {
+		display: flex;
+		align-items: center;
+		min-height: 3.5rem;
+		animation: logo-in var(--duration-panel) ease-out both;
+	}
+
+	.logo :global(.logo__image) {
+		width: auto;
+		max-width: 100%;
+		object-fit: contain;
+	}
+
+	@keyframes logo-in {
+		from { opacity: 0; transform: translateY(var(--space-2)); }
+	}
+
+	@media (min-width: 768px) {
+		.partner-group { grid-template-columns: 12rem minmax(0, 1fr); align-items: center; }
+		.logos { gap: var(--space-8) var(--space-12); }
+	}
+
+	@media (min-width: 1024px) {
+		.section { padding-block: var(--space-24); }
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		.logo { animation: none; }
+		.filter { transition: none; }
+	}
+</style>
+
+<script>
+	// Progressive filter: without JavaScript every group stays visible.
+	const filters = document.querySelector<HTMLElement>('[data-partner-filters]');
+	const status = document.querySelector<HTMLElement>('[data-partner-status]');
+	const groups = [...document.querySelectorAll<HTMLElement>('[data-group]')];
+
+	if (filters && status) {
+		const buttons = [...filters.querySelectorAll<HTMLButtonElement>('[data-filter]')];
+		filters.hidden = false;
+		filters.addEventListener('click', (event) => {
+			const button = (event.target as HTMLElement).closest<HTMLButtonElement>('[data-filter]');
+			if (!button) return;
+			const selected = button.dataset.filter;
+			for (const candidate of buttons) candidate.setAttribute('aria-pressed', String(candidate === button));
+			let count = 0;
+			for (const group of groups) {
+				const show = selected === 'all' || group.dataset.group === selected;
+				group.hidden = !show;
+				if (show) {
+					count += group.querySelectorAll('li').length;
+					// Replay the entrance animation for the newly shown logos.
+					for (const logo of group.querySelectorAll<HTMLElement>('.logo')) {
+						logo.style.animation = 'none';
+						void logo.offsetWidth;
+						logo.style.animation = '';
+					}
+				}
+			}
+			status.textContent = `Showing ${count} ${count === 1 ? 'partner' : 'partners'}${selected === 'all' ? '' : ` in ${button.textContent}`}.`;
+		});
+	}
+</script>

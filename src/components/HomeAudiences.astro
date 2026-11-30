@@ -1,0 +1,26 @@
+---
+import PhotoPanels from './PhotoPanels.astro';
+import studentsPhoto from '../assets/home/for-students.jpg';
+import partnersPhoto from '../assets/home/for-partners.jpg';
+
+const audiences = [
+	{
+		id: 'for-students',
+		title: 'For Students',
+		text: 'Meet students from across Berlin who want to build startups. Join company visits and work on a real project in the START Sprint.',
+		photo: studentsPhoto,
+		link: { href: '/member-journey', label: 'Learn more', ariaLabel: 'Learn more about becoming a member' },
+	},
+	{
+		id: 'for-partners',
+		title: 'For Partners',
+		text: 'Host a company visit or workshop with START Berlin. Meet students working on startup ideas and show them how your team works.',
+		photo: partnersPhoto,
+		link: { href: '/partners', label: 'Learn more', ariaLabel: 'Learn more about partnering with START Berlin' },
+	},
+];
+---
+
+<section id="for-students-and-partners" aria-label="For students and partners">
+	<PhotoPanels panels={audiences} />
+</section>
