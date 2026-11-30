@@ -4,7 +4,7 @@
 		{
 			"label": "26/27",
 			"snapshotDate": "2026-09-27",
-			"rosterUpdatedAt": "2026-11-29",
+			"rosterUpdatedAt": "2026-11-30",
 			"board": [
 				{ "name": "Antonia Hill", "role": "President" },
 				{ "name": "Julia Palm", "role": "Vice President" },
@@ -37,7 +37,6 @@
 					"members": [
 						{ "name": "Anna Brinkkötter", "role": "Head of People", "board": true },
 						{ "name": "Robin Lahser", "role": "Co-Lead of People", "batch": 10 },
-						{ "name": "Seoyoung Park", "batch": 10 },
 						{ "name": "Cedrick Manzi", "batch": 10 }
 					]
 				},
