@@ -14,7 +14,12 @@ Astro.response.headers.set('Cache-Control', 'no-store');
 >
 	<a slot="hero-action" class="text-action" href="/jobs">All jobs <span aria-hidden="true">↗</span></a>
 	<p class="submission-introduction">We will review your role and contact you to agree on publication terms.</p>
-	<SubmissionForm client:load />
+	<SubmissionForm client:only="react">
+		<div slot="fallback" class="jb-status">
+			<p>The online form requires JavaScript. You can also contact our Partnerships team about posting a role.</p>
+			<a class="text-action" href="/partners#get-in-touch">Contact Partnerships <span aria-hidden="true">↗</span></a>
+		</div>
+	</SubmissionForm>
 </JobboardLayout>
 
 <style>

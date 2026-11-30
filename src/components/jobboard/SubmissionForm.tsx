@@ -1,30 +1,19 @@
 import { useRef, useState } from "react";
 import { Controller, useForm, type FieldErrors, type FieldPath } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { z } from "zod";
+import type { z } from "zod";
 import {
-	submissionInputSchema,
 	submissionResponseSchema,
 	employmentTypes,
 	seniorities,
 } from "../../lib/jobboard/contracts";
 import { employmentLabels, seniorityLabels } from "../../lib/jobboard/public-utils";
 import { createSubmissionAttempt } from "../../lib/jobboard/submission-attempt";
+import { defaultSalaryFields, submissionFormSchema } from "../../lib/jobboard/submission-form";
 import { CountryPicker } from "./CountryPicker";
 
-const formSchema = submissionInputSchema
-	.omit({ requestId: true, permissionToPublish: true })
-	.extend({
-		permissionToPublish: z
-			.boolean()
-			.refine(
-				(value) => value,
-				"Confirm that you are authorised to submit this listing.",
-			),
-		websiteConfirmation: z.string().max(200).default(""),
-	});
-type FormInput = z.input<typeof formSchema>;
-type FormOutput = z.output<typeof formSchema>;
+type FormInput = z.input<typeof submissionFormSchema>;
+type FormOutput = z.output<typeof submissionFormSchema>;
 const splitValues = (value: unknown) =>
 	Array.isArray(value)
 		? value
@@ -71,7 +60,7 @@ export function SubmissionForm() {
 		setValue,
 		formState: { errors, isSubmitting },
 	} = useForm<FormInput, unknown, FormOutput>({
-		resolver: zodResolver(formSchema),
+		resolver: zodResolver(submissionFormSchema),
 		defaultValues: {
 			company: { name: "", website: "", description: "" },
 			contact: { name: "", email: "", role: "", phone: "", notes: "" },
@@ -86,10 +75,7 @@ export function SubmissionForm() {
 				languages: ["English"],
 				applyUrl: "",
 				salaryStatus: "not_disclosed",
-				salaryMin: null,
-				salaryMax: null,
-				salaryCurrency: "EUR",
-				salaryPeriod: "year",
+				...defaultSalaryFields,
 				weeklyHours: null,
 				internshipDurationMonths: null,
 			},
@@ -113,26 +99,13 @@ export function SubmissionForm() {
 		) : null;
 	async function onSubmit(values: FormOutput) {
 		setError("");
-		const { websiteConfirmation, ...formValues } = values;
-		const normalised = {
-			...formValues,
-			permissionToPublish: true as const,
-			job: {
-				...formValues.job,
-				...(formValues.job.salaryStatus === "disclosed"
-					? {}
-					: { salaryMin: null, salaryMax: null }),
-				...(formValues.job.employmentType === "internship"
-					? {}
-					: { internshipDurationMonths: null }),
-			},
-		};
-		const requestId = attempt.current(normalised);
+		const { websiteConfirmation, ...submission } = values;
+		const requestId = attempt.current(submission);
 		try {
 			const response = await fetch("/api/jobboard/submissions", {
 				method: "POST",
 				headers: { "content-type": "application/json" },
-				body: JSON.stringify({ ...normalised, requestId, websiteConfirmation }),
+				body: JSON.stringify({ ...submission, requestId, websiteConfirmation }),
 				signal: AbortSignal.timeout(15_000),
 			});
 			if (response.ok) {
