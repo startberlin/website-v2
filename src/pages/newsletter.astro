@@ -1,6 +1,8 @@
 ---
 import Layout from '../layouts/Layout.astro';
 import PageHero from '../components/PageHero.astro';
+import NewsletterForm from '../components/NewsletterForm.astro';
+import Icon from '../components/icons/Icon.astro';
 import workshopPhoto from '../assets/events/workshops.jpg';
 import { getSiteConfig } from '../lib/seo/metadata';
 import { pageSeo } from '../lib/seo/pages';
@@ -28,26 +30,65 @@ if (submitted && request.headers.get('accept') === 'application/json' && result)
 }
 for (const [name, value] of Object.entries(headers)) response.headers.set(name, value);
 if (result) response.status = result.status;
+
+const confirmed = result === newsletterResults.confirmed;
+const pending = result === newsletterResults.pending;
+let title: [string, string] = ['START Berlin', 'Newsletter'];
+let description = result?.message ?? 'Get the START Berlin newsletter and updates on when applications open.';
+if (canConfirm) {
+	title = ['Confirm your', 'sign-up'];
+	description = 'Confirm your email address to receive START Berlin news and updates when applications open.';
+} else if (confirmed) {
+	title = ["You're", 'subscribed'];
+	description = "You'll receive the START Berlin newsletter and updates when applications open.";
+} else if (pending) {
+	title = ['Check your', 'inbox'];
+	description = 'Open the email from START Berlin and follow the link to confirm your sign-up.';
+}
 ---
 
-<Layout seo={pageSeo('/newsletter')}>
-	<PageHero title={['START Berlin', 'Newsletter']} image={workshopPhoto}>
-		<Fragment slot="description">
-			{result?.message ?? (canConfirm
-				? 'Confirm that you want to receive the START Berlin newsletter and application updates.'
-				: 'Get the START Berlin newsletter and updates on when applications open.')}
-		</Fragment>
-		<Fragment slot="actions">
-			{canConfirm ? (
-				<form action="/newsletter" method="post">
-					<input type="hidden" name="token" value={token} />
-					<button class="button" data-accent type="submit">Confirm my sign-up</button>
-				</form>
-			) : result === newsletterResults.confirmed || result === newsletterResults.pending ? (
-				<a class="button" href="/">Back to home</a>
-			) : (
-				<a class="button" href="#newsletter">Go to the sign-up form</a>
-			)}
-		</Fragment>
-	</PageHero>
+<Layout seo={pageSeo('/newsletter')} showPromotions={false}>
+	<div class="newsletter-page" id="newsletter">
+		<PageHero title={title} titleId="newsletter-title" image={workshopPhoto}>
+			<Fragment slot="description">{description}</Fragment>
+			<div slot="actions" class="newsletter-actions">
+				{canConfirm ? (
+					<form action="/newsletter" method="post">
+						<input type="hidden" name="token" value={token} />
+						<button class="button newsletter-confirm" data-accent type="submit">
+							Confirm my sign-up <Icon name="arrow-right" size={20} />
+						</button>
+					</form>
+				) : confirmed || pending ? (
+					<a class="button button--outline" href="/">Back to home</a>
+				) : result === newsletterResults.optedOut ? (
+					<a class="button button--outline" href="/#get-in-touch">Contact us</a>
+				) : (
+					<NewsletterForm standalone />
+				)}
+			</div>
+		</PageHero>
+	</div>
 </Layout>
+
+<style>
+	.newsletter-page {
+		display: grid;
+		min-block-size: clamp(28rem, 68svh, 45rem);
+	}
+
+	.newsletter-actions {
+		max-inline-size: var(--layout-reading);
+		margin-block: var(--space-8) var(--space-4);
+	}
+
+	.newsletter-confirm {
+		min-block-size: var(--space-14);
+		padding-inline: var(--space-8);
+		font-size: var(--text-lg);
+	}
+
+	@media (max-width: 639.98px) {
+		.newsletter-confirm { inline-size: 100%; }
+	}
+</style>
