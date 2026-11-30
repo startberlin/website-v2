@@ -1,20 +1,26 @@
 ---
 import { Image } from 'astro:assets';
 import type { ImageMetadata } from 'astro';
+import memberGroup from '../assets/hero/hero-1.jpg';
+import sapTalk from '../assets/member-journey/start-x-sap-crowd.jpg';
+import founderTalk from '../assets/events/founder-talks.jpg';
+import eveningAudience from '../assets/hero/hero-4.jpg';
+import summitNetworking from '../assets/partner-formats/road-to-start-summit.jpg';
+import teamPhoto from '../assets/hero/hero-404.jpg';
 import PageHero from './PageHero.astro';
 
-const slides = Object.entries(
-	import.meta.glob<{ default: ImageMetadata }>('../assets/hero/*.{jpg,jpeg,png,webp}', { eager: true }),
-)
-	.sort(([a], [b]) => a.localeCompare(b))
-	.map(([, module]) => module.default);
+const slides = [memberGroup, sapTalk, founderTalk, eveningAudience, summitNetworking, teamPhoto];
+const slideWidths = (photo: ImageMetadata) => [
+	...[640, 1080, 1600].filter((width) => width < photo.width),
+	Math.min(photo.width, 2400),
+];
 ---
 
 <PageHero landing title={['Student-led', 'Founder-minded']}>
 	<Fragment slot="background">
 		{slides.map((slide, index) => (
 			<div class="hero__slide" data-hero-slide data-active={index === 0 ? '' : undefined}>
-				<Image src={slide} alt="" widths={[640, 1080, 1600, 2400]} sizes="100vw" format="webp" loading={index === 0 ? 'eager' : 'lazy'} fetchpriority={index === 0 ? 'high' : 'auto'} class="hero__image" />
+				<Image src={slide} alt="" widths={slideWidths(slide)} sizes="100vw" format="webp" loading={index === 0 ? 'eager' : 'lazy'} fetchpriority={index === 0 ? 'high' : 'auto'} class="hero__image" />
 			</div>
 		))}
 	</Fragment>

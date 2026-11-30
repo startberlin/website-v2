@@ -46,7 +46,7 @@ export async function publish(mode, { id = process.env.DEPLOYMENT_ID, orgId = pr
   await api(`/v10/projects/${project.id}/promote/${id}`, { method: 'POST', body: {} });
   const deadline = Date.now() + timeout;
   while (Date.now() < deadline) {
-    const current = await api(`/v9/projects/${project.id}`);
+    const current = await api(`/v9/projects/${project.id}?rollbackInfo=true`);
     const request = current.lastAliasRequest;
     if (request?.toDeploymentId === id && request.jobStatus === 'failed') throw new Error('Production promotion failed.');
     if (request?.toDeploymentId === id && request.jobStatus === 'succeeded' && current.targets?.production?.id === id) return;
