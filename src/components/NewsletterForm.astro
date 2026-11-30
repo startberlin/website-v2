@@ -8,60 +8,123 @@ interface Props {
 const { standalone = false } = Astro.props;
 ---
 
-<form
-	action="/newsletter"
-	method="post"
-	aria-labelledby="newsletter-title"
-	class:list={{ 'newsletter-form--standalone': standalone }}
-	data-newsletter-signup={!standalone || undefined}
->
-	<div class="newsletter__fields">
-		<div>
-			<label class="newsletter__label" for="newsletter-email">Email address</label>
-			<input class="ui-control" id="newsletter-email" name="email" type="email" autocomplete="email" maxlength="254" required aria-describedby="newsletter-privacy-note" />
+<div class="newsletter-form" data-newsletter-form>
+	<form
+		action="/newsletter"
+		method="post"
+		aria-labelledby="newsletter-title"
+		class:list={{ 'newsletter-form--standalone': standalone }}
+	>
+		<div class="newsletter__fields">
+			<div>
+				<label class="newsletter__label" for="newsletter-email">Email address</label>
+				<input class="ui-control" id="newsletter-email" name="email" type="email" autocomplete="email" maxlength="254" required aria-describedby="newsletter-privacy-note" />
+			</div>
+			<button class="button" data-accent type="submit">
+				Join the newsletter <Icon name="arrow-right" size={16} />
+			</button>
 		</div>
-		<button class="button" data-accent type="submit">
-			Join the newsletter <Icon name="arrow-right" size={16} />
-		</button>
+		<div hidden><label for="newsletter-website">Website</label><input id="newsletter-website" name="website" autocomplete="off" tabindex="-1" /></div>
+		<p class="newsletter__note" id="newsletter-privacy-note">Confirm your sign-up by email. Unsubscribe at any time. <a href="/privacy-policy#newsletter-privacy">Privacy policy</a></p>
+	</form>
+	<div class="newsletter__feedback" role="status" aria-atomic="true" tabindex="-1" data-newsletter-feedback>
+		<p class="newsletter__message" data-newsletter-message></p>
+		<div class="newsletter__success" data-newsletter-success hidden>
+			<span class="newsletter__check"><Icon name="check" size={24} stroke-width={3} /></span>
+			<div>
+				<p class="newsletter__success-title">Check your inbox</p>
+				<p class="newsletter__success-copy">Open the email from START Berlin to confirm your sign-up.</p>
+			</div>
+		</div>
 	</div>
-	<div hidden><label for="newsletter-website">Website</label><input id="newsletter-website" name="website" autocomplete="off" tabindex="-1" /></div>
-	<p class="newsletter__note" id="newsletter-privacy-note">Confirm your sign-up by email. Unsubscribe at any time. <a href="/privacy-policy#newsletter-privacy">Privacy policy</a></p>
-</form>
-{!standalone && <p class="newsletter__feedback" role="status" data-newsletter-feedback></p>}
+</div>
 
 <script>
-	const form = document.querySelector<HTMLFormElement>('[data-newsletter-signup]');
-	const button = form?.querySelector<HTMLButtonElement>('button[type="submit"]');
-	const feedback = document.querySelector<HTMLElement>('[data-newsletter-feedback]');
-	if (form && button && feedback) {
+	for (const section of document.querySelectorAll<HTMLElement>('[data-newsletter-form]')) {
+		const form = section.querySelector('form');
+		const feedback = section.querySelector<HTMLElement>('[data-newsletter-feedback]');
+		const message = section.querySelector<HTMLElement>('[data-newsletter-message]');
+		const success = section.querySelector<HTMLElement>('[data-newsletter-success]');
+		if (!form || !feedback || !message || !success) continue;
+
 		form.addEventListener('submit', async (event) => {
 			event.preventDefault();
-			if (button.disabled) return;
-			button.disabled = true;
-			feedback.textContent = 'Sending your confirmation email…';
+			if (form.inert) return;
 			const body = new URLSearchParams();
 			for (const [name, value] of new FormData(form)) {
 				if (typeof value === 'string') body.append(name, value);
 			}
+
+			const hadFocus = form.contains(document.activeElement);
+			section.dataset.state = 'sending';
+			form.inert = true;
+			message.textContent = 'Sending your confirmation email…';
+			if (hadFocus) feedback.focus({ preventScroll: true });
+
 			try {
 				const response = await fetch(form.action, {
 					method: 'POST', body, headers: { Accept: 'application/json' }, signal: AbortSignal.timeout(15_000),
 				});
 				const result = await response.json();
 				if (typeof result.message !== 'string') throw new Error('Missing response message');
-				feedback.textContent = result.message;
-				if (response.status === 202) form.reset();
+				if (response.status === 202) {
+					form.reset();
+					message.textContent = '';
+					section.dataset.state = 'sent';
+					success.hidden = false;
+					return;
+				}
+				message.textContent = result.message;
 			} catch {
-				feedback.textContent = 'The newsletter sign-up is temporarily unavailable. Please try again later.';
-			} finally {
-				button.disabled = false;
+				message.textContent = 'The newsletter sign-up is temporarily unavailable. Please try again later.';
 			}
+
+			delete section.dataset.state;
+			form.inert = false;
+			if (document.activeElement === feedback) form.querySelector<HTMLInputElement>('input[type=email]')?.focus({ preventScroll: true });
 		});
 	}
 </script>
 
 <style>
-	form { container-type: inline-size; }
+	.newsletter-form { display: grid; }
+	form { grid-area: 1 / 1; container-type: inline-size; }
+
+	/* Reserve the form's space as the live region replaces it. */
+	.newsletter-form[data-state] form { visibility: hidden; }
+	.newsletter__feedback { grid-area: 2 / 1; }
+	.newsletter-form[data-state] .newsletter__feedback { grid-area: 1 / 1; align-self: center; }
+	.newsletter__message { margin: 0; line-height: var(--leading-copy); }
+	.newsletter-form:not([data-state]) .newsletter__message:not(:empty) { margin-top: var(--space-3); }
+
+	.newsletter__success { display: flex; align-items: center; gap: var(--space-4); }
+	.newsletter__check {
+		display: grid;
+		place-items: center;
+		flex: 0 0 var(--target-min);
+		block-size: var(--target-min);
+		border-radius: var(--radius-pill);
+		background: var(--color-accent);
+		color: var(--color-dark-blue);
+	}
+	.newsletter__success-title { margin: 0; font-size: var(--text-2xl); font-weight: var(--weight-bold); }
+	.newsletter__success-copy { margin: var(--space-1) 0 0; line-height: var(--leading-copy); }
+
+	@media (prefers-reduced-motion: no-preference) {
+		.newsletter__success { animation: newsletter-appear var(--duration-panel) ease-out both; }
+		.newsletter__check :global(path) {
+			stroke-dasharray: 24;
+			animation: newsletter-check var(--duration-image) ease-out both;
+		}
+	}
+	@keyframes newsletter-appear {
+		from { opacity: 0; transform: translateY(var(--space-2)); }
+		to { opacity: 1; transform: translateY(0); }
+	}
+	@keyframes newsletter-check {
+		from { stroke-dashoffset: 24; }
+		to { stroke-dashoffset: 0; }
+	}
 
 	.newsletter__fields {
 		display: grid;
@@ -79,11 +142,8 @@ const { standalone = false } = Astro.props;
 		font-weight: var(--weight-bold);
 	}
 
-	.newsletter__note,
-	.newsletter__feedback:not(:empty) { margin: var(--space-3) 0 0; }
-	.newsletter__note { font-size: var(--text-sm); line-height: var(--leading-copy); }
+	.newsletter__note { margin: var(--space-3) 0 0; font-size: var(--text-sm); line-height: var(--leading-copy); }
 	.newsletter__note a { color: inherit; text-decoration: underline; }
-	.newsletter__feedback:empty { margin: 0; }
 
 	.newsletter-form--standalone .newsletter__fields { gap: var(--space-5); }
 	.newsletter-form--standalone .newsletter__note { margin-block-start: var(--space-5); }
