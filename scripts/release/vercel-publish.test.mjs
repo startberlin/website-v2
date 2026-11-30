@@ -45,6 +45,7 @@ test('production promotes the ready Production build and waits for that exact de
   await publish('production', { ...options, api: async (path, request) => {
     if (request) { assert.equal(path, `/v10/projects/${project.id}/promote/dpl_test`); promoted = true; return null; }
     if (path.includes('/deployments/')) return { ...deployment, target: 'production', meta: { ...deployment.meta, githubCommitRef: 'production' } };
+    if (promoted) assert.equal(path, `/v9/projects/${project.id}?rollbackInfo=true`);
     return promoted ? { ...project, lastAliasRequest: { toDeploymentId: 'dpl_test', jobStatus: 'succeeded' }, targets: { production: { id: 'dpl_test' } } } : project;
   } });
   assert.equal(promoted, true);

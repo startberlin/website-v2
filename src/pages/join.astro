@@ -395,8 +395,9 @@ const faqs: { question: string; answer: string }[] = [
 		font-size: var(--type-step-number);
 		font-weight: var(--weight-display);
 		line-height: var(--leading-display);
-		-webkit-text-stroke: var(--border-width-accent) var(--color-accent);
+		-webkit-text-stroke: var(--text-outline-width) var(--color-accent);
 		-webkit-text-fill-color: transparent;
+		paint-order: stroke fill;
 	}
 
 	.step__title {
