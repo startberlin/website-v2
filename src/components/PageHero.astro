@@ -173,6 +173,7 @@ const imageWidths = image ? [...[640, 1080, 1600].filter((width) => width < imag
 
 		.page-hero--wide-photo {
 			--wide-hero-photo-height: min(61vw, 19rem);
+			--type-hero-mobile: var(--type-hero-wide-photo-mobile);
 			--gradient-hero-bottom: linear-gradient(to top, var(--color-dark-blue), transparent 33%);
 			--gradient-hero-mobile: none;
 			padding-top: calc(var(--wide-hero-photo-height) - var(--space-16));
