@@ -104,20 +104,20 @@ export const partnerBenefits = [
 	{
 		id: 'hiring',
 		title: 'Hire the Right Talent',
-		text: 'Reach candidates for internships, working student positions and full-time roles through the START Berlin job board.',
+		text: 'Reach candidates for internships, working student positions and full-time roles through the START Berlin job board. We can also introduce you directly to candidates who could be a good fit.',
 		photo: hiringPhoto,
 		alt: 'Attendees listening in a meeting room',
 		link: { label: 'Post a role', href: '/jobs/submit' },
 	},
 	{
 		title: 'Join Our European Network',
-		text: 'Through the START Network, a partnership in Berlin connects you with members and alumni across Europe and Latin America.',
+		text: 'A partnership in Berlin connects you with members and alumni of the START Network across Europe and Latin America. START alumni have gone on to build companies such as SumUp and Trade Republic.',
 		photo: networkPhoto,
 		alt: 'A crowd facing the main stage at START Summit',
 	},
 	{
 		title: 'Boost Your Brand Visibility',
-		text: "Put your brand in front of Berlin's startup community through co-hosted events and content on START Berlin's social channels.",
+		text: "Put your brand in front of Berlin's startup community through co-hosted events and content on START Berlin's social channels. Food and beverage brands can showcase their products at our events.",
 		photo: summitPhoto,
 		alt: 'Guests networking at Road to START Summit in Berlin',
 	},
