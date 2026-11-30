@@ -1,8 +1,7 @@
 ---
 // Horizontally scrolling banner for any inline content (logos, cities, a short
-// announcement). The slot renders twice for a seamless loop; the copy is hidden
-// from assistive technology and keyboard focus. A native checkbox keeps motion
-// paused when the reader moves on. Reduced motion leaves one scrollable row.
+// announcement). The second copy completes the loop and is hidden from assistive
+// technology and keyboard focus. Reduced motion leaves one scrollable row.
 interface Props {
 	/** Accessible name of the banner region. */
 	label: string;
@@ -14,9 +13,6 @@ const { label, duration = 50 } = Astro.props;
 const content = await Astro.slots.render('default');
 ---
 
-<label class="marquee__pause">
-	<input type="checkbox" /> Pause scrolling
-</label>
 <div class="marquee" role="region" aria-label={label} tabindex="0" style={`--marquee-duration: ${duration}s`}>
 	<div class="marquee__track">
 		<div class="marquee__group"><Fragment set:html={content} /></div>
@@ -25,20 +21,6 @@ const content = await Astro.slots.render('default');
 </div>
 
 <style>
-	.marquee__pause {
-		display: flex;
-		align-items: center;
-		gap: var(--space-2);
-		width: fit-content;
-		min-height: var(--target-min);
-		margin-inline-start: auto;
-		color: var(--text-muted);
-		font-size: var(--text-sm);
-		cursor: pointer;
-	}
-
-	.marquee__pause input { accent-color: var(--color-accent); }
-
 	/* Fade the content out at both edges. */
 	.marquee {
 		overflow: hidden;
@@ -53,12 +35,6 @@ const content = await Astro.slots.render('default');
 
 	.marquee:focus-visible { mask-image: none; }
 
-	.marquee__pause:has(:checked) + .marquee .marquee__track,
-	.marquee:hover .marquee__track,
-	.marquee:focus-within .marquee__track {
-		animation-play-state: paused;
-	}
-
 	/* The trailing padding equals the gap inside a group, so the loop has no seam. */
 	.marquee__group {
 		display: flex;
@@ -71,7 +47,6 @@ const content = await Astro.slots.render('default');
 	}
 
 	@media (prefers-reduced-motion: reduce) {
-		.marquee__pause { display: none; }
 		.marquee { overflow-x: auto; mask-image: none; }
 		.marquee__track { animation: none; }
 		.marquee__group[aria-hidden] { display: none; }
