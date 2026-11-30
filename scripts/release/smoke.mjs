@@ -35,6 +35,9 @@ export async function smoke(base, { commit = null, tree = null, jobs = 'optional
     const html = await response.text();
     assertSecurityPolicyVersion(html, path);
     if ((html.match(/<main\b/g) || []).length !== 1 || (html.match(/<h1\b/g) || []).length !== 1) throw new Error(`${path}: missing or duplicated page landmarks.`);
+    if (path === '/jobs/submit' && (/<form\b[^>]*\baction=["']\/api\/jobboard\/submissions["']/i.test(html) || !html.includes('href="/partners#get-in-touch"'))) {
+      throw new Error('The employer page must show a contact option before its interactive submission form is ready.');
+    }
   }
   for (const [path, destination] of [
     ['/legal/legal-notice.html', '/legal-notice'],
