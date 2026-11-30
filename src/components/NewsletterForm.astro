@@ -1,0 +1,94 @@
+---
+import Icon from './icons/Icon.astro';
+
+interface Props {
+	standalone?: boolean;
+}
+
+const { standalone = false } = Astro.props;
+---
+
+<form
+	action="/newsletter"
+	method="post"
+	aria-labelledby="newsletter-title"
+	class:list={{ 'newsletter-form--standalone': standalone }}
+	data-newsletter-signup={!standalone || undefined}
+>
+	<div class="newsletter__fields">
+		<div>
+			<label class="newsletter__label" for="newsletter-email">Email address</label>
+			<input class="ui-control" id="newsletter-email" name="email" type="email" autocomplete="email" maxlength="254" required aria-describedby="newsletter-privacy-note" />
+		</div>
+		<button class="button" data-accent type="submit">
+			Join the newsletter <Icon name="arrow-right" size={16} />
+		</button>
+	</div>
+	<div hidden><label for="newsletter-website">Website</label><input id="newsletter-website" name="website" autocomplete="off" tabindex="-1" /></div>
+	<p class="newsletter__note" id="newsletter-privacy-note">Confirm your sign-up by email. Unsubscribe at any time. <a href="/privacy-policy#newsletter-privacy">Privacy policy</a></p>
+</form>
+{!standalone && <p class="newsletter__feedback" role="status" data-newsletter-feedback></p>}
+
+<script>
+	const form = document.querySelector<HTMLFormElement>('[data-newsletter-signup]');
+	const button = form?.querySelector<HTMLButtonElement>('button[type="submit"]');
+	const feedback = document.querySelector<HTMLElement>('[data-newsletter-feedback]');
+	if (form && button && feedback) {
+		form.addEventListener('submit', async (event) => {
+			event.preventDefault();
+			if (button.disabled) return;
+			button.disabled = true;
+			feedback.textContent = 'Sending your confirmation email…';
+			const body = new URLSearchParams();
+			for (const [name, value] of new FormData(form)) {
+				if (typeof value === 'string') body.append(name, value);
+			}
+			try {
+				const response = await fetch(form.action, {
+					method: 'POST', body, headers: { Accept: 'application/json' }, signal: AbortSignal.timeout(15_000),
+				});
+				const result = await response.json();
+				if (typeof result.message !== 'string') throw new Error('Missing response message');
+				feedback.textContent = result.message;
+				if (response.status === 202) form.reset();
+			} catch {
+				feedback.textContent = 'The newsletter sign-up is temporarily unavailable. Please try again later.';
+			} finally {
+				button.disabled = false;
+			}
+		});
+	}
+</script>
+
+<style>
+	form { container-type: inline-size; }
+
+	.newsletter__fields {
+		display: grid;
+		align-items: end;
+		gap: var(--space-3);
+		min-width: 0;
+	}
+
+	.newsletter__fields .button { text-transform: uppercase; letter-spacing: var(--tracking-label); }
+
+	.newsletter__label {
+		display: block;
+		margin-bottom: var(--space-2);
+		font-size: var(--text-sm);
+		font-weight: var(--weight-bold);
+	}
+
+	.newsletter__note,
+	.newsletter__feedback:not(:empty) { margin: var(--space-3) 0 0; }
+	.newsletter__note { font-size: var(--text-sm); line-height: var(--leading-copy); }
+	.newsletter__note a { color: inherit; text-decoration: underline; }
+	.newsletter__feedback:empty { margin: 0; }
+
+	.newsletter-form--standalone .newsletter__fields { gap: var(--space-5); }
+	.newsletter-form--standalone .newsletter__note { margin-block-start: var(--space-5); }
+
+	@container (min-width: 34rem) {
+		.newsletter__fields { grid-template-columns: minmax(0, 1fr) auto; }
+	}
+</style>
