@@ -121,7 +121,7 @@ const imageWidths = image ? [...[640, 1080, 1600].filter((width) => width < imag
 	.page-hero__title span { display: block; }
 	.page-hero__title span + span {
 		color: var(--color-accent);
-		-webkit-text-stroke: var(--border-width-accent) currentColor;
+		-webkit-text-stroke: var(--text-outline-width) currentColor;
 		-webkit-text-fill-color: transparent;
 		paint-order: stroke fill;
 	}
@@ -166,10 +166,6 @@ const imageWidths = image ? [...[640, 1080, 1600].filter((width) => width < imag
 		.page-hero__copy { flex: 1 1 100%; }
 		.page-hero__title { font-size: var(--type-hero-mobile); text-wrap: wrap; }
 		.page-hero--landing .page-hero__title { font-size: var(--type-hero-landing-mobile); }
-		.page-hero__title span + span {
-			-webkit-text-stroke: 0;
-			-webkit-text-fill-color: currentColor;
-		}
 
 		.page-hero--wide-photo {
 			--wide-hero-photo-height: min(61vw, 19rem);
