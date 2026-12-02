@@ -580,7 +580,7 @@ function shrinkCanvas(src, s, ck, thr) {
   cx.putImageData(id, 0, 0); return (VSHR[ck] = c);
 }
 function drawPlayer(g, ctx, V, vstyle, x, alpha, dy) {
-  const key = VSPR[vstyle] || VSPR.car; const R = refRaw(key); const S = refSprite(key, null); const t = V.t;
+  const key = playerVehKey(vstyle); const R = refRaw(key); const S = refSprite(key, null); const t = V.t;   // playerVehKey: 14d_player_vehicle.js
   const moving = V.v > 0.4; const sig = VSIG[vstyle] || 'blink';
   let name = 'straight';
   if (vstyle === 'float' || vstyle === 'truck') name = Math.floor(t * 3) % 2 ? 'beatB' : 'beatA';
