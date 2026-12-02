@@ -2,8 +2,8 @@
 // Department characters on the result (website v1.5 visuals, sketches 09 and 10)
 // ------------------------------------------------------------------
 // One 32 x 44 px figure per department, drawn with the game's palette, shown crisply scaled in the player's result UI:
-// the podium (your path, co-driver) and the "All departments" list of the detail sheet, each with a speech bubble
-// holding the department's short description (DEPTS[].blurb). The bubbles are real text; the canvases are images
+// the podium (your path, co-driver), with a speech bubble holding the department's short description (DEPTS[].blurb),
+// and the ranked list of the detail sheet, whose bubbles are built from the run (deptLine). The bubbles are real text; the canvases are images
 // with an accessible name. No religious items or symbols.
 function pxCanvas(w, h) {
   const d = new Array(w * h).fill(null);
@@ -110,13 +110,7 @@ function decoratePodium(root) {
     slot.append(personaEl(id), bubbleEl(D[id].blurb));
   });
 }
-// detail sheet, "All departments": character + bubble for each of the five
+// detail sheet, ranked list (23_player.js): each row's character slot gets its department's figure
 function decorateSheet(sh) {
-  const list = sh.querySelector('.alldepts'); if (list) list.classList.add('alldepts--chars');
-  sh.querySelectorAll('.alldepts > div').forEach((card, i) => {
-    const d = DEPTS[i]; if (!d || card.querySelector('canvas.char')) return;
-    const txt = document.createElement('div'); txt.className = 'dept-text'; while (card.firstChild) txt.append(card.firstChild);
-    const blurb = txt.querySelector('span'); if (blurb) { blurb.className = 'bubble'; const br = blurb.previousSibling; if (br && br.nodeName === 'BR') br.remove(); }
-    card.classList.add('dept--char'); card.append(personaEl(d.id), txt);
-  });
+  sh.querySelectorAll('.char-slot[data-dept]').forEach(slot => { const id = slot.dataset.dept; if (D[id]) slot.replaceWith(personaEl(id)); });
 }

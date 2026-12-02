@@ -51,12 +51,12 @@ function render(focus) {
     $('#progress').textContent = G.revealed ? 'GOAL' : 'THE GATES';
     if (!G.revealed) {
       kick.textContent = 'UNTER DEN LINDEN · THE GATES'; lanesEl.textContent = '5 GATES';
-      title.textContent = torFin() ? 'The Brandenburger Tor ahead' : 'Five neon gates ahead'; text.textContent = `Your answers have added up. The car is heading for the ${torFin() ? 'passage' : 'gate'} that fits you best, and someone just hopped into the passenger seat.`;
+      title.textContent = torFin() ? 'The Brandenburger Tor ahead' : 'Five neon gates ahead'; text.textContent = `Your answers have added up. The car is heading for the ${torFin() ? 'passage' : 'gate'} that could fit you best, and someone just hopped into the passenger seat.`;
       opts.className = 'lanes single';
       html = `<li><button class="lane lane--primary" type="button" data-act="reveal" aria-keyshortcuts="1">Skip to the result</button></li>`;
     } else {
       kick.textContent = 'GOAL · UNTER DEN LINDEN'; lanesEl.textContent = '';
-      title.textContent = `Your gate: ${D[r1].name}`; text.textContent = `You drove through the ${D[r1].name} gate. Riding shotgun: ${D[r2].name}.`;
+      title.textContent = `Your gate: ${D[r1].name}`; text.textContent = `You drove through the ${D[r1].name} gate: a team that could be a match for you. Riding shotgun: ${D[r2].name}.`;
       opts.className = 'lanes single';
       html = resultHTML();
     }
@@ -101,7 +101,7 @@ function sceneLabel() {
 function resultHTML() {
   const { r1, r2 } = G.result; const d1 = D[r1], d2 = D[r2];
   return `<li><div class="result" id="result">
-    <div class="podium"><div class="slot" style="background:${d1.color}"><small>YOUR GATE · RANK 1</small><b>${d1.name}</b><span>Your recommended department</span></div><div class="slot" style="background:${d2.color}"><small>CO-DRIVER · RANK 2</small><b>${d2.name}</b><span>Your partner department</span></div></div>
+    <div class="podium"><div class="slot" style="background:${d1.color}"><small>YOUR GATE · RANK 1</small><b>${d1.name}</b><span>Could be a match for you</span></div><div class="slot" style="background:${d2.color}"><small>CO-DRIVER · RANK 2</small><b>${d2.name}</b><span>Your partner department</span></div></div>
     <p class="lead">You drove through the ${chip(r1)} gate, with ${chip(r2)} riding shotgun: the team you would share the most work with.</p>
     <p class="placeholder">[Description variant for ${d1.name} with ${d2.name} as rank 2: one of the 20 texts supplied by the Heads.]</p>
     <ul class="tasks">
@@ -111,7 +111,7 @@ function resultHTML() {
       <li style="border-left-color:${d2.color}"><small>With your co-driver · ${d2.name}</small><span class="placeholder">[Interface task 2 of ${d1.name} × ${d2.name}]</span></li>
     </ul>
     <div><h4>Why this gate</h4><ul class="why">${whyList(r1, r2)}</ul></div>
-    <p class="note" style="font-size:13px">A suggestion, not a verdict: every gate leads into START, and you can apply for any department. Applications for Batch #11 are open until 26 Oct 2026.</p>
+    <p class="note" style="font-size:13px">A suggestion, not a verdict: these teams could be a match for you, and every gate leads into START. When you apply, you can choose any department. Applications for Batch #11 are open until 26 Oct 2026.</p>
     <div class="row-actions"><a class="btn" href="${esc(APPLY_URL)}" target="_blank" rel="noopener">Apply now ↗</a><button class="btn btn--outline" type="button" data-act="all" aria-expanded="${UI.showAll}" aria-controls="allDepts">See all departments</button><button class="btn btn--outline" type="button" data-act="restart">Start over</button></div>
     <div class="alldepts" id="allDepts" ${UI.showAll ? '' : 'hidden'}>${DEPTS.map(d => `<div style="border-left-color:${d.color}"><b>${d.name}</b>${d.id === r1 ? ' · your gate' : d.id === r2 ? ' · your co-driver' : ''}<br><span class="placeholder">${d.blurb}</span></div>`).join('')}</div>
   </div></li>`;

@@ -120,8 +120,6 @@ button { font: inherit; }
 .why li { padding: 8px 10px; background: var(--bg); border-radius: 4px; border-left: 3px solid var(--bg-3); }
 .why li b { font-family: var(--font-pixel); font-size: 9px; letter-spacing: .04em; font-weight: 400; }
 .note { font-size: 13px; color: var(--fg-subtle); margin: 0; }
-.alldepts { display: grid; gap: 8px; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); }
-.alldepts div { padding: 9px 12px; border-radius: 6px; background: var(--bg); border-left: 5px solid; font-size: 14px; }
 /* department characters with speech bubbles (23b_personas.js): pixel figures scaled crisply, bubbles are real text */
 canvas.char { flex: none; display: block; width: 64px; height: 88px; image-rendering: pixelated; image-rendering: crisp-edges; }
 .bubble { position: relative; margin: 0; padding: .5em .75em; background: #f4f6fb; color: var(--ink); border-radius: 8px; font-family: var(--font-body); font-size: .8rem; line-height: 1.4; font-weight: 400; }
@@ -131,10 +129,15 @@ canvas.char { flex: none; display: block; width: 64px; height: 88px; image-rende
 .slot--char b { grid-area: name; color: var(--fg); color: color-mix(in srgb, var(--dc) 72%, #fff); }
 .slot--char canvas.char { grid-area: char; margin-top: .3em; }
 .slot--char .bubble { grid-area: bubble; align-self: start; margin-top: .3em; }
-.alldepts.alldepts--chars { grid-template-columns: 1fr; }
-.alldepts div.dept--char { display: flex; align-items: flex-start; gap: 12px; }
-.alldepts .dept-text { display: block; padding: 0; border: 0; background: none; flex: 1 1 auto; min-width: 0; }
-.alldepts .dept-text .bubble { display: block; margin: 6px 0 0 4px; }
+/* detail sheet: all five departments ranked 1-5, number and figure on the left, name, role and bubble on the right */
+.ranked { margin: 0; padding: 0; list-style: none; display: grid; gap: 8px; }
+.rank-row { display: flex; align-items: flex-start; gap: 12px; padding: 9px 12px; border-radius: 6px; background: var(--bg); border-left: 5px solid var(--dc); font-size: 14px; }
+.rank-fig { flex: none; display: flex; flex-direction: column; align-items: center; gap: 6px; }
+.rank-n { font-family: var(--font-pixel); font-size: 14px; line-height: 1; color: var(--fg); color: color-mix(in srgb, var(--dc) 72%, #fff); }
+.rank-text { display: block; flex: 1 1 auto; min-width: 0; }
+.rank-name { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 10px; }
+.rank-name small { font-family: var(--font-pixel); font-size: 8px; line-height: 1.5; letter-spacing: .08em; color: var(--fg-muted); }
+.rank-row .bubble { display: block; margin: 6px 0 0 4px; }
 /* low landscape screens (phones): true-size figures and three-line bubbles; the detail sheet shows the full text */
 .short canvas.char, .pad.t1 canvas.char { width: 32px; height: 44px; }
 .short .slot--char, .pad.t1 .slot--char { grid-template-areas: "char kick" "char name" "char bubble"; padding: .5em .7em; }

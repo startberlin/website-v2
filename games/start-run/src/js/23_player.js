@@ -50,11 +50,11 @@ function renderPlayer(focus) {
     const { r1, r2 } = G.result; const d1 = D[r1], d2 = D[r2];
     if (!G.revealed) {
       kick = 'UNTER DEN LINDEN · THE GATES'; title = torFin() ? 'The Brandenburger Tor ahead' : 'Five neon gates ahead';
-      text = `Your answers have added up. The car is heading for the ${torFin() ? 'passage' : 'gate'} that fits you best, and someone just hopped into the passenger seat.`;
+      text = `Your answers have added up. The car is heading for the ${torFin() ? 'passage' : 'gate'} that could fit you best, and someone just hopped into the passenger seat.`;
       html = `<li><button class="act act--line" type="button" data-act="reveal" aria-keyshortcuts="1">Skip to the result</button></li>`;
     } else {
       kick = 'GOAL · ' + (torFin() ? 'BRANDENBURGER TOR' : 'THE GATES'); title = `Your gate: ${d1.name}`;
-      text = `You are driving through ${d1.name}. Your co-driver is: ${d2.name}, the team you would share the most work with.`;
+      text = `${d1.name} could be a match for you. Your co-driver, ${d2.name}, is the team you would likely share the most work with.`;
       html = `<li class="podium"><div class="slot" style="background:${d1.color}"><small>YOUR PATH</small><b>${esc(d1.name)}</b></div><div class="slot" style="background:${d2.color}"><small>CO-DRIVER</small><b>${esc(d2.name)}</b></div></li>` +
         pResultCta() +
         `<li><button class="act act--line" type="button" data-act="detail" aria-haspopup="dialog" aria-controls="sheet">Your result in detail</button></li>` +
@@ -79,10 +79,34 @@ function renderPlayer(focus) {
   playerFit();
   if (focus) { const t = $('#qTitle'); try { t.focus({ preventScroll: true }); } catch (e) { t.focus(); } }
 }
+// detail sheet, ranked list: gate, co-driver, then ranks 3-5 by ranking() (scores already include any tiebreak answers)
+const RANK_TAG = ['YOUR PATH', 'CO-DRIVER', 'RANK 3', 'RANK 4', 'RANK 5'];
+function resultOrder() { const { r1, r2 } = G.result; return [r1, r2, ...ranking(G.scores, G.order, G.strong).filter(id => id !== r1 && id !== r2)]; }
+// the facet phrase of a logged answer for department id: its own phrase for a +1 department, else the answer's main facet
+function facetOf(l, id) {
+  if (l.kind === 'duel') { const d = Object.keys(l.w)[0]; return DUEL[d] ? DUEL[d].f : l.f || l.lab.toLowerCase(); }
+  const a = FORK[l.fid] && FORK[l.fid].answers.find(x => x.lab === l.lab); if (!a) return l.f || l.lab.toLowerCase();
+  return (a.p && a.p[id]) || a.f;
+}
+// one or two sentences per department, built from its place in the result and the player's answers that counted for it;
+// if none did, from what its strongest exits in this run were about
+function deptLine(id, rank) {
+  const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
+  const picks = G.log.filter(l => (l.w[id] || 0) > 0).sort((a, b) => b.w[id] - a.w[id] || a.stage - b.stage);
+  const f = [...new Set(picks.map(l => facetOf(l, id)))].slice(0, 2); const strong = picks.some(l => l.w[id] >= 2);
+  if (!f.length) {
+    const alt = G.log.filter(l => l.kind === 'fork' && FORK[l.fid]).map(l => FORK[l.fid].answers.find(a => (a.w[id] || 0) >= 2)).filter(Boolean).map(a => a.f).slice(0, 2);
+    const s1 = 'None of your answers counted for this team this time.';
+    return alt.length ? `${s1} In this run it would have been about ${alt.join(' or ')}.` : s1;
+  }
+  if (rank === 0) return f.length > 1 ? `Your choices pointed here most, from ${f[0]} to ${f[1]}. It could be the closest match for you.` : `Your choices pointed here most, above all ${f[0]}. It could be the closest match for you.`;
+  if (rank === 1) return `Some of your choices fit here too, like ${f.join(' and ')}. As your co-driver, this is the team you would likely share the most work with.`;
+  return strong ? `One of your choices, ${f[0]}, is this team's kind of work. Others pointed elsewhere.` : `${cap(f[0])} was partly this team's work.`;
+}
 function openSheet() {
   if (!G.result) return; const { r1, r2 } = G.result; const d1 = D[r1], d2 = D[r2]; const sh = $('#sheet');
   sh.innerHTML = `<div class="sh-head"><h2 id="sheetTitle">YOUR RESULT</h2><button class="act act--line" type="button" data-act="close">Back to the gate</button></div>
-    <p class="lead">You are driving through ${chip(r1)}, with ${chip(r2)} as your co-driver: the team you would share the most work with.</p>
+    <p class="lead">Your answers point to ${chip(r1)}, which could be a match for you, with ${chip(r2)} as your co-driver: the team you would likely share the most work with.</p>
     <p class="placeholder">[Description variant for ${esc(d1.name)} with ${esc(d2.name)} as rank 2: one of the 20 texts supplied by the Heads.]</p>
     <ul class="tasks">
       <li><small>Your job · ${esc(d1.name)}</small><span class="placeholder">[Standard task 1 of ${esc(d1.name)}]</span></li>
@@ -91,8 +115,8 @@ function openSheet() {
       <li style="border-left-color:${d2.color}"><small>With your co-driver · ${esc(d2.name)}</small><span class="placeholder">[Interface task 2 of ${esc(d1.name)} × ${esc(d2.name)}]</span></li>
     </ul>
     <div><h3>Why this gate</h3><ul class="why">${whyList(r1, r2)}</ul></div>
-    <div><h3>All departments</h3><div class="alldepts">${DEPTS.map(d => `<div style="border-left-color:${d.color}"><b>${esc(d.name)}</b>${d.id === r1 ? ' · your gate' : d.id === r2 ? ' · your co-driver' : ''}<br><span>${esc(d.blurb)}</span></div>`).join('')}</div></div>
-    <p class="note">A suggestion, not a verdict: every gate leads into START, and you can apply for any department.${batchNote() ? ' ' + esc(batchNote()) : ''}</p>`;
+    <div><h3>All departments, ranked by your answers</h3><ol class="ranked" role="list">${resultOrder().map((id, i) => `<li class="rank-row" style="--dc:${D[id].color}"><span class="rank-fig"><span class="rank-n" aria-hidden="true">${i + 1}</span><span class="char-slot" data-dept="${id}"></span></span><span class="rank-text"><span class="rank-name"><b>${esc(D[id].name)}</b><small>${RANK_TAG[i]}</small></span><span class="bubble"><span class="bubble-text">${esc(deptLine(id, i))}</span></span></span></li>`).join('')}</ol></div>
+    <p class="note">A suggestion, not a verdict: these teams could be a match for you, and every gate leads into START. When you apply, you can choose any department.${batchNote() ? ' ' + esc(batchNote()) : ''}</p>`;
   decorateSheet(sh);   // department characters: 23b_personas.js
   sh.querySelector('[data-act="close"]').addEventListener('click', () => closeSheet());
   sh.hidden = false; sh.scrollTop = 0; PUI.sheet = true; $('#pad').inert = $('#player').classList.contains('port');

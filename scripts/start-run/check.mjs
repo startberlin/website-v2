@@ -66,6 +66,7 @@ check('crossroads keep the text limits', () => {
 			assert.ok(a.lab.length <= 8, `${f.id}: label "${a.lab}" longer than 8 characters`);
 			assert.ok(a.f && a.t, `${f.id}/${a.lab}: answer text and facet`);
 			assert.equal(Object.values(a.w).filter((v) => v >= 2).length, 1, `${f.id}/${a.lab}: exactly one +2 department`);
+			for (const [k, v] of Object.entries(a.w)) if (v === 1) assert.ok(a.p && a.p[k], `${f.id}/${a.lab}: facet phrase for the +1 department ${k}`);
 		}
 	}
 	for (const id of S.IDS) assert.ok(S.DUEL[id] && S.DUEL[id].lab.length <= 8 && S.DUEL[id].f, `tiebreak answer for ${id}`);
