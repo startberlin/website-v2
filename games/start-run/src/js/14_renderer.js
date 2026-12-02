@@ -415,14 +415,24 @@ function signTex(key, w, h, draw) {
   if (SIGN_TEX.size > 600) SIGN_TEX.clear(); SIGN_TEX.set(key, c); return c;
 }
 const SIGN_RECTS = [];   // sign faces drawn this frame (weather and particles leave them clear)
+// Close to the reference size (the stop line, while the focal length still eases in by ~1 %) a face is drawn at exactly half its
+// texture size, unsmoothed, centred where it belongs: every 2x2 block becomes one screen pixel. Without this the width rounded from
+// sub-pixel edges flips between the reference and +-1 px, and the bilinear resample smears every other letter. The band is at most
+// 2.5 px, so entering or leaving it moves an edge by about one pixel, no more than a normal frame of growth.
+const snapTol = r => Math.min(2.5, Math.max(1, 0.035 * r));
+const SIGN_LOG = { on: false, rows: [] };   // test hook (__K4.signLog): [reference w, h, geometric w, h, snapped] per sign face drawn
 function blit(ctx, c, x, y, w, h) {
-  const x0 = Math.round(x), y0 = Math.round(y), ww = Math.round(x + w) - x0, hh = Math.round(y + h) - y0; if (ww < 1 || hh < 1 || x0 > W || y0 > H || x0 + ww < 0 || y0 + hh < 0) return;
+  const rw = c.width / 2, rh = c.height / 2;
+  if (SIGN_LOG.on) SIGN_LOG.rows.push([rw, rh, +w.toFixed(3), +h.toFixed(3), Math.abs(w - rw) <= snapTol(rw) && Math.abs(h - rh) <= snapTol(rh)]);
+  if (Math.abs(w - rw) <= snapTol(rw) && Math.abs(h - rh) <= snapTol(rh)) { x = x + w / 2 - rw / 2; w = rw; h = rh; }
+  const x0 = Math.round(x), y0 = Math.round(y), snap = w === rw && h === rh, ww = snap ? rw : Math.round(x + w) - x0, hh = snap ? rh : Math.round(y + h) - y0; if (ww < 1 || hh < 1 || x0 > W || y0 > H || x0 + ww < 0 || y0 + hh < 0) return;
   SIGN_RECTS.push([x0, y0, x0 + ww, y0 + hh]);
-  const sc = ww / c.width; const down = sc < 0.999; if (down) { ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = sc > 0.4 ? 'low' : 'high'; } ctx.drawImage(c, x0, y0, ww, hh); if (down) ctx.imageSmoothingEnabled = false;
+  const sc = ww / c.width; const down = !snap && sc < 0.999; if (down) { ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = sc > 0.4 ? 'low' : 'high'; } ctx.drawImage(c, x0, y0, ww, hh); if (down) ctx.imageSmoothingEnabled = false;
 }
 const SIGN_M = { count: 10, ann: 16, board: 10, finger: 12 };   // reference pixels per metre for each sign face
 // portal faces are painted at exactly the size they have when the vehicle waits at the stop line, so they are pixel-sharp where they are read
-function stopM(T) { return MU * CAMD_STOP / (D_APP * SEG + playerZ(CAMD_STOP, chU(T.vstyle || 'car'))) * HW; }
+// (the portal item sits on a whole segment, Math.round(sPortal), so its real distance from the stop line is D_APP +- 0.5 segments)
+function stopM(T) { const d = T.sPortal < 1e8 && T.sStop < 1e8 ? Math.round(T.sPortal) - T.sStop : D_APP; return MU * CAMD_STOP / (d * SEG + playerZ(CAMD_STOP, chU(T.vstyle || 'car'))) * HW; }
 function drawSign(g, ctx, P, V, it, T, sR, zr, k, yb, cx) {
   const st = T.st, cls = T.cls, sty = SIGNSTYLE[cls] || SIGNSTYLE.road; const n = T.n; const dests = st.dests || [];
   const pick = (T === P.tr && V.pick != null) ? V.pick : (st.chosen != null ? st.chosen : null);
@@ -457,7 +467,7 @@ function drawSign(g, ctx, P, V, it, T, sR, zr, k, yb, cx) {
       [-1, 1].forEach(sd => rows[sd].forEach((i, ri) => {
         const ak = arrowKind(i, n); const x = sd < 0 ? cx - fw - post / 2 : cx + post / 2; const y = y0 + ri * (fh + gap);
         const M0 = stopM(T), w0 = Math.round(6.4 * M0), h0 = Math.round(1.9 * M0); const hl = pick === i;
-        blit(ctx, signTex(`finger|${cls}|${i}|${n}|${dests[i] || ''}|${hl ? 1 : 0}`, w0, h0, q => {
+        blit(ctx, signTex(`finger|${cls}|${i}|${n}|${dests[i] || ''}|${hl ? 1 : 0}|${w0}x${h0}`, w0, h0, q => {
           q.R(0, 0, w0, h0, sty.edge); q.R(1, 1, w0 - 2, h0 - 2, hl ? mix(sty.bg, '#02c3de', 0.35) : sty.bg);
           const pv = dests[i] ? destVeh(dests[i]) : 'bike'; q.R(2, 2, 7, 7, sty.numBg); q.txt(4, 3, String(i + 1), sty.num); q.spr(11, 2, ARROW_PX[ak], { X: sty.fg }); q.spr(w0 - 10, 3, PICTO[pv] || PICTO.bike, { X: sty.picto });
           if (dests[i]) { const mx = Math.floor((w0 - 4) / 4); wrapName(SETS[dests[i]].name, mx).slice(0, 2).forEach((l, j) => q.txt(Math.round(w0 / 2 - tw(l) / 2), 11 + j * 6, l, sty.name)); }
@@ -481,7 +491,7 @@ function drawSign(g, ctx, P, V, it, T, sR, zr, k, yb, cx) {
       // header with the fork title
       const title = T.kind === 'duel' ? 'TIEBREAK' : (FORK[st.fid] ? FORK[st.fid].sign : ''); const hh2 = Math.max(1, 0.8 * m);
       if (title) { const M0 = stopM(T), w0 = Math.max(8, Math.round((R - L) / m * M0)), h0 = Math.round(0.8 * M0);
-        blit(ctx, signTex(`head|${cls}|${title}|${w0}`, w0, h0, q => { q.R(0, 0, w0, h0, sty.head); q.txt(Math.round(w0 / 2 - tw(title) / 2), Math.round(h0 / 2 - 2), title, cls === 'road' ? '#ffffff' : '#14141c'); }), L, yTop - hh2 - 1, R - L, hh2); }
+        blit(ctx, signTex(`head|${cls}|${title}|${w0}x${h0}`, w0, h0, q => { q.R(0, 0, w0, h0, sty.head); q.txt(Math.round(w0 / 2 - tw(title) / 2), Math.round(h0 / 2 - 2), title, cls === 'road' ? '#ffffff' : '#14141c'); }), L, yTop - hh2 - 1, R - L, hh2); }
     }
     { const M0 = stopM(T), w0 = Math.round(bw / m * M0), h0 = Math.round(bh / m * M0);
       for (let i = 0; i < n; i++) { const hl = pick === i; blit(ctx, signTex(`board|${cls}|${i}|${n}|${dests[i] || ''}|${hl ? 1 : 0}|${w0}x${h0}`, w0, h0, q => drawBoard(q, 0, 0, w0, h0, i, n, dests[i], sty, false, false, hl)), xOf(i) - bw / 2, yTop, bw, bh); if (hl) g.O(xOf(i) - bw / 2 - 1, yTop - 1, bw + 2, bh + 2, '#02c3de'); } }
