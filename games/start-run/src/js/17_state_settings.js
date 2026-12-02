@@ -45,7 +45,7 @@ function newGame(seed) {
 }
 function makeFork(k, set) { const fid = forkList()[k]; const f = FORK[fid]; const lanes = G.laneOrders[fid].slice(); const cnt = specialCount(set); const dests = pickDests(lanes.map(i => primaryDept(f.answers[i].w)), { bags: G.bags, shown: shownSet(set), curFam: SETS[set].fam, finale: settings.finale, sp: { count: cnt, T: G.T, force: k === forkList().length - 1 && cnt === 0 } }); return { kind: 'fork', k, fid, lanes, n: f.answers.length, set, dests, chosen: null, uid: 'f' + k + fid + G.seed }; }
 function makeDuel(tie, set) { const r = rng(G.seed * 31 + G.duels * 7 + 3); const pair = r() < 0.5 ? [tie.a, tie.b] : [tie.b, tie.a]; const dests = pickDests(pair, { bags: G.bags, shown: shownSet(set), curFam: SETS[set].fam, finale: settings.finale, sp: { count: specialCount(set), T: G.T, force: false } }); return { kind: 'duel', pair, n: 2, set, dests, chosen: null, uid: 'd' + G.duels + pair.join('') + G.seed, tie: tie.kind }; }
-function makeStreet(set) { return { kind: 'street', set, n: 1, chosen: 0, uid: 's' + set + G.seed }; }
+function makeStreet(set, last) { const st = { kind: 'street', set, n: 1, chosen: 0, uid: 's' + set + G.seed }; if (last) st.last = true; return st; }   // last: the short excerpt before the finale
 function makeFinale(r1, r2) { return { kind: 'finale', n: 5, set: settings.finale, chosen: IDS.indexOf(r1), co: r2, uid: 'fin' + r1 + r2 + settings.finale }; }
 function stageAnswers(st) { if (st.kind === 'fork') { const f = FORK[st.fid]; return st.lanes.map(i => f.answers[i]); } if (st.kind === 'duel') return st.pair.map(d => Object.assign({ w: { [d]: 2 }, duel: d }, DUEL[d])); return []; }
 function stageSign(st) {
@@ -79,7 +79,7 @@ function endgame(dest) {
   if (tie && G.duels < 2) { if (G.duels === 0) { G.stages.push(makeStreet(dest)); G.duels++; G.stages.push(makeDuel(tie, 'gleisdreieck_duel')); } else { G.duels++; G.stages.push(makeDuel(tie, dest)); } G.phase = 'fork'; return; }
   const rk = ranking(G.scores, G.order, G.strong);
   G.result = { r1: rk[0], r2: rk[1], how: tieHow(G.scores, G.order, G.strong, G.duels) };
-  if (dest) G.stages.push(makeStreet(dest));
+  if (dest) G.stages.push(makeStreet(dest, true));
   G.stages.push(makeFinale(rk[0], rk[1])); G.phase = 'finale'; G.revealed = !isAnimated();
 }
 // skip to the conclusion (website v1.5; its button awaits sign-off): from crossroad 4 of the run on, the result is taken from the

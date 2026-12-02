@@ -14,8 +14,10 @@ const TRAM_SETS = new Set(['alex', 'kastanie', 'hackesche', 'oberholz', 'moabit'
 const D_APP = 12;                // stop line to portal (segments ~ metres)
 // v5.2 (user): every scene lasts 12-18 s with reading time, all scenes about equally long: cruise, braking, a street stage and the finale approach are set in seconds of driving
 // exitV: every vehicle takes the exit at this share of its cruise speed (a choice made early no longer races through); accLow: pulling away (segments/s2 below 6 segments/s)
-const TIMING = { cruise: 10.6, brake: 3.3, street: 16.8, finale: 5.0, exitV: 0.45, exitT: 2.4, accLow: 4.6, finSlow: 7.0 };   // v5.3 (user): 95 km/h, every scene 16-25 s; tuning: timing/scenet.py
+const TIMING = { cruise: 10.6, brake: 3.3, street: 16.8, lastStreet: 6, finale: 5.0, finScale: 0.85, exitV: 0.45, exitT: 2.4, accLow: 4.6, finSlow: 7.0 };   // v5.3 (user): 95 km/h, every scene 16-25 s; tuning: timing/scenet.py
 // v5.4 finSlow: the car starts slowing for the Brandenburger Tor this many seconds of cruise before it (v5.3: about 3 s)
+// website v1.5: the scenery after the last crossroad is a short excerpt (lastStreet s); the Unter den Linden approach and its slowing are
+// finScale of their v1.4 length (Pariser Platz and the gate keep their real measurements, the Linden rows are re-spaced, none dropped)
 // v5.4 temporary tuning sliders: cruise speed and scene length relative to the values above; a new value applies from the next scene
 const TUNE = { speed: 1, length: 1 };
 const SCENE_T = 17;   // nominal scene time (s) when the choice is made while driving
@@ -170,8 +172,8 @@ function buildTrack(st, prevVeh) {
     tr.join = Math.round(clamp(Vc * 2.0, 36, JOIN)); tr.sJoin = Math.ceil(tr.sBr + tr.join);   // integer: the next track's segments are indexed from here
   } else if (kind === 'finale') {
     tr.tor = sd.id === 'linden_finale';   // v5: the five passages of the Brandenburger Tor are the gates
-    tr.sGate = (tr.tor ? 150 : 128) + Math.round(Vc * tuneT(TIMING.finale, 0)); tr.sSplit = tr.sGate - 110; tr.sPortal = tr.tor ? Math.ceil(tr.sGate + TOR.rowW * M2S) + 4 : tr.sGate; tr.sWide = tr.tor ? tr.sGate - 36 : tr.sGate; tr.sArrow = 1e9; tr.sStop = 1e9; tr.sFinStop = tr.tor ? tr.sGate + 12 : tr.sGate + 30; tr.sJoin = 1e9; tr.sAnn = 1e9; tr.Db = 0;
-  } else if (kind === 'street') { tr.sJoin = SEAM + Math.round(Vc * tuneT(TIMING.street, 4)); tr.sAnn = tr.sStop = tr.sSplit = tr.sPortal = 1e9; }
+    tr.sGate0 = (tr.tor ? 150 : 128) + Math.round(Vc * tuneT(TIMING.finale, 0)); tr.sGate = Math.max(Math.round(tr.sGate0 * TIMING.finScale), Math.min(tr.sGate0, tr.tor ? 150 : 128)); tr.sSplit = tr.sGate - 110; tr.sPortal = tr.tor ? Math.ceil(tr.sGate + TOR.rowW * M2S) + 4 : tr.sGate; tr.sWide = tr.tor ? tr.sGate - 36 : tr.sGate; tr.sArrow = 1e9; tr.sStop = 1e9; tr.sFinStop = tr.tor ? tr.sGate + 12 : tr.sGate + 30; tr.sJoin = 1e9; tr.sAnn = 1e9; tr.Db = 0;
+  } else if (kind === 'street') { tr.sJoin = SEAM + Math.round(Vc * tuneT(st.last ? TIMING.lastStreet : TIMING.street, 4)); tr.sAnn = tr.sStop = tr.sSplit = tr.sPortal = 1e9; }
   else { tr.sJoin = 1e9; tr.sAnn = tr.sStop = tr.sSplit = tr.sPortal = 1e9; }
   tr.L = (kind === 'start' ? 260 : kind === 'finale' ? tr.sGate + 80 : Math.min(tr.sJoin, 4000)) + DRAW + 6;
   const total = tr.L; tr.curve = new Float32Array(total);

@@ -92,7 +92,7 @@ function dirStep(dt) {
     vT = Math.min(vT, curveCap(sf, V_APP));
     if (sf < tr.sJoin && (DIR.lockV || 0) > TIMING.exitV * 0.8) vT = Math.min(vT, Vc * lerp(TIMING.exitV, 1, smooth((sf - tr.sPortal) / Math.max(8, tr.sJoin - tr.sPortal))));   // v5.2: exit speed under the portal, back to cruise over the branch
   } else if (st.kind === 'finale') {
-    const dS = Math.min(Vc * TIMING.finSlow, tr.sGate - 30), vg = tr.tor ? 0.3 : 0.42;   // v5 Tor: through the passage at a calm speed, the car stops just beyond it; v5.4: slowing starts on Unter den Linden
+    const dS = Math.min(Vc * TIMING.finSlow * TIMING.finScale, tr.sGate - 30), vg = tr.tor ? 0.3 : 0.42;   // v5 Tor: through the passage at a calm speed, the car stops just beyond it; v5.4: slowing starts on Unter den Linden
     const d = tr.sGate - sf; if (d > dS) vT = Vc; else if (d > 0) vT = lerp(vg * Vc, Vc, smooth(d / dS));
     else { const d2 = tr.sFinStop - sf; const v0 = vg * Vc; prof = Math.min(DIR.v, brakeV(d2, v0, (tr.sFinStop - tr.sGate) / (v0 * BRK.Dn))); if (!DIR.passed) { DIR.passed = true; DIR.rec.tGate = DIR.t; if (DIR.di === G.cur) reveal(); } }
   }
