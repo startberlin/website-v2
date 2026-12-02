@@ -237,7 +237,13 @@ def keyboard_run(R, status, page, landscape_vp, skip_at=None, label='run'):
     pg.wait_for_timeout(150)
     sh = ev("""() => { const s = document.querySelector('.start-run #sheet'); return { open: !!s && !s.hidden, chars: s ? s.querySelectorAll('canvas.char').length : 0,
       bubbles: s ? s.querySelectorAll('.bubble').length : 0, focus: document.activeElement && document.activeElement.dataset.act,
-      overflowX: s ? s.scrollWidth - s.clientWidth : 0 }; }""")
+      overflowX: s ? s.scrollWidth - s.clientWidth : 0,
+      ranked: s ? [...s.querySelectorAll('.ranked > li')].map(li => [li.querySelector('.rank-n').textContent, li.querySelector('.rank-name b').textContent, li.querySelector('.rank-name small').textContent]) : [],
+      gate: s ? [...s.querySelectorAll('.lead .dept')].map(c => c.textContent.trim()) : [] }; }""")
+    rk = sh.get('ranked') or []
+    R.check(f'{label}: detail sheet ranks all five departments, gate first and co-driver second',
+            [r[0] for r in rk] == ['1', '2', '3', '4', '5'] and len({r[1] for r in rk}) == 5 and [r[1] for r in rk[:2]] == sh['gate']
+            and [r[2] for r in rk[:2]] == ['YOUR PATH', 'CO-DRIVER'], rk)
     R.check(f'{label}: detail sheet opens with focus on its close button', sh['open'] and sh['focus'] == 'close', sh)
     R.check(f'{label}: detail sheet shows all five characters with bubbles', sh['chars'] >= 5 and sh['bubbles'] >= 5, sh)
     R.check(f'{label}: detail sheet has no horizontal overflow', sh['overflowX'] <= 1, sh)
