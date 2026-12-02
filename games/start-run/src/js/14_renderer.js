@@ -601,7 +601,7 @@ function drawPlayer(g, ctx, V, vstyle, x, alpha, dy) {
   // indicator overlay (lamps of the blink frames), brake lights
   if (V.blink && sig === 'blink') { const nm = V.blink < 0 ? 'blinkL' : 'blinkR'; const ov = vehOverlay(key, nm); if (ov) ctx.drawImage(shr(ov, nm, 0.2), x0, y0); }
   if (V.brake) { const ov = vehOverlay(key, 'brake'); if (ov) ctx.drawImage(shr(ov, 'brake', 0.2), x0, y0); }
-  if (V.codriver && R.codriver) { const cd = R.codriver; const dc = D[V.codriver].color; const hx = x0 + Math.round(cd.x * sc) - 3, hy = y0 + Math.round(cd.y * sc) - 3; g.R(hx + 1, hy, 5, 4, HAIR[2]); g.R(hx, hy + 4, 7, 3, dc); const w = Math.floor(t * 3) % 2; g.R(hx + 7, hy - 3 - w, 2, 6, dc); g.R(hx + 7, hy - 5 - w, 2, 2, SKIN[0]); }
+  drawCrew(g, ctx, V, vstyle, R, fi, x0, y0, sc, t);   // driver and co-driver: 14e_drivers.js
   ctx.globalAlpha = 1;
 }
 

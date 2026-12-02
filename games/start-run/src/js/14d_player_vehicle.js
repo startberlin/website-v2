@@ -3,7 +3,8 @@
 // ------------------------------------------------------------------
 // The convertible and the sports car also drive through some sceneries as traffic, so the player gets its own copies
 // ('<key>_player', registered in the REFRAW cache) and the traffic keeps the original sprites.
-//  - convertible: START badge | BERLIN number plate (sketch 04 A, one row lower)
+//  - convertible: START badge | BERLIN number plate (sketch 04 A, one row lower), and the traced driver taken out of
+//    the sprite (the driver's seat back is drawn there instead); 14e_drivers.js draws the run's driver and co-driver
 //  - sports car: driver lifted 2 px, with tinted shoulders behind the rear window (sketch 06)
 //  - ferry and cable car: driver lifted 1 px at the size the game draws them (liftShrunk)
 const PLAYER_VEH = { car: 'cabrioRear_player', sports: 'sportsRear_player' };
@@ -23,12 +24,16 @@ const PLATE_ROWS = (() => {
   for (let j = 0; j < 6; j++) rows.push('oO' + badge[j] + 'OoO' + (word[j] || 'O'.repeat(19)) + 'Oo');
   rows.push('o'.repeat(33)); return rows;
 })();
+const SEAT_ROWS = ['.dddddddd.', '.dEEEEEEd.', 'dEEEEEEEEd', 'deeeeeeeed', 'deeeeeeeed', 'deeeeeeeed'];
 function setCh(rows, y, x, ch) { const r = rows[y]; if (x < 0 || x >= r.length) return; rows[y] = r.slice(0, x) + ch + r.slice(x + 1); }
 function playerCabrio() {
   const R = refRaw('cabrioRear');
   const pal = Object.assign({}, R.pal, { o: '#9aa0b8', O: '#0b0b3a', i: '#5c6084', I: '#eef2f8' });
   const frames = R.frames.map(f => {
-    const rows = f.slice();
+    const rows = f.slice(); const dx = frameDx(rows, 2, 'Q', 9);
+    // the traced driver (hair, skin, cyan jacket) goes; behind it: glass (rows 1, 3), the windscreen bar (row 2), the cabin (rows 4-9)
+    for (let y = 1; y <= 9; y++) for (let x = 11 + dx; x <= 21 + dx; x++) if ('hjsSCXc'.includes(rows[y][x])) setCh(rows, y, x, y === 2 ? 'q' : y < 4 ? '.' : 'e');
+    SEAT_ROWS.forEach((r, j) => { for (let i = 0; i < r.length; i++) if (r[i] !== '.') setCh(rows, 4 + j, 11 + dx + i, r[i]); });
     PLATE_ROWS.forEach((r, j) => { for (let i = 0; i < r.length; i++) setCh(rows, 20 + j, 8 + i, r[i]); });
     return rows;
   });
