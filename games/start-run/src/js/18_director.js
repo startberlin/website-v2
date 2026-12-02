@@ -109,6 +109,7 @@ function dirStep(dt) {
   if ((st.kind === 'fork' || st.kind === 'duel') && st.chosen == null && pick != null && !DIR.lockOk && DIR.vz > (tr.sLock - 0.4) * SEG) { DIR.vz = Math.max((tr.sLock - 0.4) * SEG, DIR.vz - DIR.v * SEG * dt); DIR.v = 0; DIR.acc = 0; }   // never past the portal mid-manoeuvre: wait where we are until the lane change is done   // last resort: wait at the hold point until the lane change is done
   if ((st.kind === 'fork' || st.kind === 'duel') && st.chosen == null && pick == null && DIR.vz >= tr.sStop * SEG - 1e-6) { DIR.vz = tr.sStop * SEG; DIR.v = 0; DIR.acc = 0; DIR.waiting = true; if (!DIR.stopDone) { DIR.stopDone = true; DIR.rec.tStop = DIR.t; if (DIR.di === G.cur) announce(`Stopped at the line. Pick an exit, 1 to ${st.n}.`); } }
   if (st.kind === 'finale' && DIR.vz > tr.sFinStop * SEG) { DIR.vz = tr.sFinStop * SEG; DIR.v = 0; DIR.acc = 0; }
+  if (st.kind === 'finale' && DIR.passed && DIR.v === 0 && DIR.rec.tHalt == null) DIR.rec.tHalt = DIR.t;   // the antenna flag goes down from here
   sf = DIR.vz / SEG;
   // ---- lateral: indicator, shoulder check, eased move with limited acceleration; retarget without snapping ----
   const ds = Math.max(0.02, DIR.v * 0.016); const T = latTarget(sf), T2 = latTarget(sf + ds);
@@ -207,7 +208,14 @@ function driveView() {
     codriver: fin && DIR.passed ? st.co : null, title: DIR.title, titleText: stageTitle(st), sub: SETS[st.set].name.toUpperCase().slice(0, 22), paused: UI.paused && settings.motion,
     attract: st.kind === 'start', frozen: !settings.motion, fire: fin && (DIR.passed || !isAnimated()), fireCols: fin ? [D[IDS[st.chosen]].color, D[st.co].color, C.cyan] : null, skyX: DIR.skyX, brake: DIR.brake,
     nxA: DIR.tr && DIR.tr.next && DIR.tr.next.t0 != null ? clamp((DIR.t - DIR.tr.next.t0) / 0.6, 0, 1) : 1,   /* v5: the next scenery fades in where it is attached, nothing pops */
-    sway: DIR.sway, vstyle: DIR.vstyle, prevStyle: DIR.prevStyle, swap: DIR.swap, blink: DIR.blink, look: DIR.look, signal: DIR.signal, lean: DIR.lean, waiting: DIR.waiting && DIR.di === G.cur && curPick() == null };
+    sway: DIR.sway, vstyle: DIR.vstyle, prevStyle: DIR.prevStyle, swap: DIR.swap, blink: DIR.blink, look: DIR.look, signal: DIR.signal, lean: DIR.lean, waiting: DIR.waiting && DIR.di === G.cur && curPick() == null,
+    ant: antennaShare(fin) };
+}
+// antenna flag on the final approach: up over 0.5 s from the start of the finale, down over 0.5 s once the car stands at the gate
+function antennaShare(fin) {
+  if (!fin || !isAnimated() || !DIR.rec) return 0;
+  const up = smooth(clamp((DIR.t - DIR.rec.t0) / 0.5, 0, 1)), down = DIR.rec.tHalt != null ? smooth(clamp((DIR.t - DIR.rec.tHalt) / 0.5, 0, 1)) : 0;
+  return up * (1 - down);
 }
 
 function mapModel() {

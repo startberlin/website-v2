@@ -7,11 +7,42 @@
 //    the sprite (the driver's seat back is drawn there instead); 14e_drivers.js draws the run's driver and co-driver
 //  - sports car: driver lifted 2 px, with tinted shoulders behind the rear window (sketch 06)
 //  - ferry and cable car: driver lifted 1 px at the size the game draws them (liftShrunk)
+//  - both cars: the symbol decals of crossroads 3 and 4 on the boot (sketch 16), baked into extra copies
+//    '<key>~<left><right>' so lean, brake and indicator frames carry them too
 const PLAYER_VEH = { car: 'cabrioRear_player', sports: 'sportsRear_player' };
-function playerVehKey(vstyle) {
+function playerVehKey(vstyle, decals) {
   const k = PLAYER_VEH[vstyle]; if (!k) return VSPR[vstyle] || VSPR.car;
   if (!REFRAW[k]) REFRAW[k] = vstyle === 'car' ? playerCabrio() : playerSports();
-  return k;
+  if (!decals || !(decals[0] || decals[1])) return k;
+  const kd = k + '~' + (decals[0] || '-') + (decals[1] || '-');
+  if (!REFRAW[kd]) REFRAW[kd] = withDecals(REFRAW[k], vstyle, decals);
+  return kd;
+}
+// 5 x 5 symbols of the departments, the same everywhere (decals, antenna flag): microphone, camera, laptop, heart, briefcase
+const DEPT_SYM = { EV: ['.XXX.', '.XXX.', '.XXX.', '..X..', '.XXX.'], GR: ['.X...', 'XXXXX', 'XX.XX', 'XXXXX', 'XXXXX'], OD: ['XXXXX', 'X...X', 'XXXXX', '.....', 'XXXXX'], PE: ['.X.X.', 'XXXXX', 'XXXXX', '.XXX.', '..X..'], PA: ['..X..', '.X.X.', 'XXXXX', 'XXXXX', 'XXXXX'] };
+// top-left corners of the left and right decal: convertible on the boot lid between the tail lights, sports car on the
+// rear panel beside the number plate (its boot lid is too narrow for two)
+const DECAL_AT = { car: [[16, 14], [28, 14]], sports: [[7, 22], [37, 22]] };
+function withDecals(R, vstyle, decals) {
+  const at = DECAL_AT[vstyle];
+  const frames = R.frames.map(f => {
+    const rows = f.slice();
+    decals.forEach((d, i) => { if (!d || !DEPT_SYM[d]) return; const [x0, y0] = at[i]; DEPT_SYM[d].forEach((r, y) => { for (let x = 0; x < 5; x++) if (r[x] === 'X') setCh(rows, y0 + y, x0 + x, 'W'); }); });
+    return rows;
+  });
+  return Object.assign({}, R, { frames });
+}
+// antenna with a small flag carrying the crossroad 5 symbol, only on the final approach: it rises out of the rear deck
+// when the finale begins and slides back in once the car has stopped at the gate (k = 0..1 share raised)
+const ANTENNA = { car: { x: 41, deck: 10 }, sports: { x: 41, deck: 7 } };
+const ANT_TOP = -7, ANT_FLAG = '#f4f1e6', ANT_SYM = '#14141c', ANT_MAST = '#8a8ea8';
+function drawAntenna(g, vstyle, d, k, x0, y0) {
+  const A = ANTENNA[vstyle]; if (!A || !d || !DEPT_SYM[d] || !(k > 0)) return;
+  const len = A.deck - ANT_TOP, off = Math.round((1 - k) * len);   // pixels still hidden in the body
+  const put = (x, y, col) => { y += off; if (y < A.deck) g.R(x0 + x, y0 + y, 1, 1, col); };
+  for (let y = ANT_TOP; y < A.deck; y++) put(A.x, y, ANT_MAST);
+  for (let y = 0; y < 7; y++) for (let x = 0; x < 7; x++) put(A.x + 1 + x, ANT_TOP + y, ANT_FLAG);
+  DEPT_SYM[d].forEach((r, y) => { for (let x = 0; x < 5; x++) if (r[x] === 'X') put(A.x + 2 + x, ANT_TOP + 1 + y, ANT_SYM); });
 }
 // horizontal shift of a lean frame against the straight frame (the whole cabin moves with the lean)
 function frameDx(rows, y, ch, x0) { const i = rows[y].indexOf(ch); return i < 0 ? 0 : i - x0; }

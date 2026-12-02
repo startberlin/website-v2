@@ -46,7 +46,7 @@ function renderScene(key, canvas, opts) {
   if (opts.vehX != null) vehX = opts.vehX;
   const vstyle = opts.vstyle || tr.vstyle; const ch = chU(vstyle);
   const camX = opts.camX != null ? opts.camX : ((st.kind === 'fork' || st.kind === 'duel') && sf >= tr.sStop - 2 ? vehX - Math.sign(vehX) * Math.min(Math.abs(vehX) * 0.88, 0.42 * ROADW) : vehX);
-  renderDrive(ctx, { st, tr, camZ: sf * SEG - playerZ(camd, ch), camX, camd, ch, vehX, t: opts.t != null ? opts.t : 1.3, v, pick, chosen: st.chosen, codriver: s.fin ? st.co : null, title: 0, attract: st.kind === 'start', frozen: true, fire: !!s.fin, fireCols: s.fin ? [D[IDS[st.chosen]].color, D[st.co].color, C.cyan] : null, skyX: 30, vstyle, blink: opts.blink || 0, look: opts.look || 0, signal: opts.signal || 0, lean: opts.lean || 0, brake: !!opts.brake, swap: opts.swap, prevStyle: opts.prevStyle, waiting: false });
+  renderDrive(ctx, { st, tr, camZ: sf * SEG - playerZ(camd, ch), camX, camd, ch, vehX, t: opts.t != null ? opts.t : 1.3, v, pick, chosen: st.chosen, codriver: s.fin ? st.co : null, title: 0, attract: st.kind === 'start', frozen: true, fire: !!s.fin, fireCols: s.fin ? [D[IDS[st.chosen]].color, D[st.co].color, C.cyan] : null, skyX: 30, vstyle, blink: opts.blink || 0, look: opts.look || 0, signal: opts.signal || 0, lean: opts.lean || 0, brake: !!opts.brake, swap: opts.swap, prevStyle: opts.prevStyle, waiting: false, ant: opts.ant || 0 });
 }
 function thumbCanvas(key, big) {
   if (!thumbCache[key]) { const c = mkCanvas(W, H); renderScene(key, c); thumbCache[key] = c; }

@@ -590,7 +590,8 @@ function shrinkCanvas(src, s, ck, thr) {
   cx.putImageData(id, 0, 0); return (VSHR[ck] = c);
 }
 function drawPlayer(g, ctx, V, vstyle, x, alpha, dy) {
-  const key = playerVehKey(vstyle); const R = refRaw(key); const S = refSprite(key, null); const t = V.t;   // playerVehKey: 14d_player_vehicle.js
+  const CS = crewState(V);   // what the answers so far show (14e_drivers.js)
+  const key = playerVehKey(vstyle, CS.decals); const R = refRaw(key); const S = refSprite(key, null); const t = V.t;   // playerVehKey: 14d_player_vehicle.js
   const moving = V.v > 0.4; const sig = VSIG[vstyle] || 'blink';
   let name = 'straight';
   if (vstyle === 'float' || vstyle === 'truck') name = Math.floor(t * 3) % 2 ? 'beatB' : 'beatA';
@@ -611,7 +612,8 @@ function drawPlayer(g, ctx, V, vstyle, x, alpha, dy) {
   // indicator overlay (lamps of the blink frames), brake lights
   if (V.blink && sig === 'blink') { const nm = V.blink < 0 ? 'blinkL' : 'blinkR'; const ov = vehOverlay(key, nm); if (ov) ctx.drawImage(shr(ov, nm, 0.2), x0, y0); }
   if (V.brake) { const ov = vehOverlay(key, 'brake'); if (ov) ctx.drawImage(shr(ov, 'brake', 0.2), x0, y0); }
-  drawCrew(g, ctx, V, vstyle, R, fi, x0, y0, sc, t);   // driver and co-driver: 14e_drivers.js
+  drawCrew(g, ctx, V, vstyle, R, fi, x0, y0, sc, t, CS);   // driver and co-driver: 14e_drivers.js
+  if (sc === 1) drawAntenna(g, vstyle, CS.flag, CS.ant, x0, y0);   // final approach only (14d_player_vehicle.js)
   ctx.globalAlpha = 1;
 }
 
