@@ -96,6 +96,7 @@ function renderPlayer(focus) {
   { const sk = $('#qSkip'); if (sk) { const on = canSkipToConclusion(); sk.hidden = !on; if (on) { const n = st.k; $('#qSkipNote').textContent = `${n} crossroads answered: enough for a result`; } } }
   const opts = $('#options'); opts.className = 'opts ' + kind; opts.innerHTML = html;
   decoratePodium(opts);   // department characters: 23b_personas.js
+  creditCorners();   // copyright note and Credits button on the result screen: 23c_credits.js
   opts.querySelectorAll('button[data-i]').forEach(b => b.addEventListener('click', () => pickLane(+b.dataset.i)));
   opts.querySelectorAll('[data-act="start"]').forEach(b => b.addEventListener('click', () => startRun()));
   opts.querySelectorAll('[data-act="reveal"]').forEach(b => b.addEventListener('click', reveal));
@@ -147,12 +148,13 @@ function openSheet() {
     <p class="note">A suggestion, not a verdict: these teams could be a match for you, and every gate leads into START. When you apply, you can choose any department.${batchNote() ? ' ' + esc(batchNote()) : ''}</p>`;
   decorateSheet(sh);   // department characters: 23b_personas.js
   sh.querySelector('[data-act="close"]').addEventListener('click', () => closeSheet());
-  sh.hidden = false; sh.scrollTop = 0; PUI.sheet = true; $('#pad').inert = $('#player').classList.contains('port');
+  sh.hidden = false; sh.scrollTop = 0; PUI.sheet = true; PUI.back = null; $('#pad').inert = $('#player').classList.contains('port');
   const b = sh.querySelector('[data-act="close"]'); try { b.focus({ preventScroll: true }); } catch (e) { b.focus(); }
 }
 function closeSheet(silent) {
   const sh = $('#sheet'); if (!PUI.sheet && sh.hidden) return; sh.hidden = true; sh.innerHTML = ''; PUI.sheet = false; $('#pad').inert = false;
-  if (!silent) { const b = DOC.querySelector('[data-act="detail"]'); if (b) b.focus(); }
+  const back = PUI.back || '[data-act="detail"]'; PUI.back = null;   // the credits sheet returns to its corner button
+  if (!silent) { const b = DOC.querySelector(back); if (b) b.focus(); }
 }
 // fit: the largest 16:9 game that leaves room for the sign above it and the buttons beside it (landscape) or below it (portrait)
 function playerFit() {

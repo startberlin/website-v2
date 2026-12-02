@@ -158,6 +158,17 @@ canvas.char { flex: none; display: block; width: 64px; height: 88px; image-rende
 .short .slot .bubble-text, .pad.t1 .slot .bubble-text { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden; }
 .toast { position: fixed; left: 50%; bottom: max(12px, env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); background: var(--paper); color: var(--ink); padding: 8px 12px; border-radius: 6px; font-size: 14px; z-index: 30; opacity: 0; pointer-events: none; transition: opacity var(--dur); }
 .toast.show { opacity: 1; }
+/* result screen: the copyright note and the Credits button in two corners of the picture, small and on a dark chip
+   so they stay legible over any scenery; the button's tap area is 44 px although the chip is smaller (23c_credits.js) */
+.credit-note, .credits-btn .corner-vis { display: block; padding: 1px 5px; border-radius: 3px; background: rgba(0,0,44,.72); color: rgba(255,255,255,.8); font-family: var(--font-body); font-size: clamp(10px, calc(var(--gw) * .012), 11px); line-height: 1.3; font-weight: 400; }
+.credit-note { position: absolute; left: 4px; bottom: 4px; z-index: 2; max-width: 34%; margin: 0; text-wrap: balance; }
+.credit-note span { white-space: nowrap; }
+.credits-btn { position: absolute; top: 0; right: 0; z-index: 2; display: flex; align-items: flex-start; justify-content: flex-end; min-width: 44px; min-height: 44px; margin: 0; padding: 4px; border: 0; background: transparent; color: inherit; cursor: pointer; touch-action: manipulation; }
+.credits-btn .corner-vis { border: 1px solid rgba(255,255,255,.5); }
+.credits-btn:focus-visible { outline: none; }
+.credits-btn:focus-visible .corner-vis { outline: 2px solid var(--accent); outline-offset: 1px; }
+@media (hover: hover) { .credits-btn:hover .corner-vis { border-color: var(--accent); } }
+.credit-list { margin: 0; padding: 0; list-style: none; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); gap: 5px 20px; font-size: 12px; line-height: 1.4; color: var(--fg-muted); overflow-wrap: anywhere; }
 /* v5.4 temporary tuning sliders */
 .q { position: relative; padding-right: 48px; }
 .tune-btn { position: absolute; top: 5px; right: 5px; min-width: 36px; min-height: 32px; padding: 2px 8px; border-radius: 6px; border: 1px solid rgba(255,255,255,.55); background: rgba(0,0,44,.35); color: var(--fg); font-size: 16px; line-height: 1; cursor: pointer; touch-action: manipulation; }
@@ -187,6 +198,8 @@ canvas.char { flex: none; display: block; width: 64px; height: 88px; image-rende
     <div class="screen" id="screen">
       <canvas id="scene" width="240" height="135" role="img" aria-label="START Run: find your START personality"></canvas>
       <button class="screen-start" id="screenStart" type="button" aria-label="Start START Run" aria-keyshortcuts="Enter" hidden></button>
+      <p class="credit-note" id="creditNote" hidden>START Berlin e.V., <span>© Leander Neubronner</span></p>
+      <button class="credits-btn" id="creditsBtn" type="button" aria-haspopup="dialog" aria-controls="sheet" hidden><span class="corner-vis">Credits</span></button>
     </div>
     <div class="tune" id="tunePanel" role="dialog" aria-label="Tuning (temporary)" hidden></div>
     <div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetTitle" hidden></div>

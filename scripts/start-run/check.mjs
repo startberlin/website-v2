@@ -4,7 +4,7 @@
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
-import { buildEmbed, buildStandalone, GAME_ROOT } from './bundle.mjs';
+import { buildEmbed, buildStandalone, gameModules, GAME_ROOT } from './bundle.mjs';
 import { analyse, loadScenarios } from './scenarios.mjs';
 
 const REPO = resolve(GAME_ROOT, '../..');
@@ -58,6 +58,38 @@ check('standalone builds still build', () => {
 		assert.ok(html.includes('https://apply.start-berlin.com'));
 	}
 	assert.ok(!buildStandalone({ offline: true }).includes('fonts.googleapis.com'));
+});
+
+const COPYRIGHT = 'START Berlin e.V., © Leander Neubronner';
+/** The credits sheet as the game renders it: CREDITS (08), esc (19) and the credits module (23c), run without a page. */
+function creditsSheetHtml() {
+	const code = Object.fromEntries(gameModules().map((m) => [m.name, m.code]));
+	const esc = code['19_ui_render.js'].match(/^function esc\(s\) \{.*\}$/m);
+	assert.ok(esc && code['23c_credits.js'], 'esc() and 23c_credits.js found');
+	return new Function('$', 'PUI', 'G', `${code['08_ref_sprites_data.js']}\n${esc[0]}\n${code['23c_credits.js']}\nreturn creditsHTML();`)(() => null, {}, null);
+}
+const visibleText = (html) => html.replace(/<[^>]*>/g, ' ').replace(/&amp;/g, '&').replace(/&quot;/g, '"').replace(/&lt;/g, '<').replace(/&gt;/g, '>');
+
+check('result screen carries the copyright note and the Credits button', () => {
+	const mod = buildEmbed();
+	const note = (html) => { const m = html.match(/<p class="credit-note" id="creditNote" hidden>(.*?)<\/p>/); return m && m[1].replace(/<[^>]*>/g, ''); };
+	assert.equal(note(JSON.parse(mod.match(/const MARKUP = (".*");/)[1])), COPYRIGHT, 'copyright note in the embed markup');
+	assert.ok(mod.includes('id=\\"creditsBtn\\"'));
+	for (const opts of [{}, { offline: true }]) assert.equal(note(buildStandalone(opts)), COPYRIGHT, 'standalone note');
+});
+
+check('credits sheet: copyright, font, image sources and no BVG in its text', () => {
+	const html = creditsSheetHtml();
+	const text = visibleText(html);
+	assert.ok(text.includes(COPYRIGHT), 'copyright line');
+	assert.ok(text.includes('Press Start 2P') && text.includes('SIL Open Font License'), 'font credit');
+	assert.ok((html.match(/<li>/g) || []).length > 300, 'image list');
+	assert.ok(!/bvg/i.test(text), 'BVG in the visible credits text');
+	// the static text of the credits module (its strings and markup, without the name filter itself)
+	const module = gameModules().find((m) => m.name === '23c_credits.js').code;
+	const strings = module.match(/`[^`]*`|'[^']*'/g) || [];
+	assert.ok(!strings.some((s) => /bvg/i.test(s)), 'BVG in a string of 23c_credits.js');
+	assert.ok(!/bvg/i.test(visibleText(buildEmbed().match(/const MARKUP = (".*");/)[1])), 'BVG in the embed markup');
 });
 
 check('crossroads keep the text limits', () => {

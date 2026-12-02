@@ -66,7 +66,7 @@ function renderPanel() {
 // reference images the v4 sprites were traced from (ref/vehicles_credits.json, ref/landmarks_credits.json)
 function creditsPanel(p) {
   const used = CREDITS.filter(c => c[4] && !/^reference only/.test(c[4]));
-  p.innerHTML = `<h3>Credits: reference images</h3><p class="note">Vehicles, street furniture and landmarks in v4 were traced at pixel scale from ${CREDITS.length} images on Wikimedia Commons (${used.length} of them traced directly, the rest used for proportions and colour) and scaled with researched real dimensions. Title, author, licence and link of every image are listed below. BVG design elements (seat pattern) are used with permission. The Olympic rings were removed from the traced Olympic gate (protected symbol). No operator logos or brands are shown.</p>
+  p.innerHTML = `<h3>Credits: reference images</h3><p class="note">Vehicles, street furniture and landmarks in v4 were traced at pixel scale from ${CREDITS.length} images on Wikimedia Commons (${used.length} of them traced directly, the rest used for proportions and colour) and scaled with researched real dimensions. Title, author, licence and link of every image are listed below. The seat pattern is used with permission. The Olympic rings were removed from the traced Olympic gate (protected symbol). No operator logos or brands are shown.</p>
   <div class="tblwrap"><table class="tbl"><tr><th>Image</th><th>Author</th><th>Licence</th><th>Used for</th></tr>${CREDITS.map(c => `<tr><td><a href="${esc(c[3])}" target="_blank" rel="noopener">${esc(c[0])}</a></td><td>${esc(c[1])}</td><td>${esc(c[2])}</td><td>${esc(c[4] || 'reference only')}</td></tr>`).join('')}</table></div>`;
 }
 const GF = { pool: '', fam: '', veh: '' };
