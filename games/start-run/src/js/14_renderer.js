@@ -433,7 +433,7 @@ function drawSign(g, ctx, P, V, it, T, sR, zr, k, yb, cx) {
   if (it.sign === 'ann') {   // advance sign, Z 449 proportions (autobahnSignBlue): exits listed with number, arrow, pictogram, name
     const bwM = 4.4, bhM = Math.max(3.2, 1.0 + n * 0.9); const bw = bwM * m, bh = bhM * m; const bottom = (cls === 'water' || cls === 'via' || cls === 'roof' ? 1.4 : 2.0) * m; const x = cx - bw / 2, y = yb - bottom - bh;
     for (const px of [x + bw * 0.22, x + bw * 0.78]) g.R(px - Math.max(1, 0.12 * m) / 2, y + bh, Math.max(1, 0.12 * m), bottom, sty.post);
-    const M0 = SIGN_M.ann, w0 = Math.round(bwM * M0), h0 = Math.round(bhM * M0); const title = T.kind === 'duel' ? 'BONUS' : (FORK[st.fid] ? FORK[st.fid].sign : 'EXIT');
+    const M0 = SIGN_M.ann, w0 = Math.round(bwM * M0), h0 = Math.round(bhM * M0); const title = T.kind === 'duel' ? 'TIEBREAK' : (FORK[st.fid] ? FORK[st.fid].sign : 'EXIT');
     const tex = signTex(`ann|${cls}|${n}|${title}|${dests.join(',')}`, w0, h0, q => {
       q.R(0, 0, w0, h0, sty.edge); q.R(1, 1, w0 - 2, h0 - 2, sty.bg);
       const rowH = (h0 - 0.8 * M0) / n; q.R(2, 2, w0 - 4, Math.max(1, 0.55 * M0), sty.head); q.txt(4, Math.round(2 + 0.55 * M0 / 2 - 2), title, cls === 'road' ? '#ffffff' : sty.bg === '#ffffff' ? '#ffffff' : sty.bg);
@@ -479,7 +479,7 @@ function drawSign(g, ctx, P, V, it, T, sR, zr, k, yb, cx) {
       if (cls === 'via' || cls === 'rope') for (let xx = pL; xx < pR; xx += Math.max(2, 0.9 * m)) g.R(xx, bt - Math.max(1, 0.5 * m), 1, Math.max(1, 0.5 * m), pc);
       if (cls === 'rope') { g.R(pL - m, bt - 2.2 * m, pR - pL + 2 * m, 1.6 * m, '#c8ccd8'); g.R(pL - m, bt - 2.2 * m, pR - pL + 2 * m, Math.max(1, 0.2 * m), '#e8735a'); }
       // header with the fork title
-      const title = T.kind === 'duel' ? 'BONUS FORK' : (FORK[st.fid] ? FORK[st.fid].sign : ''); const hh2 = Math.max(1, 0.8 * m);
+      const title = T.kind === 'duel' ? 'TIEBREAK' : (FORK[st.fid] ? FORK[st.fid].sign : ''); const hh2 = Math.max(1, 0.8 * m);
       if (title) { const M0 = stopM(T), w0 = Math.max(8, Math.round((R - L) / m * M0)), h0 = Math.round(0.8 * M0);
         blit(ctx, signTex(`head|${cls}|${title}|${w0}`, w0, h0, q => { q.R(0, 0, w0, h0, sty.head); q.txt(Math.round(w0 / 2 - tw(title) / 2), Math.round(h0 / 2 - 2), title, cls === 'road' ? '#ffffff' : '#14141c'); }), L, yTop - hh2 - 1, R - L, hh2); }
     }

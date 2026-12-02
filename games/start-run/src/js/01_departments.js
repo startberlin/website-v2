@@ -2,11 +2,11 @@
 // Departments, palette
 // ------------------------------------------------------------------
 const DEPTS = [
-  { id: 'EV', name: 'Events', color: '#d55e00', gate: 'EVENTS', blurb: 'Founder talks, company visits, the Road to START Summit: making things happen on the day.' },
-  { id: 'GR', name: 'Growth', color: '#cc79a7', gate: 'GROWTH', blurb: 'Stories, reels, the newsletter and the recruiting campaign: making START visible.' },
-  { id: 'OD', name: 'Operations & Digital', color: '#f0e442', gate: 'OPS&DIG', blurb: 'Website v2, the job board, tools and processes: the engine room that keeps things running.' },
-  { id: 'PE', name: 'People', color: '#009e73', gate: 'PEOPLE', blurb: 'Onboarding, buddies, community happenings, the Hut Weekend: making everyone feel at home.' },
-  { id: 'PA', name: 'Partnerships', color: '#e69f00', gate: 'PARTNERS', blurb: 'Sponsors, partner startups and alumni: building the relationships that make it all possible.' },
+  { id: 'EV', name: 'Events', color: '#d55e00', gate: 'EVENTS', blurb: 'We are the engine room of START Berlin, planning and running founder talks, startup and VC visits, workshops, panels and larger events such as RTSS. You take the lead on bold ideas and turn them into experiences that connect students with founders and investors.' },
+  { id: 'GR', name: 'Growth', color: '#cc79a7', gate: 'GROWTH', blurb: 'We shape START Berlin\'s public presence through content for our social and marketing channels, our newsletter and a consistent brand. Our work attracts new members and partners and shares what START Berlin stands for.' },
+  { id: 'OD', name: 'Operations & Digital', color: '#f0e442', gate: 'OPS&DIG', blurb: 'We build the tools and processes that keep START Berlin running, from our website and internal systems to automations and the application process. You take ownership of projects, build pragmatically using generative AI tools and turn ideas into something the whole team uses and relies on.' },
+  { id: 'PE', name: 'People', color: '#009e73', gate: 'PEOPLE', blurb: 'We build and support the START Berlin community, recruiting new members and guiding them from interview to onboarding. Through internal events, team activities and check-ins, we make sure every member stays connected and can thrive.' },
+  { id: 'PA', name: 'Partnerships', color: '#e69f00', gate: 'PARTNERS', blurb: 'We own the whole partner journey, finding the right investors, startups and companies and turning shared goals into events, programmes and lasting relationships. You learn to pitch, negotiate and build trust with founders, investors and industry leaders.' },
 ];
 const D = Object.fromEntries(DEPTS.map(d => [d.id, d]));
 const IDS = DEPTS.map(d => d.id);

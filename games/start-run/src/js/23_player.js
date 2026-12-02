@@ -6,6 +6,9 @@
 // ------------------------------------------------------------------
 const PUI = { sheet: false, tune: false };
 function playerBusy() { return PUI.sheet; }
+// application round note under the result: the website passes it as an embed option; standalone builds keep the v1.4 text
+// embedded: only the site's note (never the outdated standalone sentence); standalone: the original v1.4 note
+function batchNote() { if (EMBED) return typeof EOPT.batchNote === 'string' ? EOPT.batchNote : ''; return 'Applications for Batch #11 are open until 26 Oct 2026.'; }
 function playerEscape() { if (PUI.tune) { tuneToggle(false); return true; } if (!PUI.sheet) return false; closeSheet(); return true; }
 // v5.4 temporary tuning panel over the sign and the top of the game
 function tuneToggle(open) {
@@ -32,14 +35,14 @@ function renderPlayer(focus) {
   const st = G.stages[G.cur]; const F = forkList().length;
   let kick = '', title = '', text = '', html = '', kind = 'acts';
   if (G.phase === 'start') {
-    kick = 'START RUN · BERLIN BY NIGHT'; title = 'Ready for a night drive?';
-    text = `${F === 5 ? 'Five' : 'Eight'} forks through Berlin by night, then the Brandenburger Tor: one passage for each START department. At every exit, take the one that sounds most like you.`;
-    html = `<li><button class="act act--go" type="button" data-act="start" aria-keyshortcuts="1">▶ Start the engine</button></li>` +
-      (EMBED ? '' : `<li><a class="act act--line" href="${esc(APPLY_URL)}" target="_blank" rel="noopener">Go straight to the application ↗</a></li>`) +   // embedded: the site's bar offers the skip
+    kick = 'START RUN · YOUR STUDENT ENTREPRENEUR JOURNEY'; title = 'Berlin never sleeps. Neither does founder spirit. Find your START personality.';
+    text = '';
+    html = `<li><button class="act act--go" type="button" data-act="start" aria-keyshortcuts="1">▶ Ignite your journey</button></li>` +
+      (EMBED ? '' : `<li><a class="act act--line" href="${esc(APPLY_URL)}" target="_blank" rel="noopener">Proceed with application ↗</a></li>`) +   // embedded: the site's bar offers the skip
       `<li class="hint">Turn your phone sideways for the full picture.</li>`;
   } else if (st.kind === 'fork' || st.kind === 'duel') {
     const sg = stageSign(st);
-    kick = st.kind === 'fork' ? `FORK ${st.k + 1} / ${F} · ${sg.sign}` : 'BONUS FORK · LAST JUNCTION'; title = sg.title; text = sg.text;
+    kick = st.kind === 'fork' ? `CROSSROAD ${st.k + 1} / ${F} · ${sg.sign}` : 'TIEBREAK · LAST JUNCTION'; title = sg.title; text = sg.text;
     kind = 'lanes'; html = stageAnswers(st).map((a, i) => pLaneBtn(i, st.n, a, st.dests[i])).join('');
   } else if (st.kind === 'finale') {
     const { r1, r2 } = G.result; const d1 = D[r1], d2 = D[r2];
@@ -49,8 +52,8 @@ function renderPlayer(focus) {
       html = `<li><button class="act act--line" type="button" data-act="reveal" aria-keyshortcuts="1">Skip to the result</button></li>`;
     } else {
       kick = 'GOAL · ' + (torFin() ? 'BRANDENBURGER TOR' : 'THE GATES'); title = `Your gate: ${d1.name}`;
-      text = `You drove through the ${d1.name} ${torFin() ? 'passage' : 'gate'}. Riding shotgun: ${d2.name}, the team you would share the most work with.`;
-      html = `<li class="podium"><div class="slot" style="background:${d1.color}"><small>YOUR GATE</small><b>${esc(d1.name)}</b></div><div class="slot" style="background:${d2.color}"><small>CO-DRIVER</small><b>${esc(d2.name)}</b></div></li>` +
+      text = `You are driving through ${d1.name}. Your co-driver is: ${d2.name}, the team you would share the most work with.`;
+      html = `<li class="podium"><div class="slot" style="background:${d1.color}"><small>YOUR PATH</small><b>${esc(d1.name)}</b></div><div class="slot" style="background:${d2.color}"><small>CO-DRIVER</small><b>${esc(d2.name)}</b></div></li>` +
         pResultCta() +
         `<li><button class="act act--line" type="button" data-act="detail" aria-haspopup="dialog" aria-controls="sheet">Your result in detail</button></li>` +
         `<li><button class="act act--line" type="button" data-act="restart">Drive again</button></li>`;
@@ -75,7 +78,7 @@ function renderPlayer(focus) {
 function openSheet() {
   if (!G.result) return; const { r1, r2 } = G.result; const d1 = D[r1], d2 = D[r2]; const sh = $('#sheet');
   sh.innerHTML = `<div class="sh-head"><h2 id="sheetTitle">YOUR RESULT</h2><button class="act act--line" type="button" data-act="close">Back to the gate</button></div>
-    <p class="lead">You drove through the ${chip(r1)} ${torFin() ? 'passage' : 'gate'}, with ${chip(r2)} riding shotgun: the team you would share the most work with.</p>
+    <p class="lead">You are driving through ${chip(r1)}, with ${chip(r2)} as your co-driver: the team you would share the most work with.</p>
     <p class="placeholder">[Description variant for ${esc(d1.name)} with ${esc(d2.name)} as rank 2: one of the 20 texts supplied by the Heads.]</p>
     <ul class="tasks">
       <li><small>Your job · ${esc(d1.name)}</small><span class="placeholder">[Standard task 1 of ${esc(d1.name)}]</span></li>
@@ -84,8 +87,8 @@ function openSheet() {
       <li style="border-left-color:${d2.color}"><small>With your co-driver · ${esc(d2.name)}</small><span class="placeholder">[Interface task 2 of ${esc(d1.name)} × ${esc(d2.name)}]</span></li>
     </ul>
     <div><h3>Why this gate</h3><ul class="why">${whyList(r1, r2)}</ul></div>
-    <div><h3>All departments</h3><div class="alldepts">${DEPTS.map(d => `<div style="border-left-color:${d.color}"><b>${esc(d.name)}</b>${d.id === r1 ? ' · your gate' : d.id === r2 ? ' · your co-driver' : ''}<br><span class="placeholder">${esc(d.blurb)}</span></div>`).join('')}</div></div>
-    <p class="note">A suggestion, not a verdict: every gate leads into START, and you can apply for any department.${EMBED ? (EOPT.batchNote ? ' ' + esc(EOPT.batchNote) : '') : ' Applications for Batch #11 are open until 26 Oct 2026.'}</p>`;
+    <div><h3>All departments</h3><div class="alldepts">${DEPTS.map(d => `<div style="border-left-color:${d.color}"><b>${esc(d.name)}</b>${d.id === r1 ? ' · your gate' : d.id === r2 ? ' · your co-driver' : ''}<br><span>${esc(d.blurb)}</span></div>`).join('')}</div></div>
+    <p class="note">A suggestion, not a verdict: every gate leads into START, and you can apply for any department.${batchNote() ? ' ' + esc(batchNote()) : ''}</p>`;
   sh.querySelector('[data-act="close"]').addEventListener('click', () => closeSheet());
   sh.hidden = false; sh.scrollTop = 0; PUI.sheet = true; $('#pad').inert = $('#player').classList.contains('port');
   const b = sh.querySelector('[data-act="close"]'); try { b.focus({ preventScroll: true }); } catch (e) { b.focus(); }

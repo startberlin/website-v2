@@ -10,7 +10,7 @@ function loop(ts) {
   if (anim || UI.dirty) { paint(); UI.dirty = false; plateVisibility(); }
   RUN.raf = requestAnimationFrame(loop);
 }
-const K4 = { get G() { return G; }, TEST, mergeRegions, obstacleSpan, UI, spriteOf, applyExitCurve, regionsAt, curveCap, SIG_T, step, paint, dirUpdate, settings, pickLane, isSpecialSet, laneC, branchC, CLS, REFD, CREDITS, latTarget, brakeV, BRK, isAnimated, playerZ, chU, regionsAt, stageVeh, dirSync, restore, simulate, sceneKeys, renderScene, choose, balanceOf, COMPACT, FULL, DIR, UI, startRun, setView, reveal, teleport, usageScan, V5SCN, v5Pick, v5Keys, refRaw, TOR, W, H, renderDrive, renderMap, buildTrack, sceneMeta, SETS, SCN, pickDests, initBags, driveView, VEHCFG, VSHR, FORK, DUEL, TIMING, TUNE };
+const K4 = { get G() { return G; }, TEST, mergeRegions, obstacleSpan, UI, spriteOf, applyExitCurve, regionsAt, curveCap, SIG_T, step, paint, dirUpdate, settings, pickLane, isSpecialSet, laneC, branchC, CLS, REFD, CREDITS, latTarget, brakeV, BRK, isAnimated, playerZ, chU, regionsAt, stageVeh, dirSync, restore, simulate, sceneKeys, renderScene, choose, balanceOf, COMPACT, FULL, DIR, UI, startRun, setView, reveal, teleport, usageScan, V5SCN, v5Pick, v5Keys, refRaw, TOR, W, H, renderDrive, renderMap, buildTrack, sceneMeta, SETS, SCN, pickDests, initBags, driveView, VEHCFG, VSHR, FORK, DUEL, TIMING, TUNE, skipToConclusion, canSkipToConclusion };
 window.__K4 = K4;
 if (PLAYER) playerBoot(); else { newGame(settings.seed); RUN.raf = requestAnimationFrame(loop); }
 // embedded: the handle createStartRun() returns to the site

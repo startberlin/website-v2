@@ -122,8 +122,9 @@ export function playerParts() {
 	markup = markup.replace(/\n\s*<button class="tune-btn"[^\n]*<\/button>/, '');
 	markup = markup.replace(/\n\s*<div class="tune" id="tunePanel"[^\n]*<\/div>/, '');
 	if (markup.includes('tune')) throw new Error('embed: tuning markup left in #player');
+	// The host page owns the h1; the sign title becomes an h2 whatever its text.
 	markup = replaceOnce(markup, '<h1 class="q-title"', '<h2 class="q-title"', 'sign title');
-	markup = replaceOnce(markup, 'night drive?</h1>', 'night drive?</h2>', 'sign title end');
+	markup = replaceOnce(markup, '</h1>', '</h2>', 'sign title end');
 	return { css: `${embedFontFaces()}\n${scopeCss(css)}`, markup };
 }
 

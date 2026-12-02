@@ -92,7 +92,7 @@ function dirStep(dt) {
     vT = Math.min(vT, curveCap(sf, V_APP));
     if (sf < tr.sJoin && (DIR.lockV || 0) > TIMING.exitV * 0.8) vT = Math.min(vT, Vc * lerp(TIMING.exitV, 1, smooth((sf - tr.sPortal) / Math.max(8, tr.sJoin - tr.sPortal))));   // v5.2: exit speed under the portal, back to cruise over the branch
   } else if (st.kind === 'finale') {
-    const dS = Math.min(Vc * TIMING.finSlow, tr.sGate - 30), vg = tr.tor ? 0.3 : 0.42;   // v5 Tor: through the passage at a calm speed, the car stops just beyond it; v5.4: slowing starts on Unter den Linden
+    const dS = Math.min(Vc * TIMING.finSlow * TIMING.finScale, tr.sGate - 30), vg = tr.tor ? 0.3 : 0.42;   // v5 Tor: through the passage at a calm speed, the car stops just beyond it; v5.4: slowing starts on Unter den Linden
     const d = tr.sGate - sf; if (d > dS) vT = Vc; else if (d > 0) vT = lerp(vg * Vc, Vc, smooth(d / dS));
     else { const d2 = tr.sFinStop - sf; const v0 = vg * Vc; prof = Math.min(DIR.v, brakeV(d2, v0, (tr.sFinStop - tr.sGate) / (v0 * BRK.Dn))); if (!DIR.passed) { DIR.passed = true; DIR.rec.tGate = DIR.t; if (DIR.di === G.cur) reveal(); } }
   }
@@ -200,7 +200,7 @@ function dirSwitch() {
 }
 function exitAheadText(st) { const sg = stageSign(st); return `Exit ahead: ${sg.title}. ${st.n} exits: ${st.dests.map((d, i) => `${i + 1} to ${SETS[d].name}${SETS[d].veh !== 'car' ? ' by ' + VEH[destVeh(d)].n.toLowerCase() : ''}`).join(', ')}.`; }
 function torFin() { return settings.finale === 'linden_finale'; }
-function stageTitle(st) { if (st.kind === 'fork') return `FORK ${st.k + 1}/${forkList().length}`; if (st.kind === 'duel') return 'BONUS FORK'; if (st.kind === 'finale') return 'THE GATES'; if (st.kind === 'street') return SETS[st.set].name; return ''; }
+function stageTitle(st) { if (st.kind === 'fork') return `CROSSROAD ${st.k + 1}/${forkList().length}`; if (st.kind === 'duel') return 'TIEBREAK'; if (st.kind === 'finale') return 'YOUR PATH INTO START'; if (st.kind === 'street') return SETS[st.set].name; return ''; }
 function driveView() {
   const st = DIR.st; const fin = st.kind === 'finale';
   return { st, tr: DIR.tr, camZ: DIR.vz - playerZ(DIR.camd, DIR.ch), camX: DIR.camX, camd: DIR.camd, ch: DIR.ch, vehX: DIR.vehX, t: DIR.t, v: DIR.v, pick: curPick(), chosen: st.chosen,

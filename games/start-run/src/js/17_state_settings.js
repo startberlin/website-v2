@@ -41,16 +41,16 @@ function newGame(seed) {
   const r = rng(seed); const order = shuffle(IDS, r); const laneOrders = {};
   FORKS.forEach(f => { const idx = f.answers.map((_, i) => i); laneOrders[f.id] = settings.shuffleLanes ? shuffle(idx, r) : idx; });
   G = { seed, T: seedT(seed), order, laneOrders, bags: initBags(seed), scores: zeroScores(), strong: zeroScores(), phase: 'start', stages: [], cur: -1, log: [], duels: 0, result: null, revealed: false };
-  history.length = 0; UI.hl = null; UI.pick = null; UI.showAll = false; dirSync(); render(); announce('Your car is idling on the Oberbaum Bridge. Press 1 or the Start the engine button.');
+  history.length = 0; UI.hl = null; UI.pick = null; UI.showAll = false; dirSync(); render(); announce(`Your car is idling on the Oberbaum Bridge. Press 1 or the ${PLAYER ? 'Ignite your journey' : 'Start the engine'} button.`);
 }
 function makeFork(k, set) { const fid = forkList()[k]; const f = FORK[fid]; const lanes = G.laneOrders[fid].slice(); const cnt = specialCount(set); const dests = pickDests(lanes.map(i => primaryDept(f.answers[i].w)), { bags: G.bags, shown: shownSet(set), curFam: SETS[set].fam, finale: settings.finale, sp: { count: cnt, T: G.T, force: k === forkList().length - 1 && cnt === 0 } }); return { kind: 'fork', k, fid, lanes, n: f.answers.length, set, dests, chosen: null, uid: 'f' + k + fid + G.seed }; }
 function makeDuel(tie, set) { const r = rng(G.seed * 31 + G.duels * 7 + 3); const pair = r() < 0.5 ? [tie.a, tie.b] : [tie.b, tie.a]; const dests = pickDests(pair, { bags: G.bags, shown: shownSet(set), curFam: SETS[set].fam, finale: settings.finale, sp: { count: specialCount(set), T: G.T, force: false } }); return { kind: 'duel', pair, n: 2, set, dests, chosen: null, uid: 'd' + G.duels + pair.join('') + G.seed, tie: tie.kind }; }
-function makeStreet(set) { return { kind: 'street', set, n: 1, chosen: 0, uid: 's' + set + G.seed }; }
+function makeStreet(set, last) { const st = { kind: 'street', set, n: 1, chosen: 0, uid: 's' + set + G.seed }; if (last) st.last = true; return st; }   // last: the short excerpt before the finale
 function makeFinale(r1, r2) { return { kind: 'finale', n: 5, set: settings.finale, chosen: IDS.indexOf(r1), co: r2, uid: 'fin' + r1 + r2 + settings.finale }; }
 function stageAnswers(st) { if (st.kind === 'fork') { const f = FORK[st.fid]; return st.lanes.map(i => f.answers[i]); } if (st.kind === 'duel') return st.pair.map(d => Object.assign({ w: { [d]: 2 }, duel: d }, DUEL[d])); return []; }
 function stageSign(st) {
   if (st.kind === 'fork') return FORK[st.fid];
-  if (st.kind === 'duel') return { sign: 'BONUS FORK', title: 'Two calls at once', text: 'One last junction before the gates. Two calls come in at the same time, and you can only take one of them.' };
+  if (st.kind === 'duel') return { sign: 'TIEBREAK', title: 'Two calls at once', text: 'One last junction before the gates. Two calls come in at the same time, and you can only take one of them.' };
   if (st.kind === 'finale') return { sign: 'THE GATES', title: torFin() ? 'Brandenburger Tor' : 'Five neon gates', text: '' };
   if (st.kind === 'street') return { sign: SETS[st.set].name, title: SETS[st.set].name, text: '' };
   return { sign: 'START RUN', title: 'START Run', text: '' };
@@ -79,8 +79,22 @@ function endgame(dest) {
   if (tie && G.duels < 2) { if (G.duels === 0) { G.stages.push(makeStreet(dest)); G.duels++; G.stages.push(makeDuel(tie, 'gleisdreieck_duel')); } else { G.duels++; G.stages.push(makeDuel(tie, dest)); } G.phase = 'fork'; return; }
   const rk = ranking(G.scores, G.order, G.strong);
   G.result = { r1: rk[0], r2: rk[1], how: tieHow(G.scores, G.order, G.strong, G.duels) };
-  if (dest) G.stages.push(makeStreet(dest));
+  if (dest) G.stages.push(makeStreet(dest, true));
   G.stages.push(makeFinale(rk[0], rk[1])); G.phase = 'finale'; G.revealed = !isAnimated();
+}
+// skip to the conclusion (website v1.5; its button awaits sign-off): from crossroad 4 of the run on, the result is taken from the
+// answers locked so far (ties resolved by ranking(), no tiebreak) and the car jumps straight onto Unter den Linden.
+// The unanswered crossroad stays in the stage list (chosen null) so the vehicle and the seam continue from the current scenery.
+function canSkipToConclusion() { if (!G || G.phase !== 'fork') return false; const st = G.stages[G.cur]; return !!st && st.kind === 'fork' && st.k >= 3 && st.chosen == null; }
+function skipToConclusion() {
+  if (!canSkipToConclusion()) return false;
+  snapshot();
+  const rk = ranking(G.scores, G.order, G.strong);
+  G.result = { r1: rk[0], r2: rk[1], how: 'skipped: answers so far' };
+  G.stages.push(makeFinale(rk[0], rk[1])); G.cur = G.stages.length - 1; G.phase = 'finale'; G.revealed = !isAnimated();
+  UI.hl = null; UI.pick = null; dirSync('cruise'); render(true);
+  announce('Skipping to the Brandenburger Tor. ' + stageAnnounce());
+  return true;
 }
 function tieHow(s, order, strong, duels) {
   if (tieInfo(s, order, strong)) return 'seeded order (still tied after two bonus forks)';
@@ -93,7 +107,7 @@ function reveal() { if (G.phase !== 'finale' || G.revealed) return; G.revealed =
 function stageAnnounce() {
   const st = G.stages[G.cur]; if (!st) return '';
   if (st.kind === 'finale') return G.revealed ? `Goal. Gate: ${D[G.result.r1].name}. Co-driver: ${D[G.result.r2].name}.` : (torFin() ? 'The Brandenburger Tor ahead: five passages, one for each department.' : 'Five neon gates ahead.');
-  const sg = stageSign(st); const k = st.kind === 'fork' ? `Fork ${st.k + 1} of ${forkList().length}` : 'Bonus fork';
+  const sg = stageSign(st); const k = st.kind === 'fork' ? `Crossroad ${st.k + 1} of ${forkList().length}` : 'Tiebreak crossroad';
   return `${k} in ${SETS[st.set].name}: ${sg.title}. ${sg.text} ${st.n} exits: ${st.dests.map((d, i) => `${i + 1} to ${SETS[d].name}`).join(', ')}.`;
 }
 
