@@ -15,6 +15,7 @@
     "test:seo": "node --import tsx --test src/lib/seo/*.test.ts",
     "test:dependencies": "node --test scripts/dependency-security.test.mjs",
     "test:jobboard": "node --import tsx --test src/lib/jobboard/*.test.ts",
+    "test:start-run": "node scripts/start-run/check.mjs",
     "preview": "astro preview",
     "astro": "astro",
     "build:vercel": "ASTRO_ADAPTER=vercel astro build --outDir .astro/vercel-build",
