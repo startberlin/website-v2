@@ -50,7 +50,7 @@ function makeFinale(r1, r2) { return { kind: 'finale', n: 5, set: settings.final
 function stageAnswers(st) { if (st.kind === 'fork') { const f = FORK[st.fid]; return st.lanes.map(i => f.answers[i]); } if (st.kind === 'duel') return st.pair.map(d => Object.assign({ w: { [d]: 2 }, duel: d }, DUEL[d])); return []; }
 function stageSign(st) {
   if (st.kind === 'fork') return FORK[st.fid];
-  if (st.kind === 'duel') return { sign: 'BONUS FORK', title: 'Two calls at once', text: 'One last junction before the gates. Two calls come in at the same time, and you can only take one of them.' };
+  if (st.kind === 'duel') return { sign: 'TIEBREAK', title: 'Two calls at once', text: 'One last junction before the gates. Two calls come in at the same time, and you can only take one of them.' };
   if (st.kind === 'finale') return { sign: 'THE GATES', title: torFin() ? 'Brandenburger Tor' : 'Five neon gates', text: '' };
   if (st.kind === 'street') return { sign: SETS[st.set].name, title: SETS[st.set].name, text: '' };
   return { sign: 'START RUN', title: 'START Run', text: '' };
@@ -93,7 +93,7 @@ function reveal() { if (G.phase !== 'finale' || G.revealed) return; G.revealed =
 function stageAnnounce() {
   const st = G.stages[G.cur]; if (!st) return '';
   if (st.kind === 'finale') return G.revealed ? `Goal. Gate: ${D[G.result.r1].name}. Co-driver: ${D[G.result.r2].name}.` : (torFin() ? 'The Brandenburger Tor ahead: five passages, one for each department.' : 'Five neon gates ahead.');
-  const sg = stageSign(st); const k = st.kind === 'fork' ? `Fork ${st.k + 1} of ${forkList().length}` : 'Bonus fork';
+  const sg = stageSign(st); const k = st.kind === 'fork' ? `Crossroad ${st.k + 1} of ${forkList().length}` : 'Tiebreak crossroad';
   return `${k} in ${SETS[st.set].name}: ${sg.title}. ${sg.text} ${st.n} exits: ${st.dests.map((d, i) => `${i + 1} to ${SETS[d].name}`).join(', ')}.`;
 }
 

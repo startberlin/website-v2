@@ -31,7 +31,7 @@ function renderPlayer(focus) {
       `<li class="hint">Turn your phone sideways for the full picture.</li>`;
   } else if (st.kind === 'fork' || st.kind === 'duel') {
     const sg = stageSign(st);
-    kick = st.kind === 'fork' ? `FORK ${st.k + 1} / ${F} · ${sg.sign}` : 'BONUS FORK · LAST JUNCTION'; title = sg.title; text = sg.text;
+    kick = st.kind === 'fork' ? `CROSSROAD ${st.k + 1} / ${F} · ${sg.sign}` : 'TIEBREAK · LAST JUNCTION'; title = sg.title; text = sg.text;
     kind = 'lanes'; html = stageAnswers(st).map((a, i) => pLaneBtn(i, st.n, a, st.dests[i])).join('');
   } else if (st.kind === 'finale') {
     const { r1, r2 } = G.result; const d1 = D[r1], d2 = D[r2];

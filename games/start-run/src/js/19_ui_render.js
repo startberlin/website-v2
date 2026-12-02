@@ -118,7 +118,7 @@ function resultHTML() {
 }
 function whyList(r1, r2) {
   const items = G.log.map(l => ({ l, sc: (l.w[r1] || 0) * 2 + (l.w[r2] || 0) })).filter(x => x.sc > 0).sort((a, b) => b.sc - a.sc || a.l.stage - b.l.stage).slice(0, 3);
-  if (!items.length) return '<li>Your answers were spread evenly, so the bonus fork decided.</li>';
+  if (!items.length) return '<li>Your answers were spread evenly, so the tiebreak decided.</li>';
   return items.map(({ l }) => { const who = [r1, r2].filter(k => l.w[k] > 0).map(k => D[k].name).join(' and '); return `<li><b>${esc(l.sign)} → ${esc(l.lab)}</b><br>${esc(l.t)} <span class="note">Counted for ${who}.</span></li>`; }).join('');
 }
 function renderRoute() {

@@ -200,7 +200,7 @@ function dirSwitch() {
 }
 function exitAheadText(st) { const sg = stageSign(st); return `Exit ahead: ${sg.title}. ${st.n} exits: ${st.dests.map((d, i) => `${i + 1} to ${SETS[d].name}${SETS[d].veh !== 'car' ? ' by ' + VEH[destVeh(d)].n.toLowerCase() : ''}`).join(', ')}.`; }
 function torFin() { return settings.finale === 'linden_finale'; }
-function stageTitle(st) { if (st.kind === 'fork') return `FORK ${st.k + 1}/${forkList().length}`; if (st.kind === 'duel') return 'BONUS FORK'; if (st.kind === 'finale') return 'THE GATES'; if (st.kind === 'street') return SETS[st.set].name; return ''; }
+function stageTitle(st) { if (st.kind === 'fork') return `CROSSROAD ${st.k + 1}/${forkList().length}`; if (st.kind === 'duel') return 'TIEBREAK'; if (st.kind === 'finale') return 'YOUR PATH INTO START'; if (st.kind === 'street') return SETS[st.set].name; return ''; }
 function driveView() {
   const st = DIR.st; const fin = st.kind === 'finale';
   return { st, tr: DIR.tr, camZ: DIR.vz - playerZ(DIR.camd, DIR.ch), camX: DIR.camX, camd: DIR.camd, ch: DIR.ch, vehX: DIR.vehX, t: DIR.t, v: DIR.v, pick: curPick(), chosen: st.chosen,
