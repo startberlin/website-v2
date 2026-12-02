@@ -2,11 +2,12 @@
 // Drivers and live outfits in the convertible (website v1.5 visuals, sketches 07 and 08 as revised)
 // ------------------------------------------------------------------
 // Each run seats one of twelve drivers (seeded by the run, so a seed always shows the same person and "Drive again"
-// usually shows someone else). The outfit follows the answers: after crossroad 1 the stripes and collar take the colour of
-// the department leading at that moment, after crossroad 2 one modest head or neck item of the leader joins, after
-// crossroad 3 one small prop; at the Tor the jacket becomes the gate department's own garment with its items. The
-// co-driver (rank 2) wears that department's look and waves. The seed also picks the item variant, the stripe pattern
-// and a slight shade, so runs with the same answers differ in detail only. No religious items or symbols.
+// usually shows someone else). Every answer adds one small everyday item in its own slot (sketch 16, "Every choice
+// shows"): crossroad 1 the head, 2 the neck, 3 the hand, 4 the jacket, 5 a shoulder patch, the tiebreak a wristband.
+// Natural colours, no department colour code; the gate adds nothing. Crossroads 3 and 4 also put the symbol of the
+// answer's department on the boot, crossroad 5 on the antenna flag of the final approach (14d_player_vehicle.js).
+// The co-driver (rank 2) wears that department's look and waves. The seed also picks the slight jacket shade.
+// No religious items or symbols.
 //
 // Grids: 12 columns from sprite x 10 (driver) or x 27 (co-driver); rows are sprite rows of the traced convertible with
 // the driver sitting 1 px higher than before (head rows -2..5, jacket rows 6..9). Drawing lifts everything one more
@@ -57,7 +58,25 @@ const CREW_VOCAB = {
   PE: { head: ['bandana', 'scarf'], prop: ['wave', 'pins'] },
   PA: { head: ['lanyard', 'silkscarf'], prop: ['phone', 'phonelow'] },
 };
-const CREW_TEST = { state: null };   // test hook (__K4.crew): a fixed { seed, stage, leads, gate, co } instead of the live run
+// answers -> items: crossroad id -> slot, and per answer label the item; `car` says where the answer's department symbol
+// goes (0 / 1: left / right boot decal, 'flag': the antenna flag). Crossroads of the full run that are not listed add nothing.
+const LOOK_SLOT = {
+  campus: { slot: 'head', items: { POSTERS: 'beanie', STAY: 'capBack', 'QR CODES': 'headset', CAREER: 'flatcap' } },
+  after: { slot: 'neck', items: { INVESTOR: 'collar', ENCORE: 'lanyard', NEWCOMER: 'scarf', TOOLS: 'neckphones' } },
+  terms: { slot: 'hand', car: 0, items: { DEAL: 'phone', FORMAT: 'clipboard', GOALS: 'notebook', PODCAST: 'mic' } },
+  feedback: { slot: 'jacket', car: 1, items: { 'CHECK-IN': 'hoodie', REACH: 'denim', SPONSORS: 'blazer', PACING: 'bomber' } },
+  yearon: { slot: 'patch', car: 'flag', items: { SERIES: 'rust', BRAND: 'mauve', TOOL: 'mustard', BATCH: 'sage' } },
+  duel: { slot: 'wrist', items: { SCOUT: 'rust', TEST: 'mauve', AUTOMATE: 'mustard', 'CHECK-IN': 'sage', INTRO: 'tweed' } },
+};
+const LOOK_COL = { rust: '#b0552a', mauve: '#8a6a9a', mustard: '#d9c24a', sage: '#4f7f63', tweed: '#8a6a3a' };
+// crossroad 4 jackets (m main, s side seams, co collar; no stripes)
+const LOOK_JACKET = {
+  hoodie: { m: '#d4bc48', s: '#a8942e', st: null, co: '#a8942e' },
+  denim: { m: '#5a7fb8', s: '#44669a', st: null, co: '#44669a' },
+  blazer: { m: '#26304e', s: '#181f36', st: null, co: '#e4e8f0', vent: '#181f36' },
+  bomber: { m: '#a8522c', s: '#843e1e', st: null, co: '#5e2a14' },
+};
+const CREW_TEST = { state: null };   // test hook (__K4.crew): a fixed { seed, cast, coCast, look: {head, neck, hand, jacket, patch, wrist}, decals: [l, r], flag, ant } instead of the live run
 // per-run choices: driver, co-driver, item variants, stripe pattern, shade
 function crewPick(seed) {
   const r = rng(Math.imul((seed >>> 0) + 0x9e37, 2654435761) >>> 0 || 7); for (let i = 0; i < 4; i++) r();
@@ -65,20 +84,21 @@ function crewPick(seed) {
   const head = {}, prop = {}; IDS.forEach(d => { head[d] = CREW_VOCAB[d].head[Math.floor(r() * 2)]; prop[d] = CREW_VOCAB[d].prop[Math.floor(r() * 2)]; });
   return { driver: CREW_CAST[di], co: CREW_CAST[ci], head, prop, stripes: r() < 0.5 ? 'twin' : 'single', shade: [-0.06, 0, 0.06][Math.floor(r() * 3)] };
 }
-// leaders after the first three locked answers, from the run's answer log
+// items, decals and flag symbol earned so far, from the run's answer log (a skip to the conclusion keeps them);
+// ant: share of the antenna raised (driveView, only on the final approach)
 function crewState(V) {
-  if (CREW_TEST.state) return CREW_TEST.state;
-  const fin = !!(V.st && V.st.kind === 'finale'); const leads = [];
-  let stage = 0;
-  if (G && G.log) {
-    let s = zeroScores(), str = zeroScores();
-    G.log.forEach((l, i) => { s = applyW(s, l.w); str = strongOf(str, l.w); if (i < 3) leads.push(ranking(s, G.order, str)[0]); });
-    stage = Math.min(3, G.log.length);
-  }
-  return { seed: G ? G.seed : settings.seed, stage: fin ? 4 : stage, leads, gate: fin ? IDS[V.st.chosen] : null, co: fin ? V.st.co : null };
+  const ant = V && V.ant || 0;
+  if (CREW_TEST.state) return Object.assign({ seed: 1, look: {}, decals: [null, null], flag: null, ant }, CREW_TEST.state);
+  const look = {}, decals = [null, null]; let flag = null;
+  if (G && G.log) G.log.forEach(l => {
+    const e = LOOK_SLOT[l.fid]; const it = e && e.items[l.lab]; if (!it) return;
+    look[e.slot] = it; const d = IDS.find(k => (l.w[k] || 0) >= 2) || null;
+    if (e.car === 0 || e.car === 1) decals[e.car] = d; else if (e.car === 'flag') flag = d;
+  });
+  return { seed: G ? G.seed : settings.seed, look, decals, flag, ant };
 }
-// a tiny pixel layer: cols -4..13, rows -8..10
-const CREW_OX = 4, CREW_OY = 8, CREW_W = 18, CREW_H = 19;
+// a tiny pixel layer: cols -8..13 (the door items reach left of the cabin), rows -8..13
+const CREW_OX = 8, CREW_OY = 8, CREW_W = 22, CREW_H = 22;
 function crewLayer() {
   const px = new Map();
   const L = {
@@ -154,7 +174,66 @@ function drawProp(L, item, cast, sleeve, build) {
   else if (item === 'phone') { for (let r = 3; r <= 6; r++) L.p(A, r, sleeve); L.p(A + 1, 3, sleeve); L.p(A + 1, 2, sk); L.p(A + 2, 2, sk); L.p(A + 2, 1, '#1a1a22'); L.p(A + 2, 0, '#5ad0f0'); }
   else if (item === 'phonelow') { arm(4, 7); hand(3); L.rows(A, 1, ['kk', 'kc'], { k: '#1a1a22', c: '#5ad0f0' }); }
 }
-function drawTote(L, build) { const a = CREW_BUILD[build][0]; for (let i = 0; i < 4; i++) { if (8 - i * 2 >= a) L.p(8 - i * 2, 6 + i, '#e8dcc0'); if (7 - i * 2 >= a) L.p(7 - i * 2, 6 + i, '#e8dcc0'); } }
+// ---- the answer items (back view) ----
+// crossroad 1: on the head, sitting on the hair like the beanie always did
+function drawLookHead(L, item, cast) {
+  const hi = headInfo(cast), t = hi.top, s0 = hi.span(t), s1 = hi.span(t + 1), s2 = hi.span(t + 2);
+  const fill = (r, a, b, col) => { for (let c = a; c <= b; c++) L.p(c, r, col); };
+  const mid = (s1[0] + s1[1] + 1) / 2;
+  if (item === 'beanie') {        // knit beanie with a turned-up cuff
+    const k = '#8a6a9a', f = '#6a4e7a';
+    fill(t - 1, s0[0] + 1, s0[1] - 1, k); fill(t, s1[0], s1[1], k); fill(t + 1, s1[0], s1[1], k); fill(t + 2, s2[0], s2[1], f);
+    for (let c = s1[0] + 1; c < s1[1]; c += 2) L.p(c, t, '#9e80ae');
+  } else if (item === 'capBack') { // cap worn backwards: the peak sits at the back, over the neck side
+    const k = '#4f7f63', d = '#365a45';
+    fill(t - 1, s0[0] + 1, s0[1] - 1, k); fill(t, s1[0], s1[1], k); fill(t + 1, s1[0], s1[1], d);
+    fill(t + 2, Math.floor(mid) - 2, Math.ceil(mid) + 1, d);
+    L.p(Math.floor(mid) - 1, t, '#6a9a7e');
+  } else if (item === 'headset') { // light headset band over the top, small ear cups
+    const band = '#b8bcc8', cup = '#6a6e82'; const se = hi.span(t + 3), l = se[0] - 1, r = se[1] + 1;
+    fill(t, s0[0] + 1, s0[1] - 1, band); L.p(s1[0], t + 1, band); L.p(s1[1], t + 1, band);
+    for (let k = 2; k <= 4; k++) { L.p(l, t + k, cup); L.p(r, t + k, cup); }
+    L.p(l, t + 2, band); L.p(r, t + 2, band);
+  } else if (item === 'flatcap') { // tweed flat cap, low and a little wider at the back
+    const k = '#8a6a3a', d = '#6a5030', f = '#a8844e';
+    fill(t - 1, s0[0] + 1, s0[1] - 1, k); fill(t, s1[0], s1[1], k); fill(t + 1, s1[0], s1[1], d);
+    for (let c = s1[0] + 1; c < s1[1]; c += 3) L.p(c, t, f);
+  }
+}
+// crossroad 2: around the neck, over the collar
+function drawLookNeck(L, item) {
+  if (item === 'collar') L.rows(0, 5, ['...wWWWWw...', '....w..w....'], { w: '#b8c8d8', W: '#e4eef6' });                 // shirt collar turned up
+  else if (item === 'lanyard') L.rows(0, 5, ['....aaaa....', '...a....a...', '...a....a...'], { a: '#b0552a' });        // event lanyard
+  else if (item === 'scarf') L.rows(0, 5, ['...gGgGgGg..', '..ggggggg...', '........G...', '........g...'], { g: '#4f7f63', G: '#6f9f83' });   // knit scarf, one end down the back
+  else if (item === 'neckphones') L.rows(0, 5, ['..kmmmmmmk..', '..k......k..'], { m: '#9a9eb0', k: '#2a2a36' });   // headphones round the neck
+}
+// crossroad 3: in the hand (phone, microphone) or on the door at the driver's side (clipboard, notebook); the tiebreak
+// wristband goes on that wrist (on the door arm when the hand is still free)
+function drawLookHand(L, item, wrist, cast, sleeve, build) {
+  const A = CREW_BUILD[build][0] - 1, sk = cast.skin, band = wrist ? LOOK_COL[wrist] : null;
+  const arm = (r0, r1) => { for (let r = r0; r <= r1; r++) { L.p(A, r, sleeve); L.p(A + 1, r, sleeve); } };
+  if (item === 'phone') {
+    for (let r = 3; r <= 6; r++) L.p(A, r, sleeve); L.p(A + 1, 3, sleeve); L.p(A + 1, 2, sk); L.p(A + 2, 2, sk); L.p(A + 2, 1, '#5a5e70'); L.p(A + 2, 0, '#9a9eb0'); L.p(A + 2, -1, '#9a9eb0');   // the phone's light back
+    if (band) { L.p(A, 3, band); L.p(A + 1, 3, band); }
+  } else if (item === 'mic') {
+    arm(3, 7); L.p(A, 2, sk); L.p(A + 1, 2, sk); L.rows(A, -1, ['mm', 'mm', 'kk'], { m: '#9a9eb0', k: '#2a2a36' });
+    if (band) { L.p(A, 3, band); L.p(A + 1, 3, band); }
+  } else if (item === 'clipboard' || item === 'notebook' || band) {
+    for (let c = -2; c <= A; c++) { L.p(c, 8, sleeve); L.p(c, 9, sleeve); }   // forearm over the side of the windscreen to the door
+    if (item === 'clipboard') L.rows(-8, 7, ['.mmm.', 'bwwwb', 'bwkwb', 'bwwwb', 'bwkwb', 'bbbbb'], { m: '#9a9eb0', b: '#8a5a2a', w: '#f4f1e6', k: '#a8a8b4' });
+    else if (item === 'notebook') L.rows(-7, 8, ['dggg', 'dggg', 'dwww', 'dggg', 'dggg'], { d: '#365a45', g: '#4f7f63', w: '#e8e2d0' });
+    L.p(-4, 9, sk); L.p(-3, 9, sk); L.p(-3, 8, sk);
+    if (band) { L.p(-2, 8, band); L.p(-2, 9, band); }
+  }
+}
+// crossroad 4: the jacket replaces the base racing jacket; the hoodie's hood lies on the back
+function drawLookJacketTop(L, item, sh) {
+  if (item === 'hoodie') L.rows(0, 5, ['..h......h..', '..hhddddhh..', '...hhhhhh...'], { h: shadeHex(LOOK_JACKET.hoodie.m, sh || 0), d: shadeHex(LOOK_JACKET.hoodie.s, sh || 0) });
+  else if (item === 'denim') L.p(8, 7, '#e8c860');   // one enamel pin
+  else if (item === 'bomber') { L.p(4, 6, LOOK_JACKET.bomber.co); L.p(7, 6, LOOK_JACKET.bomber.co); }   // ribbed collar
+}
+// crossroad 5: a small patch on the left shoulder
+function drawLookPatch(L, col, build) { const a = CREW_BUILD[build][0]; const c = LOOK_COL[col]; L.p(a + 1, 7, shadeHex(c, 0.25)); L.p(a + 2, 7, c); L.p(a + 1, 8, c); L.p(a + 2, 8, shadeHex(c, -0.2)); }
 // look: -1 / +1 turns the head (and what is worn on it) towards the mirror side and shows a cheek
 function crewFigure(cast, look, layers) {
   const body = crewLayer(), head = crewLayer();
@@ -173,24 +252,17 @@ function crewFigure(cast, look, layers) {
 const CREW_CACHE = new Map();
 function crewCanvas(key, make) { let c = CREW_CACHE.get(key); if (c) return c; if (CREW_CACHE.size > 160) CREW_CACHE.clear(); c = make(); CREW_CACHE.set(key, c); return c; }
 function driverFigure(S, P, look) {
-  const cast = P.driver, b = cast.build; const fin = S.stage >= 4 && S.gate;
-  const key = ['D', S.seed, cast.id, S.stage, S.leads.join(''), S.gate, look].join('|');
+  const cast = P.driver, b = cast.build; const k = S.look || {};
+  const J = LOOK_JACKET[k.jacket]; const sleeve = J ? shadeHex(J.m, P.shade) : CREW_STYLE.base.m;
+  const key = ['D', S.seed, cast.id, k.head, k.neck, k.hand, k.jacket, k.patch, k.wrist, look].join('|');
   return crewCanvas(key, () => crewFigure(cast, look, {
-    body(L) {
-      if (fin) drawJacket(L, CREW_STYLE[S.gate], b, null, P.stripes, P.shade);
-      else if (S.stage >= 1) drawJacket(L, CREW_STYLE.base, b, D[S.leads[0]].color, P.stripes, P.shade);
-      else drawJacket(L, CREW_STYLE.base, b, null, 'twin', 0);
-      if (fin && S.gate === 'GR') drawTote(L, b);
-    },
-    head(L) {
-      const hd = fin ? S.gate : S.stage >= 2 ? S.leads[1] : null;
-      if (hd && !['hood', 'bandana', 'scarf', 'lanyard', 'silkscarf'].includes(P.head[hd])) drawHeadItem(L, P.head[hd], cast, hd, fin ? S.gate : null);
-    },
+    body(L) { if (J) drawJacket(L, J, b, null, null, P.shade); else drawJacket(L, CREW_STYLE.base, b, null, 'twin', 0); },
+    head(L) { if (k.head) drawLookHead(L, k.head, cast); },
     top(L) {
-      const hd = fin ? S.gate : S.stage >= 2 ? S.leads[1] : null;
-      if (hd && ['hood', 'bandana', 'scarf', 'lanyard', 'silkscarf'].includes(P.head[hd])) drawHeadItem(L, P.head[hd], cast, hd, fin ? S.gate : null);
-      const pd = fin ? S.gate : S.stage >= 3 ? S.leads[2] : null;
-      if (pd) drawProp(L, P.prop[pd], cast, fin ? shadeHex(CREW_STYLE[S.gate].m, P.shade) : CREW_STYLE.base.m, b);
+      if (k.jacket) drawLookJacketTop(L, k.jacket, P.shade);
+      if (k.neck) drawLookNeck(L, k.neck);
+      if (k.patch) drawLookPatch(L, k.patch, b);
+      if (k.hand || k.wrist) drawLookHand(L, k.hand, k.wrist, cast, sleeve, b);
     },
   }));
 }
@@ -210,13 +282,13 @@ function coDriverFigure(P, dept, wave) {
 }
 // drawPlayer hook: driver and co-driver for the convertible; other vehicles keep their traced drivers (and the simple
 // co-driver figure, should one ever ride along)
-function drawCrew(g, ctx, V, vstyle, R, fi, x0, y0, sc, t) {
+function drawCrew(g, ctx, V, vstyle, R, fi, x0, y0, sc, t, S) {
   if (vstyle !== 'car') {
     if (V.codriver && R.codriver) { const cd = R.codriver; const dc = D[V.codriver].color; const hx = x0 + Math.round(cd.x * sc) - 3, hy = y0 + Math.round(cd.y * sc) - 3; g.R(hx + 1, hy, 5, 4, HAIR[2]); g.R(hx, hy + 4, 7, 3, dc); const w = Math.floor(t * 3) % 2; g.R(hx + 7, hy - 3 - w, 2, 6, dc); g.R(hx + 7, hy - 5 - w, 2, 2, SKIN[0]); }
     return;
   }
   const dx = frameDx(R.frames[fi], 2, 'Q', 9); const nm = R.names[fi]; const look = nm === 'lookL' ? -1 : nm === 'lookR' ? 1 : 0;
-  const S = crewState(V); const P = crewPick(S.seed);
+  S = S || crewState(V); const P = crewPick(S.seed);
   if (S.cast) P.driver = CREW_CAST.find(c => c.id === S.cast) || P.driver;   // test hook only
   if (S.coCast) P.co = CREW_CAST.find(c => c.id === S.coCast) || P.co;
   ctx.drawImage(driverFigure(S, P, look), x0 + 10 + dx - CREW_OX, y0 - CREW_OY);
