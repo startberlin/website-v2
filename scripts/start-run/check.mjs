@@ -5,6 +5,7 @@ import assert from 'node:assert/strict';
 import { existsSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { buildEmbed, buildStandalone, GAME_ROOT } from './bundle.mjs';
+import { analyse, loadScenarios } from './scenarios.mjs';
 
 const REPO = resolve(GAME_ROOT, '../..');
 const checks = [];
@@ -51,6 +52,35 @@ check('standalone builds still build', () => {
 		assert.ok(html.includes('https://apply.start-berlin.com'));
 	}
 	assert.ok(!buildStandalone({ offline: true }).includes('fonts.googleapis.com'));
+});
+
+check('crossroads keep the text limits', () => {
+	const S = loadScenarios();
+	const words = (s) => s.split(/\s+/).filter(Boolean).length;
+	for (const f of S.FORKS) {
+		assert.ok(f.sign.length <= 13, `${f.id}: sign "${f.sign}" longer than 13 characters`);
+		assert.ok(f.title && f.text, `${f.id}: title and question`);
+		const n = words(f.text) + f.answers.reduce((t, a) => t + words(a.t), 0);
+		assert.ok(n <= 70, `${f.id}: question and answers have ${n} words (max 70)`);
+		for (const a of f.answers) {
+			assert.ok(a.lab.length <= 8, `${f.id}: label "${a.lab}" longer than 8 characters`);
+			assert.ok(a.f && a.t, `${f.id}/${a.lab}: answer text and facet`);
+			assert.equal(Object.values(a.w).filter((v) => v >= 2).length, 1, `${f.id}/${a.lab}: exactly one +2 department`);
+		}
+	}
+	for (const id of S.IDS) assert.ok(S.DUEL[id] && S.DUEL[id].lab.length <= 8 && S.DUEL[id].f, `tiebreak answer for ${id}`);
+});
+
+check('crossroad weights are balanced and every result pair is reachable', () => {
+	const S = loadScenarios();
+	assert.equal(S.COMPACT.length, 5);
+	assert.equal(S.FULL.length, 8);
+	for (const list of [S.COMPACT, S.FULL]) {
+		assert.ok(S.balanceOf(list).ok, `weights balanced for ${list.join(',')}`);
+		const r = analyse(S, list);
+		assert.equal(r.pairsReached, 20, `${r.pairsReached} of 20 gate and co-driver pairs reachable`);
+		for (const id of S.IDS) assert.ok(Math.abs(r.rank1Share[id] - 0.2) < 0.025, `rank-1 share of ${id}: ${r.rank1Share[id]}`);
+	}
 });
 
 let failed = 0;

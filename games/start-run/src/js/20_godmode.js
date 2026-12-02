@@ -19,7 +19,7 @@ const SAMPLE_DESTS = ['fete_weser', 'alex', 'adlershof', 'kanal'];
 function sampleStage(key) {
   const [k, id] = key.split(':');
   if (k === 'start') return { st: START_STAGE, camZ: 8 * SEG };
-  if (k === 'scn') { const s = SETS[id]; if (s.role === 'finale' || s.role === 'finale_alt') return { st: { kind: 'finale', n: 5, set: id, chosen: 2, co: 'PE', uid: 'thumb-' + id }, fin: true }; return { st: { kind: 'fork', k: 0, fid: 'talk', lanes: [0, 1, 2, 3], n: 4, set: id, dests: SAMPLE_DESTS, chosen: null, uid: 'thumb-' + id }, scn: true }; }
+  if (k === 'scn') { const s = SETS[id]; if (s.role === 'finale' || s.role === 'finale_alt') return { st: { kind: 'finale', n: 5, set: id, chosen: 2, co: 'PE', uid: 'thumb-' + id }, fin: true }; return { st: { kind: 'fork', k: 0, fid: COMPACT[0], lanes: [0, 1, 2, 3], n: 4, set: id, dests: SAMPLE_DESTS, chosen: null, uid: 'thumb-' + id }, scn: true }; }
   if (k === 'fork') { const f = FORK[id]; const i = FULL.indexOf(id); return { st: { kind: 'fork', k: i, fid: id, lanes: f.answers.map((_, j) => j), n: f.answers.length, set: SET_IDS[(i * 5 + 3) % SET_IDS.length], dests: SET_IDS.slice(i * 4, i * 4 + f.answers.length), chosen: null, uid: 'thumbf-' + id }, hold: true }; }
   if (k === 'duel') return { st: { kind: 'duel', pair: ['EV', 'PE'], n: 2, set: 'gleisdreieck_duel', dests: ['holzmarkt', 'spaeti'], chosen: null, uid: 'thumb-duel' }, hold: true };
   if (k === 'gate') { const i = IDS.indexOf(id); return { st: { kind: 'finale', n: 5, set: settings.finale, chosen: i, co: IDS[(i + 3) % 5], uid: 'thumb-g' + id + settings.finale }, fin: true }; }

@@ -15,7 +15,7 @@ function usageScan() {
   const scan = (tr, where) => { tr.segs.forEach(l => l.forEach(it => { if (it.ref) mark(it.ref, where); if (it.train) mark(it.train, where); if (it.mover) mark(it.mover, where); if (it.bridge) mark('kottiSpanSide', where); if (it.torCeil) { mark('lindenTorHi_soffitC', where); mark('lindenTorHi_soffitS', where); } }));
     tr.walls.forEach(w => { if (w.tex && w.tex.key) mark(w.tex.key, where); if (w.end && w.end.key) mark(w.end.key, where); }); tr.dyn.forEach(d => mark(d.ref, where)); (tr.onc || []).forEach(d => mark(d.key, where)); };
   SCN.forEach(s => {
-    const kinds = s.role === 'finale' || s.role === 'finale_alt' ? [{ kind: 'finale', n: 5, set: s.id, chosen: 2, co: 'PE', uid: 'u' + s.id }] : [{ kind: 'fork', k: 0, fid: 'talk', lanes: [0, 1, 2, 3], n: 4, set: s.id, dests: SAMPLE_DESTS, chosen: null, uid: 'u' + s.id }, { kind: 'duel', pair: ['EV', 'PE'], n: 2, set: s.id, dests: SAMPLE_DESTS.slice(0, 2), chosen: null, uid: 'd' + s.id }, { kind: 'street', set: s.id, uid: 's' + s.id }];
+    const kinds = s.role === 'finale' || s.role === 'finale_alt' ? [{ kind: 'finale', n: 5, set: s.id, chosen: 2, co: 'PE', uid: 'u' + s.id }] : [{ kind: 'fork', k: 0, fid: COMPACT[0], lanes: [0, 1, 2, 3], n: 4, set: s.id, dests: SAMPLE_DESTS, chosen: null, uid: 'u' + s.id }, { kind: 'duel', pair: ['EV', 'PE'], n: 2, set: s.id, dests: SAMPLE_DESTS.slice(0, 2), chosen: null, uid: 'd' + s.id }, { kind: 'street', set: s.id, uid: 's' + s.id }];
     kinds.forEach(st => { try { scan(buildTrack(st, 'car'), s.id); } catch (e) { mark('ERROR:' + e.message, s.id); } });
     const c = skylineCanvas(s.id); (c.used || []).forEach(k => mark(k, s.id + ':sky')); const fb = farBand(s.id); (fb.used || []).forEach(k => mark(k, s.id + ':band'));
   });

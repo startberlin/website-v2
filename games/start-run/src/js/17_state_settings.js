@@ -50,7 +50,7 @@ function makeFinale(r1, r2) { return { kind: 'finale', n: 5, set: settings.final
 function stageAnswers(st) { if (st.kind === 'fork') { const f = FORK[st.fid]; return st.lanes.map(i => f.answers[i]); } if (st.kind === 'duel') return st.pair.map(d => Object.assign({ w: { [d]: 2 }, duel: d }, DUEL[d])); return []; }
 function stageSign(st) {
   if (st.kind === 'fork') return FORK[st.fid];
-  if (st.kind === 'duel') return { sign: 'TIEBREAK', title: 'Two calls at once', text: 'One last junction before the gates. Two calls come in at the same time, and you can only take one of them.' };
+  if (st.kind === 'duel') return DUEL_SIGN;
   if (st.kind === 'finale') return { sign: 'THE GATES', title: torFin() ? 'Brandenburger Tor' : 'Five neon gates', text: '' };
   if (st.kind === 'street') return { sign: SETS[st.set].name, title: SETS[st.set].name, text: '' };
   return { sign: 'START RUN', title: 'START Run', text: '' };
@@ -66,7 +66,7 @@ function choose(lane) {
   snapshot();
   const a = stageAnswers(st)[lane]; const dest = st.dests[lane];
   G.scores = applyW(G.scores, a.w); G.strong = strongOf(G.strong, a.w); st.chosen = lane;
-  G.log.push({ stage: G.cur, kind: st.kind, fid: st.fid || 'duel', sign: stageSign(st).sign, title: stageSign(st).title, lane, n: st.n, lab: a.lab, t: a.t, w: a.w, to: dest });
+  G.log.push({ stage: G.cur, kind: st.kind, fid: st.fid || 'duel', sign: stageSign(st).sign, title: stageSign(st).title, lane, n: st.n, lab: a.lab, t: a.t, f: a.f, w: a.w, to: dest });
   const forks = forkList();
   if (st.kind === 'fork' && st.k + 1 < forks.length) G.stages.push(makeFork(st.k + 1, dest)); else endgame(dest);
   G.cur = G.stages.length - 1; UI.hl = null; UI.pick = null;
