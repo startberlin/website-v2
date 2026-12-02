@@ -1,7 +1,7 @@
 // ------------------------------------------------------------------
 // Rendering (HTML)
 // ------------------------------------------------------------------
-const $ = s => document.querySelector(s);
+const $ = s => DOC.querySelector(s);
 const sceneCanvas = $('#scene'); const sctx = sceneCanvas.getContext('2d'); sctx.imageSmoothingEnabled = false;
 function paint() { if (settings.view === 'map') renderMap(sctx, mapModel()); else renderDrive(sctx, driveView()); }
 function announce(t) { const el = $('#live'); el.textContent = ''; setTimeout(() => { el.textContent = t; }, 30); }
@@ -75,10 +75,10 @@ function render(focus) {
 function pickLane(i, focusBtn) {
   const st = G.stages[G.cur]; if (!st || st.chosen != null || (st.kind !== 'fork' && st.kind !== 'duel') || i < 0 || i >= st.n) return;
   if (!isAnimated()) { choose(i); return; }
-  if (UI.pick === i) { if (focusBtn) { const b = document.querySelector(`.lane[data-i="${i}"]`); if (b) b.focus(); } return; }
+  if (UI.pick === i) { if (focusBtn) { const b = DOC.querySelector(`.lane[data-i="${i}"]`); if (b) b.focus(); } return; }
   const first = UI.pick == null; UI.pick = i; UI.dirty = true;
-  document.querySelectorAll('.lane[data-i]').forEach(b => { const on = +b.dataset.i === i; b.classList.toggle('picked', on); b.setAttribute('aria-pressed', String(on)); });
-  if (focusBtn) { const b = document.querySelector(`.lane[data-i="${i}"]`); if (b) b.focus(); }
+  DOC.querySelectorAll('.lane[data-i]').forEach(b => { const on = +b.dataset.i === i; b.classList.toggle('picked', on); b.setAttribute('aria-pressed', String(on)); });
+  if (focusBtn) { const b = DOC.querySelector(`.lane[data-i="${i}"]`); if (b) b.focus(); }
   const a = stageAnswers(st)[i]; const d = SETS[st.dests[i]];
   announce(`${first ? 'Exit' : 'Changed to exit'} ${i + 1}: ${a.lab.toLowerCase()}, to ${d.name}. ${VSIG[DIR.vstyle] === 'rail' ? 'Setting the route.' : 'Signalling and changing lanes.'} You can change your mind until the portal.`);
 }

@@ -81,14 +81,17 @@ function openSheet() {
 }
 function closeSheet(silent) {
   const sh = $('#sheet'); if (!PUI.sheet && sh.hidden) return; sh.hidden = true; sh.innerHTML = ''; PUI.sheet = false; $('#pad').inert = false;
-  if (!silent) { const b = document.querySelector('[data-act="detail"]'); if (b) b.focus(); }
+  if (!silent) { const b = DOC.querySelector('[data-act="detail"]'); if (b) b.focus(); }
 }
 // fit: the largest 16:9 game that leaves room for the sign above it and the buttons beside it (landscape) or below it (portrait)
 function playerFit() {
   const root = $('#player'); if (!root) return;
   // the layout viewport, not innerWidth: on phones innerWidth grows when anything overflows (the page zooms out), which would feed back into the fit
-  const de = document.documentElement; const vw = Math.min(de.clientWidth || 1e5, window.innerWidth || 1e5), vh = Math.min(de.clientHeight || 1e5, window.innerHeight || 1e5); const land = vw >= vh * 1.15;
-  root.classList.toggle('land', land); root.classList.toggle('port', !land); document.body.classList.toggle('port', !land); document.documentElement.classList.toggle('port', !land);
+  // embedded: the mount element is the viewport, and the page's html/body stay untouched
+  const de = document.documentElement, host = EMBED && EMBED.root;
+  const vw = host ? (host.clientWidth || 1e5) : Math.min(de.clientWidth || 1e5, window.innerWidth || 1e5), vh = host ? (host.clientHeight || 1e5) : Math.min(de.clientHeight || 1e5, window.innerHeight || 1e5); const land = vw >= vh * 1.15;
+  root.classList.toggle('land', land); root.classList.toggle('port', !land);
+  if (host) host.classList.toggle('port', !land); else { document.body.classList.toggle('port', !land); document.documentElement.classList.toggle('port', !land); }
   if (PUI.sheet) $('#pad').inert = !land;
   // available box = the app's own box (body inside the page's safe-area padding) minus its gutters
   const cs = getComputedStyle(root); const px = k => parseFloat(cs[k]) || 0;
@@ -117,17 +120,19 @@ function playerFit() {
     const gw = Math.max(160, Math.floor(Math.min(W - B, 900))); setW(gw); pad.style.width = (gw + B) + 'px';
   }
 }
-window.addEventListener('resize', playerFit);
-if (window.visualViewport) window.visualViewport.addEventListener('resize', playerFit);
-window.addEventListener('orientationchange', () => setTimeout(playerFit, 150));
+window.addEventListener('resize', playerFit, LISTEN);
+if (window.visualViewport) window.visualViewport.addEventListener('resize', playerFit, LISTEN);
+window.addEventListener('orientationchange', () => setTimeout(playerFit, 150), LISTEN);
 if (document.fonts && document.fonts.ready) document.fonts.ready.then(playerFit);
+// embedded: the pixel font only starts loading now, so fit again once it is there (playerFit is a no-op after destroy)
+if (EMBED && document.fonts && document.fonts.load) document.fonts.load('12px "Press Start 2P"').then(() => playerFit(), () => {});
 // boot with the viewer's live-update hook: a republish keeps the run (stage, answers, scores); the car resumes from the current stop
 function playerBoot() {
-  const hot = window.claude && window.claude.hot;
+  const hot = !EMBED && window.claude && window.claude.hot;
   const start = data => {
     newGame(settings.seed);
     const g = data && data.g; if (g) { try { Object.assign(G, JSON.parse(g)); UI.pick = null; dirSync('hold'); render(); } catch (e) { newGame(settings.seed); } }
-    requestAnimationFrame(loop);
+    RUN.raf = requestAnimationFrame(loop);
   };
   try { if (hot && typeof hot.snapshot === 'function') hot.snapshot(() => ({ g: JSON.stringify(G) })); } catch (e) { /* no live updates */ }
   try { if (hot && typeof hot.ready === 'function') { hot.ready(start); return; } } catch (e) { /* fall through */ }
