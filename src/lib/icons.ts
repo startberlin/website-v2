@@ -57,6 +57,8 @@ export const icons = {
 	'arrow-up-right': outline(["M7 17 17 7M7 7h10v10"]),
 	'external-link': outline(["M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"]),
 	'check': outline(["M5 13l4 4L19 7"]),
+	// A phone turned sideways under a turning arrow: "rotate your device".
+	'rotate-device': outline(["M4 11h16a2 2 0 0 1 2 2v6a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2v-6a2 2 0 0 1 2-2ZM18 16h.01M5 7.5a8 8 0 0 1 13-3M18.5 1.5v3.5H15"]),
 } satisfies Record<string, IconDefinition>;
 
 export type IconName = keyof typeof icons;
