@@ -398,14 +398,14 @@ def test_page(br, bname, vp, page, status, args, shots, rep):
         launcherOverflow: [...document.querySelectorAll('.launcher')].some(l => l.scrollWidth > l.clientWidth + 1) }; }""")
     rec['launcher'] = L
     if page == 'join':
+        # The department gate's blue sign ("Find your department: START RUN") replaced the compact launcher card.
+        sign = R.ev("() => { const b = document.querySelector('#departments [data-gate-sign]'); return b && { tag: b.tagName, name: b.getAttribute('aria-label'), visible: b.getClientRects().length > 0 }; }")
+        R.check('/join: no compact launcher card', not L['compact'], L)
+        R.check('/join: gate sign button visible in #departments', sign and sign['tag'] == 'BUTTON' and sign['visible'] and sign['name'] == 'Find your department: START RUN', sign)
         if status == 'closed':
-            R.check('/join closed: compact launcher after the department tabs', L['compact'] and L['afterTabs'] and L['section'] == 'departments', L)
-            R.check('/join closed: Play button visible, fallback "Get notified" -> #newsletter',
-                    any(o['visible'] and o['inLauncher'] and o['tag'] == 'BUTTON' for o in L['opens']) and any(f['href'] == '#newsletter' and NEXT_ROUND in f['text'] for f in L['fallback']), L)
-            trig_sel = '.launcher [data-start-run-open]'
+            trig_sel = '[data-gate-sign]'
         else:
             R.check('/join open: hero "Apply now" is a link to the form that opens the game', any(o['tag'] == 'A' and o['href'] == APPLY_URL and o['visible'] and 'Apply now' in o['text'] for o in L['opens']), L)
-            R.check('/join open: no compact launcher', not L['compact'], L)
             trig_sel = 'a[data-start-run-open]'
     else:
         R.check('/member-journey: feature launcher in its section', L['feature'] and L['section'] == 'member-journey-game', L)
@@ -689,12 +689,15 @@ def test_nojs(br, bname, status, args, shots):
             broken = [o for o in d['visibleOpeners'] if o['tag'] == 'BUTTON']
             R.check('no-JS: no visible Play button (it would do nothing)', not broken, d)
             R.check('no-JS: overlay not visible', not d['overlayVisible'], d)
-            if page == 'join' and status == 'open':
-                R.check('no-JS /join open: "Apply now" is a plain link to the form', any(o['tag'] == 'A' and o['href'] == APPLY_URL for o in d['visibleOpeners']), d)
+            if page == 'join':
+                panels = pg.evaluate("() => [...document.querySelectorAll('[data-gate-panel]')].filter(p => p.getClientRects().length > 0).length")
+                R.check('no-JS /join: all five department panels visible', panels == 5, panels)
+                if status == 'open':
+                    R.check('no-JS /join open: "Apply now" is a plain link to the form', any(o['tag'] == 'A' and o['href'] == APPLY_URL for o in d['visibleOpeners']), d)
             else:
                 exp = APPLY_URL if status == 'open' else '#newsletter'
                 R.check(f'no-JS: launcher text and fallback link ({exp}) visible', d['launcher'] and any(f['href'] == exp for f in d['fallback']), d)
-            sel = '.launcher' if d['launcher'] else 'a[data-start-run-open]'
+            sel = '.launcher' if d['launcher'] else '#departments' if page == 'join' else 'a[data-start-run-open]'
             pg.locator(sel).first.scroll_into_view_if_needed()
             R.shot('fallback')
             ctx.close()
