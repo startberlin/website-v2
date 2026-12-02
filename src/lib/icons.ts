@@ -57,6 +57,22 @@ export const icons = {
 	'arrow-up-right': outline(["M7 17 17 7M7 7h10v10"]),
 	'external-link': outline(["M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"]),
 	'check': outline(["M5 13l4 4L19 7"]),
+	// Department work on /join (DepartmentGate).
+	'microphone': outline(["M12 3a3 3 0 0 1 3 3v5a3 3 0 0 1-6 0V6a3 3 0 0 1 3-3Z", "M5 11a7 7 0 0 0 14 0M12 18v3M8 21h8"]),
+	'bus': outline(["M6 4h12a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2Z", "M4 11h16M8 20v-3M16 20v-3"]),
+	'stage': outline(["M3 20h18M5 20V9l7-5 7 5v11", "M9 20v-6h6v6"]),
+	'camera': outline(["M5 7h14a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2Z", "M8 7l2-3h4l2 3", "M15.5 13a3.5 3.5 0 1 1-7 0 3.5 3.5 0 0 1 7 0Z"]),
+	'palette': outline(["M12 3a9 9 0 0 0 0 18c1.1 0 2-.9 2-2 0-.5-.2-1-.5-1.3-.3-.4-.5-.8-.5-1.3 0-1.1.9-2 2-2h2.4A4.6 4.6 0 0 0 21 9.8C21 6 17 3 12 3Z", "M7.5 11.5h.01M10 7.5h.01M14.5 7.5h.01"]),
+	'newsletter': outline(["M6 4h12a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2Z", "M8 9h8M8 13h8M8 17h5"]),
+	'code': outline(["m9 8-5 4 5 4M15 8l5 4-5 4M13 5l-2 14"]),
+	'database': outline(["M19 6c0 1.7-3.1 3-7 3S5 7.7 5 6s3.1-3 7-3 7 1.3 7 3Z", "M5 6v12c0 1.7 3.1 3 7 3s7-1.3 7-3V6M5 12c0 1.7 3.1 3 7 3s7-1.3 7-3"]),
+	'spark': outline(["M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2.5 2.5M15.5 15.5 18 18M18 6l-2.5 2.5M8.5 15.5 6 18"]),
+	'chat': outline(["M4 5h16v11H9l-5 4Z"]),
+	'people': outline(["M12 8a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z", "M19.5 9a2.5 2.5 0 1 1-5 0 2.5 2.5 0 0 1 5 0Z", "M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6M15 14.5c3 0 6 1.8 6 5"]),
+	'globe': outline(["M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z", "M3 12h18M12 3c3 3.3 3 14.7 0 18M12 3c-3 3.3-3 14.7 0 18"]),
+	'handshake': outline(["m3 12 4-4 4 2 3-3 7 7-5 5-4-1-4-2Z", "m11 10 4 4"]),
+	'job-board': outline(["M6 4h12a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2Z", "M8 8h8M8 12h5M8 16h8"]),
+	'plane': outline(["M2 15 22 6l-6 14-3-6Z", "m13 14 3-3"]),
 	// A phone turned sideways under a turning arrow: "rotate your device".
 	'rotate-device': outline(["M4 11h16a2 2 0 0 1 2 2v6a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2v-6a2 2 0 0 1 2-2ZM18 16h.01M5 7.5a8 8 0 0 1 13-3M18.5 1.5v3.5H15"]),
 } satisfies Record<string, IconDefinition>;

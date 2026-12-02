@@ -6,7 +6,7 @@ import PageHero from '../components/PageHero.astro';
 import SectionHeading from '../components/SectionHeading.astro';
 import CommunityStats from '../components/CommunityStats.astro';
 import PhotoCardStack from '../components/PhotoCardStack.astro';
-import DepartmentTabs from '../components/member-journey/DepartmentTabs.astro';
+import DepartmentGate from '../components/start-run/DepartmentGate.astro';
 import JoinTrips from '../components/JoinTrips.astro';
 import MemberStories from '../components/MemberStories.astro';
 import groupPhoto from '../assets/hero/hero-1.jpg';
@@ -16,9 +16,8 @@ import teamLiftingPhoto from '../assets/join/team-lifting.jpg';
 import cofounderPhoto from '../assets/member-journey/cofounder-matching-night.jpg';
 import workshopPhoto from '../assets/events/workshops.jpg';
 import { pageSeo } from '../lib/seo/pages';
-import { departments, departmentsSection, membershipFee } from '../data/member-journey';
+import { departmentsSection, membershipFee } from '../data/member-journey';
 import { applicationsOpen, applicationUrl, nextApplicationRound } from '../data/applications';
-import StartRunLauncher from '../components/start-run/StartRunLauncher.astro';
 import StartRunOverlay from '../components/start-run/StartRunOverlay.astro';
 
 const stats = [
@@ -220,12 +219,7 @@ const faqs: { question: string; answer: string }[] = [
 				{departmentsSection.headingSolid}{' '}<span data-outline>{departmentsSection.headingOutline}</span>
 				<Fragment slot="lead">{departmentsSection.subheading}</Fragment>
 			</SectionHeading>
-			<DepartmentTabs departments={departments} />
-			{!applicationsOpen && (
-				<div class="join-launcher">
-					<StartRunLauncher variant="compact" headingId="join-start-run-heading" />
-				</div>
-			)}
+			<DepartmentGate />
 		</section>
 
 		<MemberStories />
@@ -310,8 +304,6 @@ const faqs: { question: string; answer: string }[] = [
 		text-transform: uppercase;
 		color: var(--color-accent);
 	}
-
-	.join-launcher { margin-top: var(--space-heading); }
 
 	/* Membership benefits and figures */
 
