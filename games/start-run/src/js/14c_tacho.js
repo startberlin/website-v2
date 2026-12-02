@@ -35,8 +35,21 @@ function tachoFace() {
   });
   return (TACHO.face = c);
 }
+// needle and readout ease towards the real speed (time constant TACHO.tau, frame-rate independent, snapping within 1 km/h),
+// so a sudden speed change (e.g. skipping to the finale) sweeps instead of jumping; still frames (renderScene, reduced
+// motion) show the real speed and leave the live state alone
+TACHO.tau = 0.2; TACHO.shown = null; TACHO.lastT = null;
+function tachoKmh(V) {
+  const real = V.v * SEG / MU * 3.6;
+  if (V.frozen) return real;
+  const dt = TACHO.lastT == null ? Infinity : V.t - TACHO.lastT; TACHO.lastT = V.t;
+  if (TACHO.shown == null || !(dt >= 0) || dt > 0.25) TACHO.shown = real;
+  else TACHO.shown += (real - TACHO.shown) * (1 - Math.exp(-dt / TACHO.tau));
+  if (Math.abs(real - TACHO.shown) < 1) TACHO.shown = real;
+  return TACHO.shown;
+}
 function drawTacho(g, ctx, V) {
-  const { cx, cy, R } = TACHO; const kmh = Math.round(V.v * SEG / MU * 3.6);
+  const { cx, cy, R } = TACHO; const kmh = Math.round(tachoKmh(V));
   ctx.drawImage(tachoFace(), cx - R, cy - R);
   const s = String(kmh); g.txt(cx - Math.floor(tw(s) / 2), cy + 8, s, C.cyan);
   const a = tachoAng(Math.min(Math.max(kmh, 0), TACHO.vmax)), L = R - 5;
