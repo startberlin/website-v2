@@ -107,7 +107,8 @@ const closedNote = `Applications open again in ${nextApplicationRound.label}.`;
 		display: flex;
 		align-items: center;
 		justify-content: space-between;
-		gap: var(--space-3);
+		flex-wrap: wrap;
+		gap: var(--space-2) var(--space-3);
 		padding-block: var(--space-2);
 		padding-inline: max(var(--page-gutter), env(safe-area-inset-left)) max(var(--page-gutter), env(safe-area-inset-right));
 		border-bottom: var(--border-width) solid var(--border-subtle);
@@ -116,8 +117,10 @@ const closedNote = `Applications open again in ${nextApplicationRound.label}.`;
 	.bar__title {
 		display: flex;
 		align-items: baseline;
+		flex: 1 1 auto;
 		gap: var(--space-3);
-		min-width: 0;
+		/* Never narrower than the name: with large text the actions wrap below instead. */
+		min-width: min-content;
 		margin: 0;
 	}
 
@@ -131,7 +134,10 @@ const closedNote = `Applications open again in ${nextApplicationRound.label}.`;
 		color: var(--color-accent);
 	}
 
+	/* Zero width so it never pushes the actions onto a new line; it fills the free space. */
 	.bar__hint {
+		flex: 1 1 0;
+		width: 0;
 		overflow: hidden;
 		font-size: var(--text-caption);
 		line-height: var(--leading-ui);
@@ -143,7 +149,9 @@ const closedNote = `Applications open again in ${nextApplicationRound.label}.`;
 	.bar__actions {
 		display: flex;
 		flex-shrink: 0;
+		flex-wrap: wrap;
 		gap: var(--space-2);
+		margin-inline-start: auto;
 	}
 
 	.bar__button {
@@ -210,10 +218,12 @@ const closedNote = `Applications open again in ${nextApplicationRound.label}.`;
 	.stage :global(.start-run .act) {
 		border-radius: var(--radius-control);
 		font-family: var(--font-sans);
-		font-size: var(--text-base);
 		font-weight: var(--weight-bold);
 		line-height: var(--leading-ui);
 	}
+
+	/* The skip button inside the sign keeps the game's size, which scales with the sign. */
+	.stage :global(.start-run .act:not(.q-skip-btn)) { font-size: var(--text-base); }
 
 	.stage :global(.start-run .act--go) {
 		border-color: transparent;

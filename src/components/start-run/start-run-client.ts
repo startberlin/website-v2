@@ -219,6 +219,12 @@ function setUp(overlay: HTMLElement) {
 
 	// Links to a section of this page (such as the newsletter) close the game first.
 	overlay.addEventListener('click', (event) => {
+		// "Drive again" starts a new run: bring back the skip control and keep focus in the game.
+		if ((event.target as Element).closest('[data-act="restart"]')) {
+			delete overlay.dataset.result;
+			requestAnimationFrame(focusGame);
+			return;
+		}
 		const link = (event.target as Element).closest<HTMLAnchorElement>('a[href]');
 		if (!link || event.defaultPrevented) return;
 		const url = new URL(link.href, location.href);
