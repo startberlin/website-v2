@@ -1,4 +1,16 @@
 /* START Berlin V2. Usage and exceptions: design.md. */
+
+/* START Run's self-hosted pixel face (OFL, docs/licenses), for --font-pixel labels
+   outside the game. Browsers fetch it only when such a label is rendered. */
+@font-face {
+	font-family: "Press Start 2P";
+	font-style: normal;
+	font-weight: 400;
+	font-display: swap;
+	src: url("/fonts/press-start-2p-latin-400-normal.woff2") format("woff2");
+	unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
 :root {
 	/* Brand primitives. V2 cyan differs from the legacy site's cyan. */
 	--color-dark-blue: #00002c;
@@ -9,6 +21,14 @@
 	/* Blues sampled from the START star artwork, for the band and glow surfaces. */
 	--color-star-mid: #0092ce;
 	--color-star-deep: #004d99;
+
+	/* START Run department colours (Okabe-Ito, as in the game). Only for the game
+	   overlay; the site itself stays navy, white and cyan. */
+	--color-dept-events: #d55e00;
+	--color-dept-growth: #cc79a7;
+	--color-dept-operations: #f0e442;
+	--color-dept-people: #009e73;
+	--color-dept-partnerships: #e69f00;
 
 	/* Semantic roles on the dark background. */
 	--text-primary: var(--color-white);
@@ -53,6 +73,8 @@
 
 	/* Font availability depends on the device. No font binaries are bundled. */
 	--font-sans: "Avenir Next", "Avenir Next LT Pro", Avenir, system-ui, sans-serif;
+	/* Pixel face for START Run labels only; the game ships its own font files. */
+	--font-pixel: "Press Start 2P", "Courier New", monospace;
 	--weight-regular: 400;
 	--weight-medium: 500;
 	--weight-semibold: 600;
@@ -164,6 +186,7 @@
 	--z-filters: 40;
 	--z-navigation: 50;
 	--z-skip-link: 60;
+	--z-overlay: 70;
 	--duration-fast: 150ms;
 	--duration-ui: 200ms;
 	--duration-panel: 300ms;

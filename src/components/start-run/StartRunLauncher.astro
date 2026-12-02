@@ -1,0 +1,221 @@
+---
+// Entry point to START Run. The play button needs JavaScript and the page's
+// StartRunOverlay, so it starts hidden; the plain link always works.
+import Icon from '../icons/Icon.astro';
+import SectionHeading from '../SectionHeading.astro';
+import { applicationsOpen, applicationUrl, nextApplicationRound } from '../../data/applications';
+
+interface Props {
+	/** `feature` brings its own section heading; `compact` is a card inside another section. */
+	variant: 'feature' | 'compact';
+	/** Id of the launcher heading. */
+	headingId: string;
+}
+
+const { variant, headingId } = Astro.props;
+const text = 'Drive START Run through Berlin by night and find the department that matches you. It takes about three minutes.';
+const facts = ['About 3 minutes', '5 crossroads', 'Laptop, tablet or phone held sideways'];
+const fallback = applicationsOpen
+	? { label: 'Apply directly', href: applicationUrl, icon: 'arrow-up-right' as const }
+	: { label: `Get notified for ${nextApplicationRound.label}`, href: '#newsletter', icon: 'arrow-right' as const };
+const roundNote = applicationsOpen
+	? 'Applications are open. Your result leads straight to the form.'
+	: `Applications open again in ${nextApplicationRound.label}. Your result shows which team to apply for.`;
+---
+
+{variant === 'feature' ? (
+	<div class="launcher launcher--feature">
+		<SectionHeading id={headingId}>
+			Find your <span data-outline>department</span>
+			<Fragment slot="lead">{text}</Fragment>
+		</SectionHeading>
+		<div class="launcher__card">
+			<div class="launcher__badge" aria-hidden="true">
+				<span class="launcher__name">START Run</span>
+				<span class="launcher__play"><Icon name="play" /></span>
+				<span class="launcher__tagline">A night drive through Berlin</span>
+			</div>
+			<div class="launcher__body">
+				<ul class="launcher__facts" role="list">
+					{facts.map((fact) => <li>{fact}</li>)}
+				</ul>
+				<p class="launcher__note">{roundNote}</p>
+				<div class="launcher__actions">
+					<button type="button" class="button launcher__play-button" data-accent data-start-run-open hidden>
+						<Icon name="play" /> Play START Run
+					</button>
+					<a href={fallback.href} class="text-action">{fallback.label} <Icon name={fallback.icon} /></a>
+				</div>
+			</div>
+		</div>
+	</div>
+) : (
+	<aside class="launcher launcher--compact" aria-labelledby={headingId}>
+		<div class="launcher__card">
+			<div class="launcher__body">
+				<p class="launcher__name">START Run</p>
+				<h3 class="launcher__title" id={headingId}>Not sure where you'd fit?</h3>
+				<p class="launcher__text">{text}</p>
+			</div>
+			<div class="launcher__actions">
+				<button type="button" class="button launcher__play-button" data-accent data-start-run-open hidden>
+					<Icon name="play" /> Play START Run
+				</button>
+				<a href={fallback.href} class="text-action">{fallback.label} <Icon name={fallback.icon} /></a>
+			</div>
+		</div>
+	</aside>
+)}
+
+<style>
+	.launcher { container-type: inline-size; }
+
+	.launcher__card {
+		display: grid;
+		gap: var(--space-grid);
+		padding: var(--space-card);
+		border: var(--border-width) solid var(--border-default);
+		border-radius: var(--radius-card);
+		background: var(--surface-card);
+	}
+
+	.launcher__body {
+		display: grid;
+		gap: var(--space-2);
+		min-width: 0;
+	}
+
+	.launcher__name {
+		margin: 0;
+		font-family: var(--font-pixel);
+		font-size: var(--text-xs);
+		line-height: var(--leading-ui);
+		letter-spacing: var(--tracking-label);
+		text-transform: uppercase;
+		color: var(--color-accent);
+	}
+
+	.launcher__title {
+		margin: 0;
+		font-size: var(--text-xl);
+		font-weight: var(--weight-display);
+		line-height: var(--leading-display);
+		text-transform: uppercase;
+	}
+
+	.launcher__text,
+	.launcher__note {
+		max-width: var(--layout-reading);
+		margin: 0;
+		font-size: var(--text-compact);
+		line-height: var(--leading-copy);
+		color: var(--text-copy);
+	}
+
+	.launcher__actions {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: var(--space-2) var(--space-6);
+	}
+
+	.launcher__actions :global(svg) {
+		width: var(--space-4);
+		height: var(--space-4);
+	}
+
+	.launcher__play-button {
+		flex: 1 1 100%;
+		text-transform: uppercase;
+		letter-spacing: var(--tracking-label);
+	}
+
+	.launcher__play-button[hidden] { display: none; }
+	.launcher__play-button :global(svg) { fill: currentColor; }
+
+	/* Feature card */
+
+	.launcher__badge {
+		display: grid;
+		justify-items: center;
+		align-content: center;
+		gap: var(--space-3);
+		padding: var(--space-8) var(--space-4);
+		border: var(--border-width-accent) solid var(--border-accent);
+		border-radius: var(--radius-card);
+		background: var(--gradient-glow), var(--color-dark-blue);
+		text-align: center;
+	}
+
+	.launcher__badge .launcher__name { font-size: var(--text-lg); }
+
+	.launcher__play {
+		display: grid;
+		place-items: center;
+		width: var(--space-16);
+		height: var(--space-16);
+		border-radius: var(--radius-pill);
+		background: var(--color-accent);
+		color: var(--color-dark-blue);
+	}
+
+	.launcher__play :global(svg) {
+		width: var(--space-8);
+		height: var(--space-8);
+		fill: currentColor;
+	}
+
+	.launcher__tagline {
+		font-size: var(--text-caption);
+		font-weight: var(--weight-bold);
+		letter-spacing: var(--tracking-wide);
+		line-height: var(--leading-ui);
+		text-transform: uppercase;
+		color: var(--text-muted);
+	}
+
+	.launcher__facts {
+		display: flex;
+		flex-wrap: wrap;
+		gap: var(--space-1) var(--space-5);
+		margin: 0;
+		padding: 0;
+		list-style: none;
+		font-size: var(--text-sm);
+		line-height: var(--leading-ui);
+		color: var(--text-muted);
+	}
+
+	.launcher__facts li {
+		display: flex;
+		align-items: center;
+		gap: var(--space-2);
+	}
+
+	.launcher__facts li::before {
+		content: '';
+		width: var(--space-2);
+		height: var(--space-2);
+		border-radius: var(--radius-control);
+		background: var(--color-accent);
+	}
+
+	.launcher--feature .launcher__body { gap: var(--space-4); align-content: center; }
+
+	@container (min-width: 40rem) {
+		.launcher--feature .launcher__card { grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); align-items: stretch; }
+		.launcher--feature .launcher__play-button { flex: 0 0 auto; }
+
+		.launcher--compact .launcher__card {
+			grid-template-columns: minmax(0, 1fr) auto;
+			align-items: center;
+			gap: var(--space-columns);
+		}
+
+		.launcher--compact .launcher__actions {
+			flex-direction: column;
+			align-items: stretch;
+			gap: var(--space-1);
+		}
+	}
+</style>
