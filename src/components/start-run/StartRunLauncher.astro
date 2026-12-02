@@ -20,7 +20,12 @@ const fallback = applicationsOpen
 	: { label: `Get notified for ${nextApplicationRound.label}`, href: '#newsletter', icon: 'arrow-right' as const };
 const roundNote = applicationsOpen
 	? 'Applications are open. Your result leads straight to the form.'
-	: `Applications open again in ${nextApplicationRound.label}. Your result shows which team to apply for.`;
+	: `Applications open again in ${nextApplicationRound.label}. Your result shows which team could be a match for you.`;
+// The START logo mark (white disc, dark chevron) on the game's 20 x 20 pixel grid, traced
+// like the badge on the game's title screen (games/start-run/src/js/05b_logo.js).
+const logoDisc = 'M7 0h6v1h-6zM5 1h10v1h-10zM4 2h12v1h-12zM3 3h14v1h-14zM2 4h16v1h-16zM1 5h18v2h-18zM0 7h20v6h-20zM1 13h18v2h-18zM2 15h16v1h-16zM3 16h14v1h-14zM4 17h12v1h-12zM5 18h10v1h-10zM7 19h6v1h-6z';
+const logoMark = 'M9 4h2v3h-2zM8 7h4v1h-4zM8 8h1v1h-1zM11 8h1v1h-1zM7 9h2v1h-2zM11 9h2v1h-2zM7 10h1v1h-1zM12 10h1v1h-1zM6 11h2v1h-2zM12 11h2v1h-2zM6 12h1v1h-1zM13 12h1v1h-1zM5 13h2v1h-2zM13 13h2v1h-2z';
+const logoEdge = 'M8 6h1v1h-1zM11 6h1v1h-1zM7 8h1v1h-1zM12 8h1v1h-1zM6 10h1v1h-1zM8 10h1v1h-1zM13 10h1v1h-1zM7 12h1v1h-1zM12 12h1v1h-1zM14 12h1v1h-1z';
 ---
 
 {variant === 'feature' ? (
@@ -31,7 +36,14 @@ const roundNote = applicationsOpen
 		</SectionHeading>
 		<div class="launcher__card">
 			<div class="launcher__badge" aria-hidden="true">
-				<span class="launcher__name">START Run</span>
+				<span class="launcher__brand">
+					<svg class="launcher__logo" viewBox="0 0 20 20" shape-rendering="crispEdges" focusable="false">
+						<path class="launcher__logo-disc" d={logoDisc} />
+						<path class="launcher__logo-mark" d={logoMark} />
+						<path class="launcher__logo-edge" d={logoEdge} />
+					</svg>
+					<span class="launcher__name">START Run</span>
+				</span>
 				<span class="launcher__play"><Icon name="play" /></span>
 				<span class="launcher__tagline">A night drive through Berlin</span>
 			</div>
@@ -148,6 +160,30 @@ const roundNote = applicationsOpen
 	}
 
 	.launcher__badge .launcher__name { font-size: var(--text-lg); }
+
+	/* Logo left of the pixel title, the pair centred; two screen pixels per logo pixel. */
+	.launcher__brand {
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		gap: var(--space-3);
+	}
+
+	.launcher__logo {
+		flex: none;
+		width: var(--space-10);
+		height: var(--space-10);
+	}
+
+	.launcher__logo-disc { fill: var(--color-white); }
+	.launcher__logo-mark { fill: var(--color-dark-blue); }
+	.launcher__logo-edge { fill: var(--color-dark-blue); opacity: 0.45; }
+
+	@media (forced-colors: active) {
+		.launcher__logo-disc { fill: CanvasText; }
+		.launcher__logo-mark,
+		.launcher__logo-edge { fill: Canvas; }
+	}
 
 	.launcher__play {
 		display: grid;
