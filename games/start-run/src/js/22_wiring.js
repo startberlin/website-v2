@@ -35,7 +35,8 @@ function onKey(e) {
   if (!PLAYER && (e.key === 'g' || e.key === 'G')) { godOpen ? closeGod() : openGod(); e.preventDefault(); return; }
   if (!PLAYER && e.key === 'Backspace') { restore(); e.preventDefault(); return; }
   if (godOpen && e.target.closest && e.target.closest('#god')) return;
-  if (G.phase === 'start') { if (e.key === '1' || (e.key === 'Enter' && tag !== 'BUTTON' && tag !== 'A')) { startRun(); e.preventDefault(); } return; }
+  // player: Space starts as well (buttons and links keep their own Space)
+  if (G.phase === 'start') { if (e.key === '1' || ((e.key === 'Enter' || (PLAYER && (e.key === ' ' || e.key === 'Spacebar'))) && tag !== 'BUTTON' && tag !== 'A')) { startRun(); e.preventDefault(); } return; }
   const st = G.stages[G.cur];
   if (G.phase === 'finale') { if (!G.revealed && (e.key === '1' || e.key === 'Enter') && tag !== 'BUTTON') { reveal(); e.preventDefault(); } return; }
   if (!st || st.chosen != null) return;

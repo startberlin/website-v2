@@ -16,9 +16,13 @@ function setUp(overlay: HTMLElement) {
 	const stage = overlay.querySelector<HTMLElement>('[data-start-run-stage]')!;
 	const status = overlay.querySelector<HTMLElement>('[data-start-run-status]')!;
 	const rotate = overlay.querySelector<HTMLElement>('[data-start-run-rotate]')!;
+	const controls = overlay.querySelector<HTMLElement>('[data-start-run-controls]')!;
+	const controlsHome = controls.parentElement!;
 	const phonePortrait = window.matchMedia(PHONE_PORTRAIT);
 	const data = overlay.dataset;
 	const options: StartRunOptions = {
+		// Skip and Close: the game shows them at the top of its answer column during a run.
+		controls,
 		applyUrl: data.applyUrl,
 		applicationsOpen: data.applicationsOpen === 'true',
 		batchNote: data.batchNote,
@@ -102,12 +106,18 @@ function setUp(overlay: HTMLElement) {
 		if (root && (active === overlay || active === document.body || !overlay.contains(active))) root.focus({ preventScroll: true });
 	}
 
+	// The controls belong in the top bar whenever the game cannot show them.
+	const restoreControls = () => {
+		if (controls.parentElement !== controlsHome) controlsHome.append(controls);
+	};
+
 	const unmount = () => {
 		try {
 			api?.destroy?.();
 		} catch (error) {
 			console.error(error);
 		}
+		restoreControls();
 		root?.replaceChildren();
 		root?.remove();
 		api = undefined;
@@ -122,6 +132,7 @@ function setUp(overlay: HTMLElement) {
 		rotate.hidden = !upright;
 		if (upright) {
 			api?.pause?.();
+			restoreControls();
 		} else if (api) {
 			api.resume?.();
 			requestAnimationFrame(() => api?.fit?.());
@@ -234,9 +245,15 @@ function setUp(overlay: HTMLElement) {
 	});
 
 	phonePortrait.addEventListener('change', updateOrientation);
+	// Behind the rotate notice the stage has no size to fit to.
 	window.addEventListener('resize', () => {
-		if (isOpen) api?.fit?.();
+		if (isOpen && !phonePortrait.matches) api?.fit?.();
 	});
+	// The stage also changes size without a window resize, e.g. when the controls
+	// leave the top bar for the game's answer column.
+	new ResizeObserver(() => {
+		if (isOpen && !phonePortrait.matches) api?.fit?.();
+	}).observe(stage);
 
 	document.querySelectorAll<HTMLElement>('[data-start-run-open]').forEach((element) => {
 		element.hidden = false;
