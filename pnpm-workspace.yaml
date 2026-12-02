@@ -9,7 +9,7 @@ overrides:
   'undici@>=8.0.0 <8.12.2': 8.12.3
   'fast-uri@>=3.0.0 <3.1.9': 3.1.9
   # Vercel NFT uses node-pre-gyp for native binary path resolution.
-  '@mapbox/node-pre-gyp@2.0.3>tar': ^8.0.5
+  '@mapbox/node-pre-gyp@2.0.3>tar': ^8.0.4
   '@vercel/routing-utils>path-to-regexp': 6.3.0
   '@napi-rs/wasm-runtime@1.2.4>@emnapi/runtime': 1.11.3
   picomatch: 'npm:@ryotsu/picomatch@4.0.7-a'

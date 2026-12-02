@@ -10,7 +10,7 @@ overrides:
   zod@>=4.0.0 <4.6.6: 4.6.7
   undici@>=8.0.0 <8.12.2: 8.12.3
   fast-uri@>=3.0.0 <3.1.9: 3.1.9
-  '@mapbox/node-pre-gyp@2.0.3>tar': ^8.0.5
+  '@mapbox/node-pre-gyp@2.0.3>tar': ^8.0.4
   '@vercel/routing-utils>path-to-regexp': 6.3.0
   '@napi-rs/wasm-runtime@1.2.4>@emnapi/runtime': 1.11.3
   picomatch: npm:@ryotsu/picomatch@4.0.7-a
@@ -2058,8 +2058,8 @@ packages:
     engines: {node: '>=16'}
     hasBin: true
 
-  tar@8.0.5:
-    resolution: {integrity: sha512-iYroSHv/iVs5Bfy7uXCZVTye64oecqEETP3jvxksDcJlf8E3hreHYyhT+Qu7b+JgniditLaQbk4ZujNAnPEX9w==}
+  tar@8.0.4:
+    resolution: {integrity: sha512-efl2GHJOnqAV5jVrxbM8T3KrLyCAdcwtqF7tJOEJAe1S8rUJSkGrPu6nSZLJP6/KE7U2hDpMcktnKLx3iPwcZQ==}
     engines: {node: '>=22'}
 
   tiny-inflate@1.0.3:
@@ -3047,7 +3047,7 @@ snapshots:
       node-fetch: 2.7.0
       nopt: 8.1.0
       semver: 7.8.5
-      tar: 8.0.5
+      tar: 8.0.4
     transitivePeerDependencies:
       - encoding
       - supports-color
@@ -4245,7 +4245,7 @@ snapshots:
       picocolors: 1.1.1
       sax: 1.6.1
 
-  tar@8.0.5: {}
+  tar@8.0.4: {}
 
   tiny-inflate@1.0.3: {}
 
