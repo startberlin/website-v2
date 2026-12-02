@@ -72,9 +72,10 @@ const visibleText = (html) => html.replace(/<[^>]*>/g, ' ').replace(/&amp;/g, '&
 
 check('result screen carries the copyright note and the Credits button', () => {
 	const mod = buildEmbed();
-	assert.ok(mod.includes(JSON.stringify(COPYRIGHT).slice(1, -1)), 'copyright line in the embed markup');
-	assert.ok(mod.includes('id=\\"creditNote\\"') && mod.includes('id=\\"creditsBtn\\"'));
-	for (const opts of [{}, { offline: true }]) assert.ok(buildStandalone(opts).includes(`id="creditNote" hidden>${COPYRIGHT}</p>`), 'standalone note');
+	const note = (html) => { const m = html.match(/<p class="credit-note" id="creditNote" hidden>(.*?)<\/p>/); return m && m[1].replace(/<[^>]*>/g, ''); };
+	assert.equal(note(JSON.parse(mod.match(/const MARKUP = (".*");/)[1])), COPYRIGHT, 'copyright note in the embed markup');
+	assert.ok(mod.includes('id=\\"creditsBtn\\"'));
+	for (const opts of [{}, { offline: true }]) assert.equal(note(buildStandalone(opts)), COPYRIGHT, 'standalone note');
 });
 
 check('credits sheet: copyright, font, image sources and no BVG in its text', () => {
