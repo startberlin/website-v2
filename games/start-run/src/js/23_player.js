@@ -17,6 +17,7 @@ function tuneToggle(open) {
   else p.innerHTML = '';
 }
 { const tb = $('#tuneBtn'); if (tb) tb.addEventListener('click', () => tuneToggle()); }
+{ const sq = $('#qSkip'), sb = sq && sq.querySelector('[data-act="skip"]'); if (sb) sb.addEventListener('click', () => skipToConclusion()); }
 function pLaneBtn(i, n, a, dest) {
   const arr = ARROW_CH[arrowKind(i, n)]; const sd = SETS[dest]; const vn = sd.veh !== 'car' ? ` · by ${VEH[sd.veh].n.toLowerCase()}` : '';
   return `<li><button class="lane${UI.pick === i ? ' picked' : ''}" type="button" data-i="${i}" aria-pressed="${UI.pick === i}" aria-keyshortcuts="${i + 1}">` +
@@ -61,6 +62,7 @@ function renderPlayer(focus) {
     }
   }
   $('#qKick').textContent = kick; $('#qTitle').textContent = title; $('#qText').textContent = text;
+  { const sk = $('#qSkip'); if (sk) { const on = canSkipToConclusion(); sk.hidden = !on; if (on) { const n = st.k; $('#qSkipNote').textContent = `${n} crossroads answered: enough for a result`; } } }
   const opts = $('#options'); opts.className = 'opts ' + kind; opts.innerHTML = html;
   opts.querySelectorAll('button[data-i]').forEach(b => b.addEventListener('click', () => pickLane(+b.dataset.i)));
   opts.querySelectorAll('[data-act="start"]').forEach(b => b.addEventListener('click', () => startRun()));
