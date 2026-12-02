@@ -12,8 +12,11 @@ screen without the game, paused, then landscape resumes; closing by Close, Esc a
 trigger, scroll position kept); Skip game / Skip to application; a keyboard-only run to the result (1-4, arrows, Enter)
 including the tiebreak when it comes; skip to conclusion at crossroad 4 (keyboard); result characters and bubbles; the
 result CTA per status; the detail sheet and the Esc order; Drive again; all overlay controls >= 44 px; console errors and
-failed requests. --extras adds reduced motion, forced colours and 200 % text on the overlay bar; --nojs the no-JS
-fallback. Screenshots go to <out>/shots, the report to <out>/report.json.
+failed requests. Layout: the start screen has no start button (the picture is the start button, "Start START Run", started
+by Enter, a click and, under --extras, Space), shows the picture full size without the answer column and with Skip/Close in
+the top bar; when the run starts the picture animates to the left and the controls move to the top of the answer column;
+Close is visible and not covered in every state. --extras adds reduced motion (no animation), forced colours and 200 %
+text on the overlay bar; --nojs the no-JS fallback. Screenshots go to <out>/shots, the report to <out>/report.json.
 
 The game is stepped deterministically through window.__K4 (TEST.manual + 1/60 s frames, see k4lib.DRIVER_JS); all
 input goes through the real keyboard / mouse.
@@ -64,6 +67,65 @@ STATE_JS = """() => {
 TARGETS_JS = """() => [...document.querySelectorAll('[data-start-run-overlay] :is(button, a[href], [role=button])')].filter(e => e.getClientRects().length && getComputedStyle(e).visibility !== 'hidden')
   .map(e => { const r = e.getBoundingClientRect(); return { label: (e.getAttribute('aria-label') || e.textContent || '').trim().replace(/\\s+/g, ' ').slice(0, 50), w: Math.round(r.width * 10) / 10, h: Math.round(r.height * 10) / 10,
     inView: r.left >= -0.5 && r.top >= -0.5 && r.right <= innerWidth + 0.5 && r.bottom <= innerHeight + 0.5 }; })"""
+
+
+# Close: rendered, inside the viewport and the topmost element at its centre
+CLOSE_JS = """() => { const b = document.querySelector('[data-start-run-close]'); if (!b || !b.getClientRects().length) return { ok: false, why: 'not rendered' };
+  const r = b.getBoundingClientRect(); const x = (r.left + r.right) / 2, y = (r.top + r.bottom) / 2;
+  const inView = r.left >= -0.5 && r.top >= -0.5 && r.right <= innerWidth + 0.5 && r.bottom <= innerHeight + 0.5;
+  const hit = inView ? document.elementFromPoint(x, y) : null; const c = b.closest('[data-start-run-controls]');
+  return { ok: inView && getComputedStyle(b).visibility !== 'hidden' && !!hit && b.contains(hit), inView, hit: hit && (hit.tagName + '.' + hit.className).slice(0, 60),
+    where: c && c.parentElement ? (c.parentElement.id || c.parentElement.className) : null, r: [r.left, r.top, r.right, r.bottom].map(Math.round) }; }"""
+
+# picture, answer column and where the site's controls sit
+LAYOUT_JS = """() => { const g = s => { const e = document.querySelector(s); if (!e || !e.getClientRects().length) return null; const b = e.getBoundingClientRect(); return [b.left, b.top, b.right, b.bottom].map(Math.round); };
+  const p = document.querySelector('.start-run #player'), c = document.querySelector('[data-start-run-controls]'), pad = document.querySelector('.start-run #pad'), fr = document.querySelector('.start-run #frame');
+  const ss = document.querySelector('.start-run #screenStart');
+  return { intro: !!p && p.classList.contains('intro'), land: !!p && p.classList.contains('land'), frame: g('.start-run #frame'), pad: g('.start-run #pad'), stage: g('[data-start-run-stage]'),
+    ctlIn: c && c.parentElement ? (c.parentElement.id || c.parentElement.className) : null, ctlFirst: !!pad && pad.firstElementChild === c,
+    startButtons: document.querySelectorAll('.start-run [data-act="start"]').length,
+    screenStart: ss ? { visible: !ss.hidden && ss.getClientRects().length > 0, label: ss.getAttribute('aria-label'), tag: ss.tagName } : null,
+    anims: fr ? fr.getAnimations().length : 0 }; }"""
+
+
+def check_close(R, where):
+    c = R.ev(CLOSE_JS)
+    R.check(f'Close visible and not covered ({where})', c['ok'], c)
+    return c
+
+
+def check_start_screen(R, where):
+    """the start screen: no start button, the picture as its own named start button, full size, controls in the top bar"""
+    L = R.ev(LAYOUT_JS)
+    R.check(f'{where}: no start button in the embed', L['startButtons'] == 0, L)
+    R.check(f'{where}: the picture is the start button ("Start START Run")', bool(L['screenStart']) and L['screenStart']['visible'] and L['screenStart']['tag'] == 'BUTTON' and L['screenStart']['label'] == 'Start START Run', L)
+    R.check(f'{where}: no answer column on the start screen', L['intro'] and L['pad'] is None, L)
+    if L['land'] and L['frame'] and L['stage']:
+        fw, fh = L['frame'][2] - L['frame'][0], L['frame'][3] - L['frame'][1]
+        sw, sh = L['stage'][2] - L['stage'][0], L['stage'][3] - L['stage'][1]
+        # the player keeps 16 px side gutters and 8 px top/bottom padding
+        full = fw >= sw - 2 * 16 - 6 or fh >= sh - 2 * 8 - 3
+        R.check(f'{where}: picture full size on the start screen', full, {'frame': [fw, fh], 'stage': [sw, sh]})
+    R.check(f'{where}: Skip/Close in the top bar on the start screen', L['ctlIn'] == 'bar', L)
+    check_close(R, where)
+    return L
+
+
+def check_run_layout(R, where, anims_at_start, expect_anim=True):
+    """after the start: picture on the left, answer column on the right with the controls at its top"""
+    L = R.ev(LAYOUT_JS)
+    if L['land']:
+        if expect_anim:
+            R.check(f'{where}: the picture animates to its place when the run starts', anims_at_start > 0, anims_at_start)
+        else:
+            R.check(f'{where}: no picture animation (reduced motion)', anims_at_start == 0, anims_at_start)
+        R.check(f'{where}: picture left, answer column right', not L['intro'] and L['pad'] is not None and L['frame'] is not None and L['frame'][2] <= L['pad'][0] + 1, L)
+        R.check(f'{where}: Skip/Close at the top of the answer column', L['ctlIn'] == 'pad' and L['ctlFirst'], L)
+    else:
+        R.check(f'{where}: portrait layout keeps Skip/Close in the top bar', not L['intro'] and L['ctlIn'] == 'bar', L)
+    R.check(f'{where}: start target gone during the run', not (L['screenStart'] or {}).get('visible'), L)
+    check_close(R, where)
+    return L
 
 
 class Run:
@@ -147,8 +209,17 @@ def keyboard_run(R, status, page, landscape_vp, skip_at=None, label='run'):
     ph = ev('() => __K4.G.phase')
     if ph != 'start':
         R.check(f'{label}: game starts on the title', False, ph)
-    pg.keyboard.press('Enter' if label == 'run' else '1')
-    R.check(f'{label}: {"Enter" if label == "run" else "1"} starts the run', ev('() => __K4.G.phase') == 'fork')
+    check_start_screen(R, f'{label} start screen')
+    if label == 'run':
+        pg.keyboard.press('Enter')
+        how = 'Enter'
+    else:
+        pg.locator('.start-run #screenStart').click()
+        how = 'a click on the picture'
+    anims = ev(LAYOUT_JS)['anims']
+    R.check(f'{label}: {how} starts the run', ev('() => __K4.G.phase') == 'fork')
+    pg.wait_for_timeout(750)
+    check_run_layout(R, f'{label} first crossroad', anims)
     keys_plan = ['1', 'ArrowLeft', '3', 'ArrowRight', '2', '4', '1', '2']
     k = 0
     seen_tiebreak = False
@@ -229,6 +300,10 @@ def keyboard_run(R, status, page, landscape_vp, skip_at=None, label='run'):
     R.check(f'{label}: result CTA matches the application status ({status})', ok, acts)
     R.shot(f'{label}_result')
     R.targets('result')
+    check_close(R, f'{label} result')
+    L = R.ev(LAYOUT_JS)
+    if L['land']:
+        R.check(f'{label} result: Close at the top of the answer column', L['ctlIn'] == 'pad' and L['ctlFirst'], L)
     if label != 'run':
         return
     # detail sheet via keyboard, Esc order
@@ -243,6 +318,8 @@ def keyboard_run(R, status, page, landscape_vp, skip_at=None, label='run'):
     R.check(f'{label}: detail sheet has no horizontal overflow', sh['overflowX'] <= 1, sh)
     R.shot(f'{label}_detail')
     R.targets('detail sheet')
+    if R.ev(LAYOUT_JS)['land']:
+        check_close(R, f'{label} detail sheet')
     ev('() => { const s = document.querySelector(".start-run #sheet"); if (s) s.scrollTop = s.scrollHeight; }')
     R.shot(f'{label}_detail_end')
     pg.keyboard.press('Escape')
@@ -258,6 +335,10 @@ def keyboard_run(R, status, page, landscape_vp, skip_at=None, label='run'):
     R.check(f'{label}: Drive again returns to the title, overlay stays open', s['open'] and ev('() => __K4.G.phase') == 'start', s)
     R.check(f'{label}: after Drive again the bar offers Skip again (data-result cleared)', not s['result'], s)
     R.check(f'{label}: after Drive again focus stays in the dialog', s['focusInOverlay'], s['active'])
+    pg.wait_for_timeout(750)
+    L = R.ev(LAYOUT_JS)
+    R.check(f'{label}: after Drive again the picture is full size again, controls back in the bar', L['intro'] and L['pad'] is None and L['ctlIn'] == 'bar', L)
+    check_close(R, f'{label} after Drive again')
 
 
 def test_page(br, bname, vp, page, status, args, shots, rep):
@@ -349,6 +430,8 @@ def test_page(br, bname, vp, page, status, args, shots, rep):
         R.check('open: no horizontal overflow', s['docOverflowX'] <= 0 and s['overlayOverflowX'] <= 0, s)
         R.shot('rotate')
         R.targets('rotate screen')
+        c = check_close(R, 'rotate screen')
+        R.check('rotate screen: Close in the top bar', c.get('where') == 'bar', c)
         rot = R.ev("() => [...document.querySelectorAll('[data-start-run-rotate] :is(a, button)')].map(e => ({ text: e.textContent.trim(), href: e.getAttribute('href') }))")
         if status == 'open':
             R.check('rotate (open): "Skip to application" links to the form', any(r['href'] == APPLY_URL for r in rot), rot)
@@ -542,7 +625,10 @@ def test_extras(br, bname, status, args, shots):
             an = R.ev("() => getComputedStyle(document.querySelector('[data-start-run-overlay]')).animationName")
             R.check('reduced motion: no overlay fade animation', an in ('none', ''), an)
             R.check('reduced motion: game runs with motion off', R.ev('() => __K4.settings.motion') is False)
-            pg.keyboard.press('1')
+            pg.keyboard.press('Space')
+            anims = R.ev(LAYOUT_JS)['anims']
+            R.check('reduced motion: Space starts the run', R.ev('() => __K4.G.phase') == 'fork', R.ev('() => __K4.G.phase'))
+            check_run_layout(R, 'reduced motion first crossroad', anims, expect_anim=False)
             pg.wait_for_timeout(200)
             pg.keyboard.press('2')
             pg.wait_for_timeout(200)
@@ -551,7 +637,7 @@ def test_extras(br, bname, status, args, shots):
             bd = R.ev("() => [...document.querySelectorAll('[data-start-run-overlay] .bar__button, .start-run .act, .start-run .lane')].filter(e => e.getClientRects().length).map(e => { const cs = getComputedStyle(e); return [e.textContent.trim().slice(0, 20), cs.borderTopStyle, cs.borderTopWidth]; })")
             R.check('forced colours: overlay and game buttons keep a visible border', bd and all(b[1] != 'none' and b[2] != '0px' for b in bd), bd)
         if kind == 'text-200':
-            b = R.ev("""() => { const bar = document.querySelector('[data-start-run-overlay] .bar'); const items = [...bar.querySelectorAll('.bar__name, .bar__button')].filter(e => e.getClientRects().length).map(e => { const r = e.getBoundingClientRect(); return { t: e.textContent.trim().slice(0, 24), r: [r.left, r.top, r.right, r.bottom].map(Math.round) }; });
+            b = R.ev("""() => { const bar = document.querySelector('[data-start-run-overlay] .bar'); const items = [...bar.querySelectorAll('.bar__title, .bar__button')].filter(e => e.getClientRects().length).map(e => { const r = e.getBoundingClientRect(); return { t: e.textContent.trim().slice(0, 24), r: [r.left, r.top, r.right, r.bottom].map(Math.round) }; });
               const ov = (a, b) => a.r[0] < b.r[2] - 1 && b.r[0] < a.r[2] - 1 && a.r[1] < b.r[3] - 1 && b.r[1] < a.r[3] - 1;
               let overlap = []; for (let i = 0; i < items.length; i++) for (let j = i + 1; j < items.length; j++) if (ov(items[i], items[j])) overlap.push([items[i].t, items[j].t]);
               return { items, overlap, sw: bar.scrollWidth, cw: bar.clientWidth, outside: items.filter(x => x.r[0] < 0 || x.r[2] > innerWidth), fs: getComputedStyle(bar.querySelector('.bar__button')).fontSize, barH: Math.round(bar.getBoundingClientRect().height), vh: innerHeight }; }""")
@@ -559,6 +645,19 @@ def test_extras(br, bname, status, args, shots):
             R.check('200 % text: bar items stay inside the viewport', not b['outside'] and b['sw'] <= b['cw'] + 1, b)
             rec['bar'] = b
         R.shot('overlay')
+        check_close(R, f'{kind} start')
+        if kind == 'text-200' and not portrait:
+            # the run: controls in the answer column with large text, nothing overlapping, Close reachable
+            pg.keyboard.press('Enter')
+            pg.wait_for_timeout(800)
+            L = R.ev(LAYOUT_JS)
+            if L['land']:
+                o = R.ev("""() => { const c = document.querySelector('[data-start-run-controls]'), f = document.querySelector('.start-run .opts');
+                  const r = c.getBoundingClientRect(), q = f.getBoundingClientRect(); return { ctl: [r.left, r.top, r.right, r.bottom].map(Math.round), opts: [q.left, q.top, q.right, q.bottom].map(Math.round),
+                  overX: c.scrollWidth - c.clientWidth }; }""")
+                R.check('200 % text run: controls row above the answers, no overflow', o['ctl'][3] <= o['opts'][1] + 1 and o['overX'] <= 1, o)
+            check_close(R, f'{kind} run')
+            R.shot('overlay_run')
         R.check('no console errors', not errors, errors[:5])
         ctx.close()
         recs.append(rec)
