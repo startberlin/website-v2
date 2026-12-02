@@ -82,6 +82,20 @@ function endgame(dest) {
   if (dest) G.stages.push(makeStreet(dest));
   G.stages.push(makeFinale(rk[0], rk[1])); G.phase = 'finale'; G.revealed = !isAnimated();
 }
+// skip to the conclusion (website v1.5; its button awaits sign-off): from crossroad 4 of the run on, the result is taken from the
+// answers locked so far (ties resolved by ranking(), no tiebreak) and the car jumps straight onto Unter den Linden.
+// The unanswered crossroad stays in the stage list (chosen null) so the vehicle and the seam continue from the current scenery.
+function canSkipToConclusion() { if (!G || G.phase !== 'fork') return false; const st = G.stages[G.cur]; return !!st && st.kind === 'fork' && st.k >= 3 && st.chosen == null; }
+function skipToConclusion() {
+  if (!canSkipToConclusion()) return false;
+  snapshot();
+  const rk = ranking(G.scores, G.order, G.strong);
+  G.result = { r1: rk[0], r2: rk[1], how: 'skipped: answers so far' };
+  G.stages.push(makeFinale(rk[0], rk[1])); G.cur = G.stages.length - 1; G.phase = 'finale'; G.revealed = !isAnimated();
+  UI.hl = null; UI.pick = null; dirSync('cruise'); render(true);
+  announce('Skipping to the Brandenburger Tor. ' + stageAnnounce());
+  return true;
+}
 function tieHow(s, order, strong, duels) {
   if (tieInfo(s, order, strong)) return 'seeded order (still tied after two bonus forks)';
   const rk = ranking(s, order, strong);
