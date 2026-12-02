@@ -106,6 +106,26 @@ button { font: inherit; }
 .note { font-size: 13px; color: var(--fg-subtle); margin: 0; }
 .alldepts { display: grid; gap: 8px; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); }
 .alldepts div { padding: 9px 12px; border-radius: 6px; background: var(--bg); border-left: 5px solid; font-size: 14px; }
+/* department characters with speech bubbles (23b_personas.js): pixel figures scaled crisply, bubbles are real text */
+canvas.char { flex: none; display: block; width: 64px; height: 88px; image-rendering: pixelated; image-rendering: crisp-edges; }
+.bubble { position: relative; margin: 0; padding: .5em .75em; background: #f4f6fb; color: var(--ink); border-radius: 8px; font-family: var(--font-body); font-size: .8rem; line-height: 1.4; font-weight: 400; }
+.bubble::before { content: ""; position: absolute; left: -7px; top: 14px; border: 7px solid transparent; border-left-width: 0; border-right-color: #f4f6fb; }
+.slot.slot--char { background: var(--bg-2); color: var(--fg); border-left: 5px solid var(--dc); grid-template-columns: auto minmax(0, 1fr); column-gap: 12px; grid-template-areas: "kick kick" "name name" "char bubble"; }
+.slot--char small { grid-area: kick; }
+.slot--char b { grid-area: name; color: var(--fg); color: color-mix(in srgb, var(--dc) 72%, #fff); }
+.slot--char canvas.char { grid-area: char; margin-top: .3em; }
+.slot--char .bubble { grid-area: bubble; align-self: start; margin-top: .3em; }
+.alldepts.alldepts--chars { grid-template-columns: 1fr; }
+.alldepts div.dept--char { display: flex; align-items: flex-start; gap: 12px; }
+.alldepts .dept-text { display: block; padding: 0; border: 0; background: none; flex: 1 1 auto; min-width: 0; }
+.alldepts .dept-text .bubble { display: block; margin: 6px 0 0 4px; }
+/* low landscape screens (phones): true-size figures and three-line bubbles; the detail sheet shows the full text */
+.short canvas.char, .pad.t1 canvas.char { width: 32px; height: 44px; }
+.short .slot--char, .pad.t1 .slot--char { grid-template-areas: "char kick" "char name" "char bubble"; padding: .5em .7em; }
+.short .slot--char canvas.char, .pad.t1 .slot--char canvas.char { margin-top: 0; align-self: center; }
+.short .slot .bubble, .pad.t1 .slot .bubble { padding: .35em .6em; font-size: .72rem; }
+.short .slot .bubble::before, .pad.t1 .slot .bubble::before { top: 8px; }
+.short .slot .bubble-text, .pad.t1 .slot .bubble-text { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden; }
 .toast { position: fixed; left: 50%; bottom: max(12px, env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); background: var(--paper); color: var(--ink); padding: 8px 12px; border-radius: 6px; font-size: 14px; z-index: 30; opacity: 0; pointer-events: none; transition: opacity var(--dur); }
 .toast.show { opacity: 1; }
 /* v5.4 temporary tuning sliders */

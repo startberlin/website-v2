@@ -62,6 +62,7 @@ function renderPlayer(focus) {
   }
   $('#qKick').textContent = kick; $('#qTitle').textContent = title; $('#qText').textContent = text;
   const opts = $('#options'); opts.className = 'opts ' + kind; opts.innerHTML = html;
+  decoratePodium(opts);   // department characters: 23b_personas.js
   opts.querySelectorAll('button[data-i]').forEach(b => b.addEventListener('click', () => pickLane(+b.dataset.i)));
   opts.querySelectorAll('[data-act="start"]').forEach(b => b.addEventListener('click', () => startRun()));
   opts.querySelectorAll('[data-act="reveal"]').forEach(b => b.addEventListener('click', reveal));
@@ -89,6 +90,7 @@ function openSheet() {
     <div><h3>Why this gate</h3><ul class="why">${whyList(r1, r2)}</ul></div>
     <div><h3>All departments</h3><div class="alldepts">${DEPTS.map(d => `<div style="border-left-color:${d.color}"><b>${esc(d.name)}</b>${d.id === r1 ? ' · your gate' : d.id === r2 ? ' · your co-driver' : ''}<br><span>${esc(d.blurb)}</span></div>`).join('')}</div></div>
     <p class="note">A suggestion, not a verdict: every gate leads into START, and you can apply for any department.${batchNote() ? ' ' + esc(batchNote()) : ''}</p>`;
+  decorateSheet(sh);   // department characters: 23b_personas.js
   sh.querySelector('[data-act="close"]').addEventListener('click', () => closeSheet());
   sh.hidden = false; sh.scrollTop = 0; PUI.sheet = true; $('#pad').inert = $('#player').classList.contains('port');
   const b = sh.querySelector('[data-act="close"]'); try { b.focus({ preventScroll: true }); } catch (e) { b.focus(); }
