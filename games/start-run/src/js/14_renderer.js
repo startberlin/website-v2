@@ -653,8 +653,7 @@ function renderDrive(ctx, V) {
   } else drawPlayer(g, ctx, V, V.vstyle, vx, 1, 0);
   // HUD
   if (!V.attract) {
-    const kmh = Math.round(V.v * SEG / MU * 3.6); const s = String(kmh).padStart(3, ' ') + ' KM/H'; g.R(W - 45, H - 15, 42, 12, 'rgba(0,0,44,.72)'); g.txt(W - 43, H - 13, s, C.cyan);
-    for (let i = 0; i < 8; i++) g.R(W - 43 + i * 5, H - 6, 4, 1, i < Math.round(V.v / 40 * 8) ? (i > 5 ? '#ff4d6d' : C.cyan) : 'rgba(255,255,255,.18)');
+    drawTacho(g, ctx, V);   // 14c_tacho.js
     if (V.waiting && !V.frozen) { const s2 = `PICK 1-${V.st.n}`; if (Math.floor(t * 1.6) % 2 === 0 || V.frozen) { g.R(3, H - 15, tw(s2) + 6, 12, 'rgba(0,0,44,.72)'); g.txt(6, H - 12, s2, C.yellow); } }
   }
   if (V.attract) attractOverlay(g, t, V.frozen);

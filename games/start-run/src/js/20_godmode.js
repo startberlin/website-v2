@@ -39,6 +39,7 @@ function renderScene(key, canvas, opts) {
   if (s.hold || opts.at === 'stop') { sf = tr.sStop; camd = CAMD_STOP; v = 0; }
   if (opts.at === 'ann') sf = tr.sAnn + 6;
   if (opts.sf != null) sf = opts.sf;
+  if (opts.v != null) v = opts.v;   // test hook: speed for the speedometer
   if (s.fin) { applyExitCurve(tr, st.chosen); sf = opts.sf != null ? opts.sf : tr.sGate - 30; v = 10; }
   if (opts.next) { const ntr = buildTrack(opts.next, tr.vstyle); tr.next = { tr: ntr, J: tr.sJoin, X: branchC(tr, opts.chosen || 0, tr.sJoin), home: ntr.homeAt(0) }; st.chosen = opts.chosen || 0; applyExitCurve(tr, st.chosen); }
   vehX = s.fin ? laneC(tr, st.chosen, Math.max(sf, tr.sSplit)) : (pick != null && sf > tr.sStop ? laneC(tr, pick, sf) : tr.homeAt(sf));
