@@ -18,6 +18,34 @@ function tuneToggle(open) {
 }
 { const tb = $('#tuneBtn'); if (tb) tb.addEventListener('click', () => tuneToggle()); }
 { const sq = $('#qSkip'), sb = sq && sq.querySelector('[data-act="skip"]'); if (sb) sb.addEventListener('click', () => skipToConclusion()); }
+// embedded start screen: the picture is the start button (no "Ignite your journey" beside it)
+{ const ss = $('#screenStart'); if (ss) ss.addEventListener('click', () => { if (G.phase === 'start') startRun(); }); }
+// embedded: the site's own controls (options.controls, e.g. Skip game + Close) sit at the top of the answer column while
+// that column is beside the game; on the full-size start screen and in the portrait layout they stay where the site keeps them
+const PCTL = EMBED && EOPT.controls && EOPT.controls.nodeType === 1 && EOPT.controls.parentNode
+  ? { el: EOPT.controls, home: EOPT.controls.parentNode, next: EOPT.controls.nextSibling } : null;
+// returns whether it moved them
+function placeControls(inPad) {
+  if (!PCTL) return false; const el = PCTL.el, pad = $('#pad');
+  const there = inPad ? !!pad && el.parentNode === pad && pad.firstChild === el : el.parentNode === PCTL.home;
+  if (there) return false;
+  const a = document.activeElement, had = !!a && el.contains(a);   // moving a node drops its focus: keep it
+  if (inPad && pad) pad.insertBefore(el, pad.firstChild);
+  else PCTL.home.insertBefore(el, PCTL.next && PCTL.next.parentNode === PCTL.home ? PCTL.next : null);
+  if (had && a.isConnected) { try { a.focus({ preventScroll: true }); } catch (e) { a.focus(); } }
+  return true;
+}
+// start screen <-> run: the picture glides between full size and its place beside the answers (none with reduced motion)
+function pIntroMove(r0, toRun) {
+  const frame = $('#frame'), pad = $('#pad'); const r1 = frame.getBoundingClientRect();
+  if (!r0.width || !r1.width || typeof frame.animate !== 'function') return;
+  if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const s = r0.width / r1.width, dx = r0.left - r1.left, dy = r0.top - r1.top;
+  if (Math.abs(s - 1) < 0.005 && Math.abs(dx) < 1 && Math.abs(dy) < 1) return;
+  const ease = { duration: 520, easing: 'cubic-bezier(.22, 1, .36, 1)' };
+  frame.animate([{ transformOrigin: '0 0', transform: `translate(${dx}px, ${dy}px) scale(${s})` }, { transformOrigin: '0 0', transform: 'none' }], ease);
+  if (toRun) pad.animate([{ opacity: 0, transform: 'translateX(24px)' }, { opacity: 1, transform: 'none' }], Object.assign({ delay: 140, fill: 'backwards' }, ease));
+}
 function pLaneBtn(i, n, a, dest) {
   const arr = ARROW_CH[arrowKind(i, n)]; const sd = SETS[dest]; const vn = sd.veh !== 'car' ? ` · by ${VEH[sd.veh].n.toLowerCase()}` : '';
   return `<li><button class="lane${UI.pick === i ? ' picked' : ''}" type="button" data-i="${i}" aria-pressed="${UI.pick === i}" aria-keyshortcuts="${i + 1}">` +
@@ -34,11 +62,13 @@ function pResultCta() {
 }
 function renderPlayer(focus) {
   const st = G.stages[G.cur]; const F = forkList().length;
+  const wasIntro = $('#player').classList.contains('intro'), introFrom = PUI.fitted ? $('#frame').getBoundingClientRect() : null;
   let kick = '', title = '', text = '', html = '', kind = 'acts';
   if (G.phase === 'start') {
     kick = 'START RUN · YOUR STUDENT ENTREPRENEUR JOURNEY'; title = 'Berlin never sleeps. Neither does founder spirit. Find your START personality.';
     text = '';
-    html = `<li><button class="act act--go" type="button" data-act="start" aria-keyshortcuts="1">▶ Ignite your journey</button></li>` +
+    // embedded: no button here; the picture is the start button and the answer column only appears with the first crossroad
+    html = EMBED ? '' : `<li><button class="act act--go" type="button" data-act="start" aria-keyshortcuts="1">▶ Ignite your journey</button></li>` +
       (EMBED ? '' : `<li><a class="act act--line" href="${esc(APPLY_URL)}" target="_blank" rel="noopener">Proceed with application ↗</a></li>`) +   // embedded: the site's bar offers the skip
       // embedded: phones in portrait get the site's rotate screen and tablets play upright, so no hint
       (EMBED ? '' : `<li class="hint">Turn your phone sideways for the full picture.</li>`);
@@ -77,6 +107,7 @@ function renderPlayer(focus) {
   if (PUI.sheet && !(G.phase === 'finale' && G.revealed)) closeSheet(true);
   sceneCanvas.setAttribute('aria-label', sceneLabel());
   playerFit();
+  { const intro = $('#player').classList.contains('intro'); if (introFrom && intro !== wasIntro) pIntroMove(introFrom, !intro); }
   if (focus) { const t = $('#qTitle'); try { t.focus({ preventScroll: true }); } catch (e) { t.focus(); } }
 }
 // detail sheet, ranked list: gate, co-driver, then ranks 3-5 by ranking() (scores already include any tiebreak answers)
@@ -132,7 +163,12 @@ function playerFit() {
   // the layout viewport, not innerWidth: on phones innerWidth grows when anything overflows (the page zooms out), which would feed back into the fit
   // embedded: the mount element is the viewport, and the page's html/body stay untouched
   const de = document.documentElement, host = EMBED && EMBED.root;
+  if (host && !host.getClientRects().length) return;   // hidden (the site's rotate notice): fit again once shown
   const vw = host ? (host.clientWidth || 1e5) : Math.min(de.clientWidth || 1e5, window.innerWidth || 1e5), vh = host ? (host.clientHeight || 1e5) : Math.min(de.clientHeight || 1e5, window.innerHeight || 1e5); const land = vw >= vh * 1.15;
+  // embedded start screen: the picture alone, as large as the stage allows; it is its own start button
+  const intro = !!EMBED && !!G && G.phase === 'start';
+  // moving the site's controls changes the site's bar and so this root's size: measure again (once)
+  if (placeControls(land && !intro) && !PUI.refit) { PUI.refit = true; try { return playerFit(); } finally { PUI.refit = false; } }
   root.classList.toggle('land', land); root.classList.toggle('port', !land);
   if (host) host.classList.toggle('port', !land); else { document.body.classList.toggle('port', !land); document.documentElement.classList.toggle('port', !land); }
   if (PUI.sheet) $('#pad').inert = !land;
@@ -141,9 +177,16 @@ function playerFit() {
   const W = Math.min(root.clientWidth, vw) - px('paddingLeft') - px('paddingRight'), H = (land ? Math.min(root.clientHeight, vh) : vh) - px('paddingTop') - px('paddingBottom');
   root.classList.toggle('short', land && H < 320);   // very low screens: the progress line goes, the game's own title card still shows it
   const frame = $('#frame'), q = $('#q'), scr = $('#screen'), pad = $('#pad'); const B = 4, GAP = 10, GMAX = 1280, PMAX = 420;
+  root.classList.toggle('intro', intro);
+  { const ss = $('#screenStart'); if (ss) ss.hidden = !intro; }
   pad.classList.remove('t1', 't2'); pad.style.height = ''; pad.style.width = '';
   const setW = gw => { frame.style.width = (gw + B) + 'px'; root.style.setProperty('--gw', gw + 'px'); scr.style.width = gw + 'px'; scr.style.height = Math.round(gw * 9 / 16) + 'px'; };
-  if (land) {
+  PUI.fitted = true;
+  if (land && intro) {
+    let gw = W - B;
+    for (let i = 0; i < 4; i++) { setW(Math.floor(gw)); const g2 = Math.min(W - B, (H - q.offsetHeight - B) * 16 / 9); if (Math.abs(g2 - gw) < 1) break; gw = g2; }
+    setW(Math.max(160, Math.floor(gw)));
+  } else if (land) {
     const over = () => pad.scrollHeight > pad.clientHeight;
     const lay = pMin => {
       pad.classList.remove('t1', 't2'); const wMax = Math.min(GMAX, W - pMin - GAP - B); let gw = wMax;

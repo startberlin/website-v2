@@ -25,6 +25,7 @@ const START_RUN_API = EMBED ? {
     if (RUN.dead) return; RUN.dead = true;
     EMBED_AC.abort(); if (RUN.raf) cancelAnimationFrame(RUN.raf); RUN.raf = 0; clearTimeout(toastT);
     if (window.__K4 === K4) delete window.__K4;
+    if (typeof placeControls === 'function') placeControls(false);   // the site's controls go back before the markup is cleared
     EMBED.root.replaceChildren(); EMBED.root.classList.remove('start-run', 'port');
   },
 } : undefined;

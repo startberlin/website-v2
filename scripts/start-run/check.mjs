@@ -28,6 +28,12 @@ check('embed module leaves out the tuning UI and the h1', () => {
 	assert.ok(!mod.includes('<h1'));
 });
 
+check('embed start screen: the picture is a named start button', () => {
+	const mod = buildEmbed();
+	assert.ok(mod.includes('id=\\"screenStart\\"') && mod.includes('aria-label=\\"Start START Run\\"'));
+	assert.ok(mod.includes(".start-run .play.intro .pad { display: none; }"));
+});
+
 check('embed CSS scopes the rules inside @container blocks', () => {
 	const mod = buildEmbed();
 	assert.ok(mod.includes('@container'));
