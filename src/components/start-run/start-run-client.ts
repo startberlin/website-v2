@@ -171,7 +171,8 @@ function setUp(overlay: HTMLElement) {
 			history.back();
 			setTimeout(runAfterClose, 500);
 		} else {
-			finish();
+			// Closed by Back: focus moves once the browser has finished the traversal.
+			setTimeout(finish, 50);
 		}
 	}
 
@@ -192,8 +193,9 @@ function setUp(overlay: HTMLElement) {
 	};
 
 	window.addEventListener('popstate', () => {
+		// Chromium ignores focus() until a same-document traversal has settled.
 		if (afterClose) {
-			requestAnimationFrame(runAfterClose);
+			setTimeout(runAfterClose, 50);
 		} else if (isOpen) {
 			historyEntry = false;
 			close();
