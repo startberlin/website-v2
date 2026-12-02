@@ -167,12 +167,11 @@ const closedNote = `Applications open again in ${nextApplicationRound.label}.`;
 	.start-run-overlay:is([data-result], [data-rotate]) .bar__skip { display: none; }
 
 	/* Inside the game's answer column: a compact row at its top that stays in view
-	   while the answers scroll. Close keeps its width; Skip takes the rest and may wrap. */
+	   while the answers scroll. Close keeps its width; Skip takes the rest. */
 	.stage .bar__actions {
 		position: sticky;
 		top: 0;
 		z-index: 2;
-		flex-wrap: nowrap;
 		margin: 0;
 		padding-block-end: var(--space-2);
 		background: var(--color-dark-blue);
@@ -183,9 +182,11 @@ const closedNote = `Applications open again in ${nextApplicationRound.label}.`;
 		padding-inline: var(--space-3);
 	}
 
+	/* Skip wraps between words only; with large text Close moves to its own line. */
 	.stage .bar__skip {
 		flex: 1 1 0;
-		min-width: 0;
+		min-width: min-content;
+		overflow-wrap: normal;
 		white-space: normal;
 	}
 
