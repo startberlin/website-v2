@@ -1,4 +1,33 @@
 {
+ "phase2": {
+  "candidate": {"branch": "leander/start-run", "commit": "ee41a09", "server": "astro dev on 127.0.0.1:4341 (this worktree), applicationsOpen flipped locally for the open run and restored (git diff src: empty)"},
+  "game": {
+   "pixels": {"compared": 264, "identical": 0, "onlyInMasks": 200, "outsideMasks": 64,
+    "masks": "tachometer [186,88,240,135) (dial at 217,113 r19 per 14c_tacho.js), title band [0,8,240,56) (badge + title, 14b/12_track), title card on _tc frames, player vehicle box measured per frame (vehicle repainted off screen; covers driver, co-driver, plate, crew layer y0-8) padded 3/10/3/1",
+    "outsideExplained": "the same 64 images as at 9494951 (phase 1): TIEBREAK sign header, shortened last scenery, shortened Unter den Linden approach, fireworks phase at the Tor, Tempelhofer Feld finale, and the 22 player screens (copy). No new difference outside the masks from the visual changes.",
+    "inMaskReview": "speedometer, badge, BERLIN plate, drivers/outfits checked by eye on p2-diff-run-11-cycle-in-masks.jpg and p2-game-run-11-cycle.jpg"},
+   "parity": {"logicRuns": 2500, "logicIdentical": 2500, "drivenRuns": 100, "drivenIdentical": 100, "pairsReached": "20/20", "runsWithTiebreak": 689},
+   "skip": {"checked": 1500, "failures": 0, "refusedAtCrossroad3": 500, "correctAt4": 500, "correctAt5": 500, "drivenToTor": "20/20"},
+   "timing": {"lastStreetSeconds": [17.19, 6.41], "finaleApproachSeconds": [15.63, 13.2], "ratioApproach": 0.844, "earlierStagesEqual": "60/60"},
+   "embed": {"checks": 288, "failed": 0, "browsers": ["chromium", "webkit 26.0"], "viewports": ["1280x800", "844x390", "390x844"]}
+  },
+  "e2e": {
+   "runs": 114, "checks": 8192, "passed": 8019, "failed": 173,
+   "matrix": "2 pages x 9 viewports x chromium + webkit x applications closed and open (+ open re-run on 4 small viewports with the skip-clipping check), plus reduced motion, forced colours (chromium), 200 % text (1280x800, 844x390, 390x844) and no-JS (390x844, 1280x800)",
+   "areasAllPass": ["announcement bar + header Apply Now", "launchers / hero Apply link per status", "game chunk lazy (not requested before opening)", "rotate screen on phones in portrait (no game, paused/not loaded), landscape resumes", "dialog, focus in, inert background, scroll lock, history entry, fullscreen requested, no overflow", "keyboard-only run 1-4 / arrows / Enter to the result", "result characters + bubbles + accessible names, CTA per status (open: Apply -> form in a new tab; closed: Get notified -> #newsletter, focused)", "detail sheet: 5 characters, Esc closes the sheet first, then the overlay", "Close / Esc / browser Back: focus back on the trigger, scroll kept, no history entry left", "Skip game -> #departments (closed); Skip to application -> form (open), bar and rotate screen", "all overlay controls >= 44 px", "no console or page errors", "reduced motion, forced colours", "no-JS fallbacks"],
+   "failures": {
+    "Drive again keeps data-result on the overlay (bar shows Close only for the whole next run, Skip game / Skip to application gone)": "72 + 8 runs: every page, viewport, browser and status",
+    "Drive again leaves focus on <body> (the restart button is re-rendered)": "72 + 8 runs",
+    "Skip to conclusion button clipped on the left in the sign (320x640 phone turned to 640x320)": "6 runs: chromium + webkit, both pages, both statuses",
+    "Overlay bar at 200 % text: START RUN label overlaps Close (390x844 rotate screen) and Skip to application (844x390, open)": "6 runs",
+    "aborted dev-server requests (vite deps / _image) once at 320x640": "1 run, dev server only"
+   },
+   "firstFrameMs": {"chromium": {"median": 228, "max": 248}, "webkit": {"median": 304, "max": 337}},
+   "chunk": {"embedModuleBytes": 1340551, "gzipBytes": 293601, "requestedBeforeOpen": false},
+   "fonts": "press-start-2p latin (12.5 KB) is requested with the page because the launchers and the overlay bar use --font-pixel; latin-ext only when needed; all from /fonts/",
+   "tiebreakOnSite": "not reached by the seeded website runs; covered by the standalone captures (seed 11) and the 689 tiebreak runs of the parity test"
+  }
+ },
  "date": "2026-12-02",
  "phase": "1: harness and baseline (game only; the website overlay is not merged yet)",
  "candidate": {

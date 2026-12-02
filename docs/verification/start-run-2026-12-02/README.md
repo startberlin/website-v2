@@ -1,4 +1,63 @@
-# START Run verification, 2026-12-02 (phase 1)
+# START Run verification, 2026-12-02
+
+## Phase 2: the merged integration (`leander/start-run` at `ee41a09`)
+
+This phase covers the game with every visual change, plus the website overlay and launchers on /join and /member-journey.
+
+The tests ran against a dev server for this worktree with two browsers:
+- **Browsers:** Chromium and WebKit 26.
+- **Viewports:** 320×640, 390×844, 844×390, 768×1024, 1024×768, 1180×820, 1280×800, 1440×900 and 1920×1080.
+- **Application status:** closed (committed) and open. For the open run the flag was flipped locally and restored afterwards; `git diff src` is empty.
+
+Rerun everything with the commands in [`scripts/start-run/qa/README.md`](../../../scripts/start-run/qa/README.md). The numbers are in [`checks.json`](checks.json) under `phase2`, and per-check totals are in [`e2e/e2e-summary.json`](e2e/e2e-summary.json).
+
+### Results
+
+| Area | Result |
+|---|---|
+| Game pixels vs. the original kit | Masks: speedometer, title band with badge, title card, and the player-vehicle box measured per frame (driver, co-driver, plate). The same 64 images differ outside the masks as in phase 1: copy, TIEBREAK, the shortened final stretch and the Feld finale. **The visual changes add no difference outside their masks.** See [in-mask diff](p2-diff-run-11-cycle-in-masks.jpg) and [outside-mask diff](p2-diff-run-11-cycle-outside-masks.jpg). The [seeded run](p2-game-run-11-cycle.jpg) shows the badge, speedometer, BERLIN plate and outfits. |
+| Scoring parity | 2,500 of 2,500 logic runs and 100 of 100 driven runs identical to the original. |
+| Skip to conclusion | 1,500 of 1,500 checks pass, and 20 of 20 driven skips reach the Tor. |
+| Timing | Last scenery 17.2 s → 6.4 s; Unter den Linden approach −15.6 %; everything earlier is unchanged. |
+| Embed module (blank host page) | 288 of 288 checks pass (Chromium + WebKit). |
+| Website E2E (114 runs) | 8,019 of 8,192 checks pass. All 173 failures fall into the four issues below. |
+| Performance | The game chunk is not requested before opening. Embed module: 1.34 MB raw, 294 KB gzip. First frame after Play (local dev): median 228 ms in Chromium, 304 ms in WebKit. |
+
+### Issues found (the product code was not changed)
+
+1. **Drive again keeps the result state of the overlay.** After "Drive again", `data-result` stays on the dialog. The top bar then shows only Close for the whole next run, so Skip game or Skip to application is gone. Focus also falls to `<body>`.
+   - **Seen in:** all 80 runs (every page, viewport, browser and status).
+   - **Screenshot:** [bug-drive-again-bar-close-only-1280x800.png](e2e/bug-drive-again-bar-close-only-1280x800.png).
+   - **Cause:** `onResult` sets `overlay.dataset.result`, and only `close()` clears it.
+2. **"Skip to conclusion" is clipped on the smallest phone in landscape (640×320).** The button sticks out of the sign on the left ("o conclusion"). At that point the game picture is only 160 px wide.
+   - **Seen in:** Chromium + WebKit, both pages and both statuses.
+   - **Screenshot:** [bug-skip-button-clipped-640x320.png](e2e/bug-skip-button-clipped-640x320.png).
+3. **At 200 % text the overlay bar overlaps itself.** "START RUN" runs under Close on the phone-portrait rotate screen (390×844). While applications are open, it also runs under "Skip to application" at 844×390.
+   - **Screenshot:** [bug-bar-overlap-text200-390x844.png](e2e/bug-bar-overlap-text200-390x844.png).
+4. **Dev server only:** a few aborted Vite dependency and image requests in one run. This is not a product issue.
+
+### Doubts and deviations from the approved sketches (for review, not failures)
+
+- **Sketch 12, launchers.** The feature card shows a stylised badge with a play icon instead of a game frame, and the compact `/join` card has no thumbnail.
+- **Sketch 10, result.**
+  - The closed result has no "Applications are closed…" note above the CTA; the note appears only in the detail sheet.
+  - The detail sheet keeps the game's own layout (placeholders, "Why this gate", departments in a fixed order) rather than the ranked 1–5 list.
+  - At or below 1280×800 the podium shows the figures at 1× with bubbles clamped to two lines.
+- **Sketches 02 and 11, phone landscape.**
+  - Skip and Close sit in a full-width top bar, not at the top of the answer column.
+  - At 844×390 the "Skip to conclusion" button takes its own row and shrinks the game picture.
+- **Apply link inconsistency (applications open).** The result "Apply now ↗" opens the form in a new tab (`target=_blank`), while "Skip to application" navigates the same tab.
+- **Pixel font on page load.** Its latin subset (12.5 KB) loads with the page, because the launchers and the overlay bar use `--font-pixel`. It does not wait for the game to open.
+- **Tiebreak on the site.** The seeded website runs never reached a tiebreak. It is covered by the standalone frames (seed 11) and the parity runs.
+
+### Images
+
+- `e2e/<browser>__<status>__<page>__<state>.jpg`: one contact sheet per state, with all 9 viewports side by side.
+  - **States:** launcher, start, crossroad 1, crossroad 4 with skip, result, detail sheet (top and end), rotate screen, after the newsletter CTA, after Skip game, the extras (reduced motion, forced colours, 200 % text) and no-JS.
+  - **Phone viewports:** these are named by their portrait size, but every state after "rotate" is shown in landscape.
+- `p2-*.jpg`: the game evidence for phase 2.
+
+## Phase 1 (`9494951`)
 
 This phase checks the independent QA harness and the baseline against the integration state `leander/start-run` at `9494951`. That state includes the docx texts, the CROSSROAD/TIEBREAK naming, the skip-to-conclusion logic (no button yet) and the shorter final stretch. The website overlay and the visual game changes are not merged yet.
 
