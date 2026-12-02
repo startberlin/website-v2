@@ -40,7 +40,8 @@ function renderPlayer(focus) {
     text = '';
     html = `<li><button class="act act--go" type="button" data-act="start" aria-keyshortcuts="1">▶ Ignite your journey</button></li>` +
       (EMBED ? '' : `<li><a class="act act--line" href="${esc(APPLY_URL)}" target="_blank" rel="noopener">Proceed with application ↗</a></li>`) +   // embedded: the site's bar offers the skip
-      `<li class="hint">Turn your phone sideways for the full picture.</li>`;
+      // embedded: phones in portrait get the site's rotate screen and tablets play upright, so no hint
+      (EMBED ? '' : `<li class="hint">Turn your phone sideways for the full picture.</li>`);
   } else if (st.kind === 'fork' || st.kind === 'duel') {
     const sg = stageSign(st);
     kick = st.kind === 'fork' ? `CROSSROAD ${st.k + 1} / ${F} · ${sg.sign}` : 'TIEBREAK · LAST JUNCTION'; title = sg.title; text = sg.text;
