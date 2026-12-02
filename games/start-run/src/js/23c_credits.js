@@ -2,11 +2,10 @@
 // ------------------------------------------------------------------
 // Player build, result screen: the copyright note and the Credits button in the corners of the picture,
 // and the credits sheet (the same #sheet as "Your result in detail"; Esc and Close go back to the button).
-// The image list comes from CREDITS (08_ref_sprites_data.js). Operator names are kept out of the
-// visible text: an image whose file title names one is listed by author, licence and link only.
+// The image list comes from CREDITS (08_ref_sprites_data.js), with each image's own title. The credits make no
+// claim about who owns the seat pattern.
 // ------------------------------------------------------------------
 const COPYRIGHT = 'START Berlin e.V., © Leander Neubronner';
-const CREDIT_HIDE = /bvg/i;
 // images that were traced; "reference only" and "consulted" ones were used for proportions, colour and measurements
 function creditTraced(c) { return !!c[4] && !/^(reference only|consulted)/.test(String(c[4])); }
 function creditGroups() {
@@ -15,7 +14,7 @@ function creditGroups() {
     if (!c[3] || !/^https:\/\//.test(c[3])) return;   // a working-file note without a source link
     const prev = seen.get(c[3]); if (prev) { prev.traced = prev.traced || creditTraced(c); return; }
     const author = String(c[1] || '').trim().replace(/^(.+)\1$/, '$1');
-    seen.set(c[3], { title: CREDIT_HIDE.test(c[0]) ? 'Photo' : String(c[0]), author: author || 'Author not named', licence: String(c[2] || ''), url: c[3], traced: creditTraced(c) });
+    seen.set(c[3], { title: String(c[0]), author: author || 'Author not named', licence: String(c[2] || ''), url: c[3], traced: creditTraced(c) });
   });
   const all = [...seen.values()];
   return { traced: all.filter(x => x.traced), ref: all.filter(x => !x.traced) };

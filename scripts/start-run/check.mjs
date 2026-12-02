@@ -78,18 +78,20 @@ check('result screen carries the copyright note and the Credits button', () => {
 	for (const opts of [{}, { offline: true }]) assert.equal(note(buildStandalone(opts)), COPYRIGHT, 'standalone note');
 });
 
-check('credits sheet: copyright, font, image sources and no BVG in its text', () => {
+// Image titles may name BVG; the credits must never present BVG as the owner of the seat pattern.
+const BVG_OWNS_PATTERN = /bvg[^.]{0,60}(pattern|design)|(pattern|design)[^.]{0,60}bvg/i;
+check('credits sheet: copyright, font, image sources, no BVG pattern ownership claim', () => {
 	const html = creditsSheetHtml();
 	const text = visibleText(html);
 	assert.ok(text.includes(COPYRIGHT), 'copyright line');
 	assert.ok(text.includes('Press Start 2P') && text.includes('SIL Open Font License'), 'font credit');
 	assert.ok((html.match(/<li>/g) || []).length > 300, 'image list');
-	assert.ok(!/bvg/i.test(text), 'BVG in the visible credits text');
-	// the static text of the credits module (its strings and markup, without the name filter itself)
-	const module = gameModules().find((m) => m.name === '23c_credits.js').code;
-	const strings = module.match(/`[^`]*`|'[^']*'/g) || [];
-	assert.ok(!strings.some((s) => /bvg/i.test(s)), 'BVG in a string of 23c_credits.js');
-	assert.ok(!/bvg/i.test(visibleText(buildEmbed().match(/const MARKUP = (".*");/)[1])), 'BVG in the embed markup');
+	assert.ok(!BVG_OWNS_PATTERN.test(text), 'credits present BVG as owner of the pattern');
+	for (const name of ['23c_credits.js', '20_godmode.js']) {
+		const code = gameModules().find((m) => m.name === name).code;
+		const strings = code.match(/`[^`]*`|'[^']*'/g) || [];
+		assert.ok(!strings.some((s) => BVG_OWNS_PATTERN.test(s)), `BVG pattern ownership claim in ${name}`);
+	}
 });
 
 check('crossroads keep the text limits', () => {
