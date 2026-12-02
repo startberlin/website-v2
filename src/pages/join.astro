@@ -17,10 +17,9 @@ import cofounderPhoto from '../assets/member-journey/cofounder-matching-night.jp
 import workshopPhoto from '../assets/events/workshops.jpg';
 import { pageSeo } from '../lib/seo/pages';
 import { departments, departmentsSection, membershipFee } from '../data/member-journey';
-
-const applicationsOpen = false;
-const nextApplicationRound = { label: 'April 2027', month: '2027-04' };
-const applicationUrl = 'https://forms.start-berlin.com/apply';
+import { applicationsOpen, applicationUrl, nextApplicationRound } from '../data/applications';
+import StartRunLauncher from '../components/start-run/StartRunLauncher.astro';
+import StartRunOverlay from '../components/start-run/StartRunOverlay.astro';
 
 const stats = [
 	{ count: 500, suffix: '+', label: 'Alumni' },
@@ -124,7 +123,8 @@ const faqs: { question: string; answer: string }[] = [
 		>
 			<Fragment slot="description">Join Berlin's student startup community.</Fragment>
 			<Fragment slot="aside">
-				{applicationsOpen && <a href={applicationUrl} class="button hero-action">Apply now</a>}
+				{/* With JavaScript, Apply now opens START Run first; its skip and result lead to the form. */}
+				{applicationsOpen && <a href={applicationUrl} class="button hero-action" data-start-run-open>Apply now</a>}
 			</Fragment>
 		</PageHero>
 	</div>
@@ -221,6 +221,11 @@ const faqs: { question: string; answer: string }[] = [
 				<Fragment slot="lead">{departmentsSection.subheading}</Fragment>
 			</SectionHeading>
 			<DepartmentTabs departments={departments} />
+			{!applicationsOpen && (
+				<div class="join-launcher">
+					<StartRunLauncher variant="compact" headingId="join-start-run-heading" />
+				</div>
+			)}
 		</section>
 
 		<MemberStories />
@@ -244,6 +249,7 @@ const faqs: { question: string; answer: string }[] = [
 			</div>
 		</section>
 	</div>
+	<StartRunOverlay />
 </Layout>
 
 <style>
@@ -304,6 +310,8 @@ const faqs: { question: string; answer: string }[] = [
 		text-transform: uppercase;
 		color: var(--color-accent);
 	}
+
+	.join-launcher { margin-top: var(--space-heading); }
 
 	/* Membership benefits and figures */
 

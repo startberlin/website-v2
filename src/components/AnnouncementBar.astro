@@ -1,10 +1,16 @@
 ---
-const message = 'Applications for the Winter Semester are now closed. Summer Semester applications open in April 2027.';
+import { applicationsOpen, nextApplicationRound } from '../data/applications';
+
+// Follows the shared application switch. The closed-round wording is the approved copy.
+const message = applicationsOpen
+	? `Applications for the ${nextApplicationRound.label} round are open. Find out how to apply.`
+	: 'Applications for the Winter Semester are now closed. Summer Semester applications open in April 2027.';
+const href = applicationsOpen ? '/join' : '#newsletter';
 const items = Array.from({ length: 12 }, () => message);
 ---
 
 <div class="announcement">
-	<a class="announcement__link" href="#newsletter" aria-label={message}>
+	<a class="announcement__link" href={href} aria-label={message}>
 		<span class="announcement__track" aria-hidden="true">
 			{items.map((item) => <span class="announcement__item">{item}</span>)}
 		</span>

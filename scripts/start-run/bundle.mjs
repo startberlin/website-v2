@@ -67,7 +67,7 @@ function scopeSelectors(selectors) {
 	}).join(', ');
 }
 
-/** Prefixes every rule with .start-run; recurses into @media blocks. */
+/** Prefixes every rule with .start-run; recurses into @media and @container blocks. */
 export function scopeCss(css) {
 	let out = '';
 	let i = 0;
@@ -85,7 +85,7 @@ export function scopeCss(css) {
 		const lead = prelude.match(/^\s*/)[0];
 		const head = prelude.trim().replace(/^\/\*[\s\S]*?\*\/\s*/g, '');
 		const comment = prelude.trim().slice(0, prelude.trim().length - head.length);
-		if (head.startsWith('@media')) out += `${lead}${comment}${head} {${scopeCss(body)}}`;
+		if (head.startsWith('@media') || head.startsWith('@container')) out += `${lead}${comment}${head} {${scopeCss(body)}}`;
 		else out += `${lead}${comment}${scopeSelectors(head)} {${body}}`;
 		i = j;
 	}

@@ -17,6 +17,7 @@ function tuneToggle(open) {
   else p.innerHTML = '';
 }
 { const tb = $('#tuneBtn'); if (tb) tb.addEventListener('click', () => tuneToggle()); }
+{ const sq = $('#qSkip'), sb = sq && sq.querySelector('[data-act="skip"]'); if (sb) sb.addEventListener('click', () => skipToConclusion()); }
 function pLaneBtn(i, n, a, dest) {
   const arr = ARROW_CH[arrowKind(i, n)]; const sd = SETS[dest]; const vn = sd.veh !== 'car' ? ` · by ${VEH[sd.veh].n.toLowerCase()}` : '';
   return `<li><button class="lane${UI.pick === i ? ' picked' : ''}" type="button" data-i="${i}" aria-pressed="${UI.pick === i}" aria-keyshortcuts="${i + 1}">` +
@@ -39,7 +40,8 @@ function renderPlayer(focus) {
     text = '';
     html = `<li><button class="act act--go" type="button" data-act="start" aria-keyshortcuts="1">▶ Ignite your journey</button></li>` +
       (EMBED ? '' : `<li><a class="act act--line" href="${esc(APPLY_URL)}" target="_blank" rel="noopener">Proceed with application ↗</a></li>`) +   // embedded: the site's bar offers the skip
-      `<li class="hint">Turn your phone sideways for the full picture.</li>`;
+      // embedded: phones in portrait get the site's rotate screen and tablets play upright, so no hint
+      (EMBED ? '' : `<li class="hint">Turn your phone sideways for the full picture.</li>`);
   } else if (st.kind === 'fork' || st.kind === 'duel') {
     const sg = stageSign(st);
     kick = st.kind === 'fork' ? `CROSSROAD ${st.k + 1} / ${F} · ${sg.sign}` : 'TIEBREAK · LAST JUNCTION'; title = sg.title; text = sg.text;
@@ -61,6 +63,7 @@ function renderPlayer(focus) {
     }
   }
   $('#qKick').textContent = kick; $('#qTitle').textContent = title; $('#qText').textContent = text;
+  { const sk = $('#qSkip'); if (sk) { const on = canSkipToConclusion(); sk.hidden = !on; if (on) { const n = st.k; $('#qSkipNote').textContent = `${n} crossroads answered: enough for a result`; } } }
   const opts = $('#options'); opts.className = 'opts ' + kind; opts.innerHTML = html;
   decoratePodium(opts);   // department characters: 23b_personas.js
   opts.querySelectorAll('button[data-i]').forEach(b => b.addEventListener('click', () => pickLane(+b.dataset.i)));

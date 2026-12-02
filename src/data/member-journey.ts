@@ -204,15 +204,10 @@ export const memberStories: MemberStory[] = [
 	},
 ];
 
-// Reserved for the shared game another team member is building. Keep this
-// false until the integration is ready; the section is not rendered otherwise.
-// Integration requirements: an <iframe> with a title, a reserved aspect ratio,
-// loading="lazy" and sandbox="allow-scripts" plus only the permissions it
-// needs (never allow-scripts together with allow-same-origin for same-origin
-// content). postMessage handlers must check event.origin against an exact
-// allow-list and event.source against the iframe window, validate the message
-// shape, and send with an explicit targetOrigin, never '*'.
+// START Run, the department-matching game, between Departments and Member
+// Stories. It runs natively in the page (src/components/start-run/), loaded on
+// first open; an iframe is not possible because the site sends
+// frame-ancestors 'none'.
 export const game = {
 	id: 'member-journey-game',
-	enabled: false,
 };
