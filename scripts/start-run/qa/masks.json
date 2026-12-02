@@ -5,5 +5,5 @@
   {"name": "title_band", "rect": [0, 8, 240, 56], "apply": ["scenes/start*", "run/*/00_title*"]},
   {"name": "title_card", "rect": [96, 0, 240, 22], "apply": ["run/*_tc.png"]}
  ],
- "vehicle": {"apply": ["scenes/*", "run/*"], "pad": [3, 8, 3, 1]}
+ "vehicle": {"apply": ["scenes/*", "run/*"], "pad": [3, 10, 3, 1]}
 }

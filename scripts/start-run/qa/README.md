@@ -50,6 +50,45 @@ $PY $Q/embed_smoke.py $S/cand-embed.mjs --out $S/embed/report.json
 
 (Run each line as its own command. The variables are only shorthand here.)
 
-## Phase 2 (website E2E)
+## Website end-to-end test (`e2e.py`)
 
-`k4lib.VIEWPORTS` holds the agreed matrix (320×640, 390×844, 844×390, 768×1024, 1024×768, 1180×820, 1280×800, 1440×900, 1920×1080), and `k4lib.BROWSERS` is chromium and webkit. Once the overlay mounts the game, `DRIVER_JS` can be injected into any page with `window.__K4`, so the deterministic driver works unchanged on the website.
+This tests /join and /member-journey on a running dev server, across 9 viewports in Chromium and WebKit:
+- **Viewports:** 320×640, 390×844, 844×390, 768×1024, 1024×768, 1180×820, 1280×800, 1440×900 and 1920×1080.
+- **Inputs:** all input goes through the real keyboard and mouse; the game in between is stepped with `DRIVER_JS`.
+
+What it checks:
+- **Page and launcher.** The announcement bar text, the header "Apply Now" link, and the launcher or the hero Apply link.
+- **Loading.** The game chunk and the pixel font are not requested before opening.
+- **Opening.** The overlay opens as a dialog with focus inside, an inert background, scroll lock, no overflow and a history entry. It also records the time to the first frame.
+- **Phones in portrait.** The rotate screen shows without the game; turning to landscape resumes.
+- **Keyboard-only play.** A full run (1–4, arrows, Enter, including a tiebreak when one comes), and Skip to conclusion at crossroad 4.
+- **Result.** Characters and bubbles, the CTA for the current status, the detail sheet and the Esc order, and Drive again.
+- **Closing.** Close, Esc and browser Back, with focus and scroll restored.
+- **Skips.** Skip game / Skip to application, from the bar and from the rotate screen. The form URL is stubbed and never loaded.
+- **Sizes and errors.** All overlay controls are at least 44 px, with no console errors and no failed requests.
+- **Extras:** reduced motion, forced colours (Chromium only) and 200 % text on the overlay bar (`--extras`), plus the no-JS fallback (`--nojs`).
+
+```sh
+# start the dev server for this checkout on port 4341 (it backgrounds itself; stop it with `astro.mjs dev stop --root <repo>`)
+/opt/homebrew/opt/node@22/bin/node node_modules/astro/bin/astro.mjs dev --root <repo> --port 4341 --host 127.0.0.1
+# applications closed (the committed state)
+/opt/homebrew/anaconda3/bin/python scripts/start-run/qa/e2e.py --status closed --extras --nojs --out <scratch>/e2e-closed
+# applications open: set `applicationsOpen = true` in src/data/applications.ts locally (never commit it), wait for the reload, then
+/opt/homebrew/anaconda3/bin/python scripts/start-run/qa/e2e.py --status open --extras --nojs --out <scratch>/e2e-open
+# then restore it: git checkout -- src/data/applications.ts
+# contact sheets per status / page / state
+/opt/homebrew/anaconda3/bin/python scripts/start-run/qa/sheets.py shots <scratch>/e2e-closed/shots <scratch>/e2e-sheets
+```
+
+Options:
+- `--browsers chromium,webkit`
+- `--vps 390x844,1280x800` (default: all 9)
+- `--pages join,member-journey`
+- `--embed-file <bundle --embed output>`: also report the chunk's raw and gzip size
+
+Screenshots are named `<status>__<page>__<browser>__<viewport>__<state>.png`. On phones the viewport name stays the portrait size, but every state after `rotate` is taken in landscape.
+
+Things to know:
+- **Seeded randomness.** `Math.random` is seeded in the page, so "Drive again" gives the same runs every time.
+- **Fullscreen.** `requestFullscreen` is recorded, not executed: a headless browser cannot resize a fullscreen window.
+- **Dev toolbar.** The Astro dev toolbar is hidden in screenshots.
