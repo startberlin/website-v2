@@ -125,11 +125,13 @@ const roundNote = applicationsOpen
 	}
 
 	.launcher__play-button {
+		flex: 1 1 100%;
 		text-transform: uppercase;
 		letter-spacing: var(--tracking-label);
 	}
 
 	.launcher__play-button[hidden] { display: none; }
+	.launcher__play-button :global(svg) { fill: currentColor; }
 
 	/* Feature card */
 
@@ -202,6 +204,7 @@ const roundNote = applicationsOpen
 
 	@container (min-width: 40rem) {
 		.launcher--feature .launcher__card { grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); align-items: stretch; }
+		.launcher--feature .launcher__play-button { flex: 0 0 auto; }
 
 		.launcher--compact .launcher__card {
 			grid-template-columns: minmax(0, 1fr) auto;
