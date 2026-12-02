@@ -2,7 +2,7 @@
 //
 //   node scripts/start-run/check.mjs
 import assert from 'node:assert/strict';
-import { existsSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { buildEmbed, buildStandalone, GAME_ROOT } from './bundle.mjs';
 import { analyse, loadScenarios } from './scenarios.mjs';
@@ -88,6 +88,32 @@ check('crossroad weights are balanced and every result pair is reachable', () =>
 		assert.equal(r.pairsReached, 20, `${r.pairsReached} of 20 gate and co-driver pairs reachable`);
 		for (const id of S.IDS) assert.ok(Math.abs(r.rank1Share[id] - 0.2) < 0.025, `rank-1 share of ${id}: ${r.rank1Share[id]}`);
 	}
+});
+
+check('result sheet has two own and two shared tasks for every result', () => {
+	const read = (f) => readFileSync(join(GAME_ROOT, 'src', 'js', f), 'utf8');
+	const { IDS, TASKS, taskCards } = new Function(`${read('01_departments.js')}\n${read('01b_tasks.js')}\nreturn { IDS, TASKS, taskCards };`)();
+	const words = (s) => s.split(/\s+/).filter(Boolean).length;
+	const card = (where, t) => {
+		assert.ok(typeof t === 'string' && t.trim(), `${where}: empty task`);
+		assert.ok(!t.includes('['), `${where}: placeholder "${t}"`);
+		assert.ok(words(t) <= 16, `${where}: ${words(t)} words (max 16)`);
+	};
+	const pairs = new Set();
+	for (const a of IDS) {
+		assert.equal(TASKS.own[a]?.length, 2, `${a}: two own tasks`);
+		TASKS.own[a].forEach((t, i) => card(`own ${a} ${i + 1}`, t));
+		for (const b of IDS) {
+			if (a === b) continue;
+			const key = `${a}>${b}`; pairs.add(key);
+			assert.equal(TASKS.pair[key]?.length, 2, `${key}: two shared tasks`);
+			TASKS.pair[key].forEach((t, i) => card(`shared ${key} ${i + 1}`, t));
+			assert.equal(taskCards(a, b).length, 4, `${key}: four cards`);
+		}
+	}
+	assert.equal(Object.keys(TASKS.own).length, IDS.length, 'no own tasks for unknown departments');
+	assert.deepEqual(Object.keys(TASKS.pair).sort(), [...pairs].sort(), 'no shared tasks for unknown pairs');
+	for (const f of ['19_ui_render.js', '23_player.js']) assert.ok(!/Standard task|Interface task/.test(read(f)), `${f}: no task placeholders`);
 });
 
 let failed = 0;

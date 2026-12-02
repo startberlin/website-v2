@@ -139,12 +139,9 @@ function openSheet() {
   sh.innerHTML = `<div class="sh-head"><h2 id="sheetTitle">YOUR RESULT</h2><button class="act act--line" type="button" data-act="close">Back to the gate</button></div>
     <p class="lead">Your answers point to ${chip(r1)}, which could be a match for you, with ${chip(r2)} as your co-driver: the team you would likely share the most work with.</p>
     <p class="placeholder">[Description variant for ${esc(d1.name)} with ${esc(d2.name)} as rank 2: one of the 20 texts supplied by the Heads.]</p>
-    <ul class="tasks">
-      <li><small>Your job · ${esc(d1.name)}</small><span class="placeholder">[Standard task 1 of ${esc(d1.name)}]</span></li>
-      <li><small>Your job · ${esc(d1.name)}</small><span class="placeholder">[Standard task 2 of ${esc(d1.name)}]</span></li>
-      <li style="border-left-color:${d2.color}"><small>With your co-driver · ${esc(d2.name)}</small><span class="placeholder">[Interface task 1 of ${esc(d1.name)} × ${esc(d2.name)}]</span></li>
-      <li style="border-left-color:${d2.color}"><small>With your co-driver · ${esc(d2.name)}</small><span class="placeholder">[Interface task 2 of ${esc(d1.name)} × ${esc(d2.name)}]</span></li>
-    </ul>
+    <ul class="tasks">${taskCards(r1, r2).map(t => t.own
+      ? `<li><small>Your job · ${esc(d1.name)}</small><span>${esc(t.text)}</span></li>`
+      : `<li style="border-left-color:${d2.color}"><small>With your co-driver · ${esc(d2.name)}</small><span>${esc(t.text)}</span></li>`).join('')}</ul>
     <div><h3>Why this gate</h3><ul class="why">${whyList(r1, r2)}</ul></div>
     <div><h3>All departments, ranked by your answers</h3><ol class="ranked" role="list">${resultOrder().map((id, i) => `<li class="rank-row" style="--dc:${D[id].color}"><span class="rank-fig"><span class="rank-n" aria-hidden="true">${i + 1}</span><span class="char-slot" data-dept="${id}"></span></span><span class="rank-text"><span class="rank-name"><b>${esc(D[id].name)}</b><small>${RANK_TAG[i]}</small></span><span class="bubble"><span class="bubble-text">${esc(deptLine(id, i))}</span></span></span></li>`).join('')}</ol></div>
     <p class="note">A suggestion, not a verdict: these teams could be a match for you, and every gate leads into START. When you apply, you can choose any department.${batchNote() ? ' ' + esc(batchNote()) : ''}</p>`;

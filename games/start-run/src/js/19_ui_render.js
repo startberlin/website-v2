@@ -104,12 +104,9 @@ function resultHTML() {
     <div class="podium"><div class="slot" style="background:${d1.color}"><small>YOUR GATE · RANK 1</small><b>${d1.name}</b><span>Could be a match for you</span></div><div class="slot" style="background:${d2.color}"><small>CO-DRIVER · RANK 2</small><b>${d2.name}</b><span>Your partner department</span></div></div>
     <p class="lead">You drove through the ${chip(r1)} gate, with ${chip(r2)} riding shotgun: the team you would share the most work with.</p>
     <p class="placeholder">[Description variant for ${d1.name} with ${d2.name} as rank 2: one of the 20 texts supplied by the Heads.]</p>
-    <ul class="tasks">
-      <li><small>Your job · ${d1.name}</small><span class="placeholder">[Standard task 1 of ${d1.name}]</span></li>
-      <li><small>Your job · ${d1.name}</small><span class="placeholder">[Standard task 2 of ${d1.name}]</span></li>
-      <li style="border-left-color:${d2.color}"><small>With your co-driver · ${d2.name}</small><span class="placeholder">[Interface task 1 of ${d1.name} × ${d2.name}]</span></li>
-      <li style="border-left-color:${d2.color}"><small>With your co-driver · ${d2.name}</small><span class="placeholder">[Interface task 2 of ${d1.name} × ${d2.name}]</span></li>
-    </ul>
+    <ul class="tasks">${taskCards(r1, r2).map(t => t.own
+      ? `<li><small>Your job · ${d1.name}</small><span>${esc(t.text)}</span></li>`
+      : `<li style="border-left-color:${d2.color}"><small>With your co-driver · ${d2.name}</small><span>${esc(t.text)}</span></li>`).join('')}</ul>
     <div><h4>Why this gate</h4><ul class="why">${whyList(r1, r2)}</ul></div>
     <p class="note" style="font-size:13px">A suggestion, not a verdict: these teams could be a match for you, and every gate leads into START. When you apply, you can choose any department. Applications for Batch #11 are open until 26 Oct 2026.</p>
     <div class="row-actions"><a class="btn" href="${esc(APPLY_URL)}" target="_blank" rel="noopener">Apply now ↗</a><button class="btn btn--outline" type="button" data-act="all" aria-expanded="${UI.showAll}" aria-controls="allDepts">See all departments</button><button class="btn btn--outline" type="button" data-act="restart">Start over</button></div>

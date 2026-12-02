@@ -50,6 +50,7 @@ The full technical description, with every constant and the reasoning behind it,
 | File | What it holds |
 |---|---|
 | `01_departments.js` | `DEPTS`: names, colours, gate labels, short blurbs; palette `C` |
+| `01b_tasks.js` | `TASKS`: the task cards on the result sheet (own and shared with the co-driver), `taskCards()` |
 | `02_forks_questions.js` | **The questions.** `FORKS` (sign, title, text, answers with `lab`, `t` and weights `w`), `COMPACT` (5 forks), `FULL` (8), `DUEL` (bonus-fork situations), `balanceOf()` |
 | `03_pixel_api.js` | Pixel drawing API (`makeG`: rectangles, pixels, 3×5 font, sprites), characters |
 | `04_engine_helpers_scoring.js` | Seeded RNG, shuffle, **scoring**: `ranking()`, `tieInfo()`, `applyW()` |
@@ -79,7 +80,8 @@ The full technical description, with every constant and the reasoning behind it,
   - Keep the weights balanced: every department gets the same number of +2, +1 and −1 across a run. `balanceOf()` checks this, and the team build shows the result in god mode under Settings.
   - After a change, open the team build and run **god mode → Simulate** (1,000+ runs, compact and full). Check that every department is rank 1 in roughly 20 % of runs and that all 20 rank-1/rank-2 pairs occur.
 - **Departments:** names, colours and the labels on the Tor passages are in `01_departments.js`.
-- **Result texts:** the 20 description variants, 10 standard tasks and 40 interface tasks are **placeholders**. Look for `Description variant for`, `Standard task` and `Interface task` in `23_player.js` (player) and `19_ui_render.js` (team).
+- **Task cards:** the 10 own tasks (`TASKS.own[dept]`) and 40 shared tasks (`TASKS.pair['GATE>CODRIVER']`, the gate leads) are in `01b_tasks.js`. One sentence each, at most 16 words; `scripts/start-run/check.mjs` checks that every result has its four cards.
+- **Result texts:** the 20 description variants are still **placeholders**. Look for `Description variant for` in `23_player.js` (player) and `19_ui_render.js` (team).
 - **Every other text:** button labels, screen-reader texts and so on are listed with their locations in `docs/START-Run_game-texts.md`.
 - **Run length:** the player build always plays 5 forks. To use 8, set `mode: 'full'` in `settings` (`17_state_settings.js`). For a switch at runtime, for example `?run=full` for the Member Journey page, read the URL in `24_boot.js` before the first game starts.
 - **Temporary tuning sliders:** delete the ⚙ button (`#tuneBtn`) in `head_player.html` and the slider panel is gone. To fix chosen values as defaults, change `TUNE = { speed: 1, length: 1 }` in `12_track.js` (for example `speed: 0.9`).
