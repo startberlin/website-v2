@@ -17,10 +17,18 @@ sceneCanvas.addEventListener('click', e => {
   const st = G.stages[G.cur]; if (!st || st.chosen != null || st.kind === 'finale') return;
   if (settings.view === 'map') { const { pos, step } = mapLayout(G.stages, forkList().length); const p = pos[G.cur]; let best = -1, bd = 14; for (let l = 0; l < st.n; l++) { const o = l - (st.n - 1) / 2; const ex = p.x + step * 0.82, ey = clamp(p.y + o * 9, 10, 124); const d = Math.hypot(ex - x, ey - y); if (d < bd) { bd = d; best = l; } } if (best >= 0) choose(best); }
   else pickLane(clamp(Math.floor(x / W * st.n), 0, st.n - 1));
-});
-document.addEventListener('keydown', e => {
+}, LISTEN);
+// embedded: keys only count while the mount is shown and focus is in it (or nowhere)
+function embedKeys() {
+  const r = EMBED.root; if (!r.isConnected || !r.getClientRects().length) return false;
+  const a = document.activeElement; return !a || a === document.body || r.contains(a);
+}
+function onKey(e) {
+  if (EMBED && !embedKeys()) return;
   const tag = (e.target && e.target.tagName) || ''; const inForm = /INPUT|SELECT|TEXTAREA/.test(tag);
-  if (e.key === 'Escape') { if (PLAYER) { if (playerEscape()) e.preventDefault(); return; } if (godOpen) closeGod(); else togglePause(); e.preventDefault(); return; }
+  // embedded: Esc closes the result sheet first and stops there, otherwise it is left to the site (closes the overlay)
+  if (e.key === 'Escape') { if (PLAYER) { if (playerEscape()) { e.preventDefault(); if (EMBED) e.stopPropagation(); } return; } if (godOpen) closeGod(); else togglePause(); e.preventDefault(); return; }
+  if (RUN.halted) return;
   if (inForm || e.altKey || e.ctrlKey || e.metaKey) return;
   if (PLAYER && playerBusy()) return;   // the result sheet is open
   if (!PLAYER && (e.key === ' ' || e.key === 'Spacebar')) { if (tag === 'BUTTON' || tag === 'A') return; togglePause(); e.preventDefault(); return; }
@@ -34,4 +42,6 @@ document.addEventListener('keydown', e => {
   if (/^[1-9]$/.test(e.key) && +e.key <= st.n) { pickLane(+e.key - 1); e.preventDefault(); return; }
   // arrow steering: from the right lane, left steers into the next exit to the left; right takes the rightmost exit
   if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') { const l = e.key === 'ArrowLeft'; const cur = UI.pick == null ? (l ? st.n - 1 : st.n - 2) : UI.pick; pickLane(clamp(cur + (l ? -1 : 1), 0, st.n - 1), tag === 'BUTTON'); e.preventDefault(); return; }
-});
+}
+// embedded: capture on window so the game sees Esc before the site's own handlers
+if (EMBED) window.addEventListener('keydown', onKey, { capture: true, signal: EMBED_AC.signal }); else document.addEventListener('keydown', onKey);

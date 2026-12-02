@@ -21,6 +21,6 @@ function tuneWire(root, onRestart) {
   root.querySelector('[data-tune="reset"]').addEventListener('click', () => { TUNE.speed = 1; TUNE.length = 1; tuneSave(); ['speed', 'length'].forEach(k => { root.querySelector('#tune_' + k).value = 100; out(k); }); if (G && G.phase === 'start') dirSync(); });
   root.querySelector('[data-tune="restart"]').addEventListener('click', () => { if (onRestart) onRestart(); restartRandom(); startRun(); });
 }
-tuneLoad();
+if (!EMBED) tuneLoad();   // embedded: no tuning UI, the tuned defaults (speed 1, length 1) always apply
 function togglePause() { if (!settings.motion) return; UI.paused = !UI.paused; UI.dirty = true; render(); announce(UI.paused ? 'Paused.' : 'Resumed.'); }
 

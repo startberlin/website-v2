@@ -2,7 +2,7 @@
 // Settings & game state
 // ------------------------------------------------------------------
 const REDUCED = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
-const PLAYER = !!document.getElementById('player');   // player build (a_head_player.html): only the game, the question strip and the buttons
+const PLAYER = EMBED ? true : !!document.getElementById('player');   // player build (a_head_player.html): only the game, the question strip and the buttons
 const settings = { mode: 'compact', view: REDUCED && !PLAYER ? 'map' : 'drive', speed: 1, showWeights: false, motion: !REDUCED, shuffleLanes: true, seed: 11, finale: 'linden_finale' };
 try { const v = localStorage.getItem('k4.view'); if (!PLAYER && !REDUCED && (v === 'map' || v === 'drive')) settings.view = v; } catch (e) { /* storage unavailable */ }
 const UI = { paused: false, pick: null, hl: null, dirty: true, mapT: 0, showAll: false };

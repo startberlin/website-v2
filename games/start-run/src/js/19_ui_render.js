@@ -1,7 +1,7 @@
 // ------------------------------------------------------------------
 // Rendering (HTML)
 // ------------------------------------------------------------------
-const $ = s => document.querySelector(s);
+const $ = s => DOC.querySelector(s);
 const sceneCanvas = $('#scene'); const sctx = sceneCanvas.getContext('2d'); sctx.imageSmoothingEnabled = false;
 function paint() { if (settings.view === 'map') renderMap(sctx, mapModel()); else renderDrive(sctx, driveView()); }
 function announce(t) { const el = $('#live'); el.textContent = ''; setTimeout(() => { el.textContent = t; }, 30); }
@@ -38,7 +38,7 @@ function render(focus) {
     title.textContent = 'Ready for a night drive?';
     text.textContent = `${F === 5 ? 'Five' : 'Eight'} forks through Berlin by night, then ${torFin() ? 'the five passages of the Brandenburger Tor' : 'five neon gates'}, one for each START department. It drives itself and stops at every exit; take the exit that sounds most like you. You can change your mind until you pass under the sign.`;
     opts.className = 'lanes single two';
-    html = `<li><button class="lane lane--primary" type="button" data-act="start" aria-keyshortcuts="1">▶ Start the engine</button></li><li><a class="lane lane--link" href="https://apply.start-berlin.com" target="_blank" rel="noopener">Skip the game and go straight to the application ↗</a></li>`;
+    html = `<li><button class="lane lane--primary" type="button" data-act="start" aria-keyshortcuts="1">▶ Start the engine</button></li><li><a class="lane lane--link" href="${esc(APPLY_URL)}" target="_blank" rel="noopener">Skip the game and go straight to the application ↗</a></li>`;
   } else if (st.kind === 'fork' || st.kind === 'duel') {
     const sg = stageSign(st);
     $('#progress').textContent = st.kind === 'fork' ? `FORK ${st.k + 1} / ${F}` : 'BONUS FORK';
@@ -75,10 +75,10 @@ function render(focus) {
 function pickLane(i, focusBtn) {
   const st = G.stages[G.cur]; if (!st || st.chosen != null || (st.kind !== 'fork' && st.kind !== 'duel') || i < 0 || i >= st.n) return;
   if (!isAnimated()) { choose(i); return; }
-  if (UI.pick === i) { if (focusBtn) { const b = document.querySelector(`.lane[data-i="${i}"]`); if (b) b.focus(); } return; }
+  if (UI.pick === i) { if (focusBtn) { const b = DOC.querySelector(`.lane[data-i="${i}"]`); if (b) b.focus(); } return; }
   const first = UI.pick == null; UI.pick = i; UI.dirty = true;
-  document.querySelectorAll('.lane[data-i]').forEach(b => { const on = +b.dataset.i === i; b.classList.toggle('picked', on); b.setAttribute('aria-pressed', String(on)); });
-  if (focusBtn) { const b = document.querySelector(`.lane[data-i="${i}"]`); if (b) b.focus(); }
+  DOC.querySelectorAll('.lane[data-i]').forEach(b => { const on = +b.dataset.i === i; b.classList.toggle('picked', on); b.setAttribute('aria-pressed', String(on)); });
+  if (focusBtn) { const b = DOC.querySelector(`.lane[data-i="${i}"]`); if (b) b.focus(); }
   const a = stageAnswers(st)[i]; const d = SETS[st.dests[i]];
   announce(`${first ? 'Exit' : 'Changed to exit'} ${i + 1}: ${a.lab.toLowerCase()}, to ${d.name}. ${VSIG[DIR.vstyle] === 'rail' ? 'Setting the route.' : 'Signalling and changing lanes.'} You can change your mind until the portal.`);
 }
@@ -112,7 +112,7 @@ function resultHTML() {
     </ul>
     <div><h4>Why this gate</h4><ul class="why">${whyList(r1, r2)}</ul></div>
     <p class="note" style="font-size:13px">A suggestion, not a verdict: every gate leads into START, and you can apply for any department. Applications for Batch #11 are open until 26 Oct 2026.</p>
-    <div class="row-actions"><a class="btn" href="https://apply.start-berlin.com" target="_blank" rel="noopener">Apply now ↗</a><button class="btn btn--outline" type="button" data-act="all" aria-expanded="${UI.showAll}" aria-controls="allDepts">See all departments</button><button class="btn btn--outline" type="button" data-act="restart">Start over</button></div>
+    <div class="row-actions"><a class="btn" href="${esc(APPLY_URL)}" target="_blank" rel="noopener">Apply now ↗</a><button class="btn btn--outline" type="button" data-act="all" aria-expanded="${UI.showAll}" aria-controls="allDepts">See all departments</button><button class="btn btn--outline" type="button" data-act="restart">Start over</button></div>
     <div class="alldepts" id="allDepts" ${UI.showAll ? '' : 'hidden'}>${DEPTS.map(d => `<div style="border-left-color:${d.color}"><b>${d.name}</b>${d.id === r1 ? ' · your gate' : d.id === r2 ? ' · your co-driver' : ''}<br><span class="placeholder">${d.blurb}</span></div>`).join('')}</div>
   </div></li>`;
 }
