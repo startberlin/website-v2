@@ -1,0 +1,135 @@
+
+// ------------------------------------------------------------------
+// Player build (a_head_player.html): the game, the question on a road sign directly on top of it,
+// the answers / actions to the right. No header, map, pause, back, god mode, route or explanations.
+// Landscape phone first; portrait stacks sign, game and buttons.
+// ------------------------------------------------------------------
+const PUI = { sheet: false, tune: false };
+function playerBusy() { return PUI.sheet; }
+function playerEscape() { if (PUI.tune) { tuneToggle(false); return true; } if (!PUI.sheet) return false; closeSheet(); return true; }
+// v5.4 temporary tuning panel over the sign and the top of the game
+function tuneToggle(open) {
+  const p = $('#tunePanel'), b = $('#tuneBtn'); if (!p || !b) return; const o = open != null ? !!open : p.hidden; p.hidden = !o; b.setAttribute('aria-expanded', String(o)); PUI.tune = o;
+  if (o) { p.innerHTML = '<div class="tune-head"><b>Tuning (temporary)</b><button type="button" class="tune-b" data-tune="close">Close</button></div>' + tuneHTML(); tuneWire(p, () => tuneToggle(false)); p.querySelector('[data-tune="close"]').addEventListener('click', () => { tuneToggle(false); b.focus(); }); }
+  else p.innerHTML = '';
+}
+{ const tb = $('#tuneBtn'); if (tb) tb.addEventListener('click', () => tuneToggle()); }
+function pLaneBtn(i, n, a, dest) {
+  const arr = ARROW_CH[arrowKind(i, n)]; const sd = SETS[dest]; const vn = sd.veh !== 'car' ? ` · by ${VEH[sd.veh].n.toLowerCase()}` : '';
+  return `<li><button class="lane${UI.pick === i ? ' picked' : ''}" type="button" data-i="${i}" aria-pressed="${UI.pick === i}" aria-keyshortcuts="${i + 1}">` +
+    `<span class="top"><span class="key">${i + 1}</span><span class="arr" aria-hidden="true">${arr}</span><span class="lab">${esc(a.lab)}</span></span>` +
+    `<span class="txt">${esc(a.t)}</span><span class="dest">${pictoSVG(sd.veh)}<span>to ${esc(sd.name)}${vn}</span></span></button></li>`;
+}
+function renderPlayer(focus) {
+  const st = G.stages[G.cur]; const F = forkList().length;
+  let kick = '', title = '', text = '', html = '', kind = 'acts';
+  if (G.phase === 'start') {
+    kick = 'START RUN · BERLIN BY NIGHT'; title = 'Ready for a night drive?';
+    text = `${F === 5 ? 'Five' : 'Eight'} forks through Berlin by night, then the Brandenburger Tor: one passage for each START department. At every exit, take the one that sounds most like you.`;
+    html = `<li><button class="act act--go" type="button" data-act="start" aria-keyshortcuts="1">▶ Start the engine</button></li>` +
+      `<li><a class="act act--line" href="https://apply.start-berlin.com" target="_blank" rel="noopener">Go straight to the application ↗</a></li>` +
+      `<li class="hint">Turn your phone sideways for the full picture.</li>`;
+  } else if (st.kind === 'fork' || st.kind === 'duel') {
+    const sg = stageSign(st);
+    kick = st.kind === 'fork' ? `FORK ${st.k + 1} / ${F} · ${sg.sign}` : 'BONUS FORK · LAST JUNCTION'; title = sg.title; text = sg.text;
+    kind = 'lanes'; html = stageAnswers(st).map((a, i) => pLaneBtn(i, st.n, a, st.dests[i])).join('');
+  } else if (st.kind === 'finale') {
+    const { r1, r2 } = G.result; const d1 = D[r1], d2 = D[r2];
+    if (!G.revealed) {
+      kick = 'UNTER DEN LINDEN · THE GATES'; title = torFin() ? 'The Brandenburger Tor ahead' : 'Five neon gates ahead';
+      text = `Your answers have added up. The car is heading for the ${torFin() ? 'passage' : 'gate'} that fits you best, and someone just hopped into the passenger seat.`;
+      html = `<li><button class="act act--line" type="button" data-act="reveal" aria-keyshortcuts="1">Skip to the result</button></li>`;
+    } else {
+      kick = 'GOAL · ' + (torFin() ? 'BRANDENBURGER TOR' : 'THE GATES'); title = `Your gate: ${d1.name}`;
+      text = `You drove through the ${d1.name} ${torFin() ? 'passage' : 'gate'}. Riding shotgun: ${d2.name}, the team you would share the most work with.`;
+      html = `<li class="podium"><div class="slot" style="background:${d1.color}"><small>YOUR GATE</small><b>${esc(d1.name)}</b></div><div class="slot" style="background:${d2.color}"><small>CO-DRIVER</small><b>${esc(d2.name)}</b></div></li>` +
+        `<li><a class="act act--go" href="https://apply.start-berlin.com" target="_blank" rel="noopener">Apply now ↗</a></li>` +
+        `<li><button class="act act--line" type="button" data-act="detail" aria-haspopup="dialog" aria-controls="sheet">Your result in detail</button></li>` +
+        `<li><button class="act act--line" type="button" data-act="restart">Drive again</button></li>`;
+    }
+  }
+  $('#qKick').textContent = kick; $('#qTitle').textContent = title; $('#qText').textContent = text;
+  const opts = $('#options'); opts.className = 'opts ' + kind; opts.innerHTML = html;
+  opts.querySelectorAll('button[data-i]').forEach(b => b.addEventListener('click', () => pickLane(+b.dataset.i)));
+  opts.querySelectorAll('[data-act="start"]').forEach(b => b.addEventListener('click', () => startRun()));
+  opts.querySelectorAll('[data-act="reveal"]').forEach(b => b.addEventListener('click', reveal));
+  opts.querySelectorAll('[data-act="restart"]').forEach(b => b.addEventListener('click', () => { closeSheet(true); restartRandom(); }));
+  opts.querySelectorAll('[data-act="detail"]').forEach(b => b.addEventListener('click', openSheet));
+  $('#pad').scrollTop = 0;
+  if (PUI.sheet && !(G.phase === 'finale' && G.revealed)) closeSheet(true);
+  sceneCanvas.setAttribute('aria-label', sceneLabel());
+  playerFit();
+  if (focus) { const t = $('#qTitle'); try { t.focus({ preventScroll: true }); } catch (e) { t.focus(); } }
+}
+function openSheet() {
+  if (!G.result) return; const { r1, r2 } = G.result; const d1 = D[r1], d2 = D[r2]; const sh = $('#sheet');
+  sh.innerHTML = `<div class="sh-head"><h2 id="sheetTitle">YOUR RESULT</h2><button class="act act--line" type="button" data-act="close">Back to the gate</button></div>
+    <p class="lead">You drove through the ${chip(r1)} ${torFin() ? 'passage' : 'gate'}, with ${chip(r2)} riding shotgun: the team you would share the most work with.</p>
+    <p class="placeholder">[Description variant for ${esc(d1.name)} with ${esc(d2.name)} as rank 2: one of the 20 texts supplied by the Heads.]</p>
+    <ul class="tasks">
+      <li><small>Your job · ${esc(d1.name)}</small><span class="placeholder">[Standard task 1 of ${esc(d1.name)}]</span></li>
+      <li><small>Your job · ${esc(d1.name)}</small><span class="placeholder">[Standard task 2 of ${esc(d1.name)}]</span></li>
+      <li style="border-left-color:${d2.color}"><small>With your co-driver · ${esc(d2.name)}</small><span class="placeholder">[Interface task 1 of ${esc(d1.name)} × ${esc(d2.name)}]</span></li>
+      <li style="border-left-color:${d2.color}"><small>With your co-driver · ${esc(d2.name)}</small><span class="placeholder">[Interface task 2 of ${esc(d1.name)} × ${esc(d2.name)}]</span></li>
+    </ul>
+    <div><h3>Why this gate</h3><ul class="why">${whyList(r1, r2)}</ul></div>
+    <div><h3>All departments</h3><div class="alldepts">${DEPTS.map(d => `<div style="border-left-color:${d.color}"><b>${esc(d.name)}</b>${d.id === r1 ? ' · your gate' : d.id === r2 ? ' · your co-driver' : ''}<br><span class="placeholder">${esc(d.blurb)}</span></div>`).join('')}</div></div>
+    <p class="note">A suggestion, not a verdict: every gate leads into START, and you can apply for any department. Applications for Batch #11 are open until 26 Oct 2026.</p>`;
+  sh.querySelector('[data-act="close"]').addEventListener('click', () => closeSheet());
+  sh.hidden = false; sh.scrollTop = 0; PUI.sheet = true; $('#pad').inert = $('#player').classList.contains('port');
+  const b = sh.querySelector('[data-act="close"]'); try { b.focus({ preventScroll: true }); } catch (e) { b.focus(); }
+}
+function closeSheet(silent) {
+  const sh = $('#sheet'); if (!PUI.sheet && sh.hidden) return; sh.hidden = true; sh.innerHTML = ''; PUI.sheet = false; $('#pad').inert = false;
+  if (!silent) { const b = document.querySelector('[data-act="detail"]'); if (b) b.focus(); }
+}
+// fit: the largest 16:9 game that leaves room for the sign above it and the buttons beside it (landscape) or below it (portrait)
+function playerFit() {
+  const root = $('#player'); if (!root) return;
+  // the layout viewport, not innerWidth: on phones innerWidth grows when anything overflows (the page zooms out), which would feed back into the fit
+  const de = document.documentElement; const vw = Math.min(de.clientWidth || 1e5, window.innerWidth || 1e5), vh = Math.min(de.clientHeight || 1e5, window.innerHeight || 1e5); const land = vw >= vh * 1.15;
+  root.classList.toggle('land', land); root.classList.toggle('port', !land); document.body.classList.toggle('port', !land); document.documentElement.classList.toggle('port', !land);
+  if (PUI.sheet) $('#pad').inert = !land;
+  // available box = the app's own box (body inside the page's safe-area padding) minus its gutters
+  const cs = getComputedStyle(root); const px = k => parseFloat(cs[k]) || 0;
+  const W = Math.min(root.clientWidth, vw) - px('paddingLeft') - px('paddingRight'), H = (land ? Math.min(root.clientHeight, vh) : vh) - px('paddingTop') - px('paddingBottom');
+  root.classList.toggle('short', land && H < 320);   // very low screens: the progress line goes, the game's own title card still shows it
+  const frame = $('#frame'), q = $('#q'), scr = $('#screen'), pad = $('#pad'); const B = 4, GAP = 10, GMAX = 1280, PMAX = 420;
+  pad.classList.remove('t1', 't2'); pad.style.height = ''; pad.style.width = '';
+  const setW = gw => { frame.style.width = (gw + B) + 'px'; root.style.setProperty('--gw', gw + 'px'); scr.style.width = gw + 'px'; scr.style.height = Math.round(gw * 9 / 16) + 'px'; };
+  if (land) {
+    const over = () => pad.scrollHeight > pad.clientHeight;
+    const lay = pMin => {
+      pad.classList.remove('t1', 't2'); const wMax = Math.min(GMAX, W - pMin - GAP - B); let gw = wMax;
+      for (let i = 0; i < 4; i++) { setW(Math.floor(gw)); const g2 = Math.min(wMax, (H - q.offsetHeight - B) * 16 / 9); if (Math.abs(g2 - gw) < 1) break; gw = g2; }
+      gw = Math.max(160, Math.floor(gw)); setW(gw);
+      const fh = frame.offsetHeight; pad.style.width = Math.floor(Math.min(PMAX, W - gw - B - GAP)) + 'px'; pad.style.height = fh + 'px';
+      if (over()) pad.classList.add('t1');
+      if (over()) pad.classList.add('t2');
+      return fh;
+    };
+    // four long answers next to a short game: first the buttons may use the full height, then they get more width; only then does the column scroll
+    let p = clamp(W * 0.27, 200, 360), fh = lay(p);
+    const tall = () => { if (over()) pad.style.height = Math.max(fh, H) + 'px'; };
+    tall();
+    while (over() && p < W * 0.44) { p += 24; fh = lay(p); tall(); }
+  } else {
+    const gw = Math.max(160, Math.floor(Math.min(W - B, 900))); setW(gw); pad.style.width = (gw + B) + 'px';
+  }
+}
+window.addEventListener('resize', playerFit);
+if (window.visualViewport) window.visualViewport.addEventListener('resize', playerFit);
+window.addEventListener('orientationchange', () => setTimeout(playerFit, 150));
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(playerFit);
+// boot with the viewer's live-update hook: a republish keeps the run (stage, answers, scores); the car resumes from the current stop
+function playerBoot() {
+  const hot = window.claude && window.claude.hot;
+  const start = data => {
+    newGame(settings.seed);
+    const g = data && data.g; if (g) { try { Object.assign(G, JSON.parse(g)); UI.pick = null; dirSync('hold'); render(); } catch (e) { newGame(settings.seed); } }
+    requestAnimationFrame(loop);
+  };
+  try { if (hot && typeof hot.snapshot === 'function') hot.snapshot(() => ({ g: JSON.stringify(G) })); } catch (e) { /* no live updates */ }
+  try { if (hot && typeof hot.ready === 'function') { hot.ready(start); return; } } catch (e) { /* fall through */ }
+  start((hot && hot.data) || {});
+}
