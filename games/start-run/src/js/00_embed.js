@@ -5,6 +5,9 @@
 const EMBED = typeof START_RUN_EMBED !== 'undefined' ? START_RUN_EMBED : null;
 const EOPT = (EMBED && EMBED.options) || {};
 const DOC = EMBED ? EMBED.root : document;   // where the game's own markup lives
+// the embed build replaces this default with '' (the site passes options.applyUrl)
+const APPLY_URL_DEFAULT = 'https://apply.start-berlin.com';
+const APPLY_URL = EMBED ? String(EOPT.applyUrl || '') : APPLY_URL_DEFAULT;
 // every window/document listener of the embed is removed through this signal on destroy()
 const EMBED_AC = EMBED ? new AbortController() : null;
 const LISTEN = EMBED_AC ? { signal: EMBED_AC.signal } : undefined;

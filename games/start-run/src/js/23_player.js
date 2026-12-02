@@ -20,6 +20,14 @@ function pLaneBtn(i, n, a, dest) {
     `<span class="top"><span class="key">${i + 1}</span><span class="arr" aria-hidden="true">${arr}</span><span class="lab">${esc(a.lab)}</span></span>` +
     `<span class="txt">${esc(a.t)}</span><span class="dest">${pictoSVG(sd.veh)}<span>to ${esc(sd.name)}${vn}</span></span></button></li>`;
 }
+// the result's primary action. Embedded: options.resultCta if given, else "Apply now" only while applications are open, else nothing
+function pResultCta() {
+  if (!EMBED) return `<li><a class="act act--go" href="${esc(APPLY_URL)}" target="_blank" rel="noopener">Apply now ↗</a></li>`;
+  const c = EOPT.resultCta;
+  if (c && c.label && c.href) return `<li><a class="act act--go" href="${esc(c.href)}" data-act="cta">${esc(c.label)}</a></li>`;
+  if (EOPT.applicationsOpen && APPLY_URL) return `<li><a class="act act--go" href="${esc(APPLY_URL)}" target="_blank" rel="noopener" data-act="apply">Apply now ↗</a></li>`;
+  return '';
+}
 function renderPlayer(focus) {
   const st = G.stages[G.cur]; const F = forkList().length;
   let kick = '', title = '', text = '', html = '', kind = 'acts';
@@ -27,7 +35,7 @@ function renderPlayer(focus) {
     kick = 'START RUN · BERLIN BY NIGHT'; title = 'Ready for a night drive?';
     text = `${F === 5 ? 'Five' : 'Eight'} forks through Berlin by night, then the Brandenburger Tor: one passage for each START department. At every exit, take the one that sounds most like you.`;
     html = `<li><button class="act act--go" type="button" data-act="start" aria-keyshortcuts="1">▶ Start the engine</button></li>` +
-      `<li><a class="act act--line" href="https://apply.start-berlin.com" target="_blank" rel="noopener">Go straight to the application ↗</a></li>` +
+      (EMBED ? '' : `<li><a class="act act--line" href="${esc(APPLY_URL)}" target="_blank" rel="noopener">Go straight to the application ↗</a></li>`) +   // embedded: the site's bar offers the skip
       `<li class="hint">Turn your phone sideways for the full picture.</li>`;
   } else if (st.kind === 'fork' || st.kind === 'duel') {
     const sg = stageSign(st);
@@ -43,9 +51,10 @@ function renderPlayer(focus) {
       kick = 'GOAL · ' + (torFin() ? 'BRANDENBURGER TOR' : 'THE GATES'); title = `Your gate: ${d1.name}`;
       text = `You drove through the ${d1.name} ${torFin() ? 'passage' : 'gate'}. Riding shotgun: ${d2.name}, the team you would share the most work with.`;
       html = `<li class="podium"><div class="slot" style="background:${d1.color}"><small>YOUR GATE</small><b>${esc(d1.name)}</b></div><div class="slot" style="background:${d2.color}"><small>CO-DRIVER</small><b>${esc(d2.name)}</b></div></li>` +
-        `<li><a class="act act--go" href="https://apply.start-berlin.com" target="_blank" rel="noopener">Apply now ↗</a></li>` +
+        pResultCta() +
         `<li><button class="act act--line" type="button" data-act="detail" aria-haspopup="dialog" aria-controls="sheet">Your result in detail</button></li>` +
         `<li><button class="act act--line" type="button" data-act="restart">Drive again</button></li>`;
+      if (EMBED && PUI.reported !== G.result) { PUI.reported = G.result; embedCall('onResult', { gate: r1, coDriver: r2, gateName: d1.name, coDriverName: d2.name }); }
     }
   }
   $('#qKick').textContent = kick; $('#qTitle').textContent = title; $('#qText').textContent = text;
@@ -55,6 +64,8 @@ function renderPlayer(focus) {
   opts.querySelectorAll('[data-act="reveal"]').forEach(b => b.addEventListener('click', reveal));
   opts.querySelectorAll('[data-act="restart"]').forEach(b => b.addEventListener('click', () => { closeSheet(true); restartRandom(); }));
   opts.querySelectorAll('[data-act="detail"]').forEach(b => b.addEventListener('click', openSheet));
+  opts.querySelectorAll('[data-act="apply"]').forEach(b => b.addEventListener('click', () => embedCall('onExit', 'apply', { href: b.href })));
+  opts.querySelectorAll('[data-act="cta"]').forEach(b => b.addEventListener('click', () => embedCall('onExit', 'cta', { href: b.href })));
   $('#pad').scrollTop = 0;
   if (PUI.sheet && !(G.phase === 'finale' && G.revealed)) closeSheet(true);
   sceneCanvas.setAttribute('aria-label', sceneLabel());
@@ -74,7 +85,7 @@ function openSheet() {
     </ul>
     <div><h3>Why this gate</h3><ul class="why">${whyList(r1, r2)}</ul></div>
     <div><h3>All departments</h3><div class="alldepts">${DEPTS.map(d => `<div style="border-left-color:${d.color}"><b>${esc(d.name)}</b>${d.id === r1 ? ' · your gate' : d.id === r2 ? ' · your co-driver' : ''}<br><span class="placeholder">${esc(d.blurb)}</span></div>`).join('')}</div></div>
-    <p class="note">A suggestion, not a verdict: every gate leads into START, and you can apply for any department. Applications for Batch #11 are open until 26 Oct 2026.</p>`;
+    <p class="note">A suggestion, not a verdict: every gate leads into START, and you can apply for any department.${EMBED ? (EOPT.batchNote ? ' ' + esc(EOPT.batchNote) : '') : ' Applications for Batch #11 are open until 26 Oct 2026.'}</p>`;
   sh.querySelector('[data-act="close"]').addEventListener('click', () => closeSheet());
   sh.hidden = false; sh.scrollTop = 0; PUI.sheet = true; $('#pad').inert = $('#player').classList.contains('port');
   const b = sh.querySelector('[data-act="close"]'); try { b.focus({ preventScroll: true }); } catch (e) { b.focus(); }
