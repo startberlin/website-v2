@@ -27,6 +27,13 @@ check('embed module leaves out the tuning UI and the h1', () => {
 	assert.ok(!mod.includes('<h1'));
 });
 
+check('embed CSS scopes the rules inside @container blocks', () => {
+	const mod = buildEmbed();
+	assert.ok(mod.includes('@container'));
+	assert.ok(!mod.includes('.start-run @container'));
+	assert.ok(mod.includes('.start-run .q-skip-note { display: block; }'));
+});
+
 check('embed fonts are self-hosted and present', () => {
 	const mod = buildEmbed();
 	assert.ok(!mod.includes('fonts.googleapis.com'));
