@@ -5,7 +5,7 @@
 // The image list comes from CREDITS (08_ref_sprites_data.js). Operator names are kept out of the
 // visible text: an image whose file title names one is listed by author, licence and link only.
 // ------------------------------------------------------------------
-const COPYRIGHT = '© START Berlin e.V., Leander Neubronner';
+const COPYRIGHT = 'START Berlin e.V., © Leander Neubronner';
 const CREDIT_HIDE = /bvg/i;
 // images that were traced; "reference only" and "consulted" ones were used for proportions, colour and measurements
 function creditTraced(c) { return !!c[4] && !/^(reference only|consulted)/.test(String(c[4])); }
@@ -24,11 +24,11 @@ function creditItem(x) { return `<li><a href="${esc(x.url)}" target="_blank" rel
 function creditsHTML() {
   const g = creditGroups();
   return `<div class="sh-head"><h2 id="sheetTitle">CREDITS</h2><button class="act act--line" type="button" data-act="close">Back to the gate</button></div>
-    <p class="lead">${esc(COPYRIGHT)}</p>
     <p class="note">The pixel scenery, vehicles and landmarks were traced by hand from reference images on Wikimedia Commons and scaled to their real dimensions. Thank you to everyone who shared them. Each image is listed with its title, author and licence; the link leads to its source page.</p>
     <div><h3>Font</h3><p class="note">Press Start 2P, © 2012 The Press Start 2P Project Authors, SIL Open Font License 1.1.</p></div>
     <div><h3>Traced from (${g.traced.length})</h3><ul class="credit-list">${g.traced.map(creditItem).join('')}</ul></div>
-    <div><h3>Used for proportions and colour (${g.ref.length})</h3><ul class="credit-list">${g.ref.map(creditItem).join('')}</ul></div>`;
+    <div><h3>Used for proportions and colour (${g.ref.length})</h3><ul class="credit-list">${g.ref.map(creditItem).join('')}</ul></div>
+    <p class="note">${esc(COPYRIGHT)}</p>`;
 }
 // the corner note and button only on the result screen
 function creditCorners() {

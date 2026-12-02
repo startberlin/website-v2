@@ -160,7 +160,7 @@ canvas.char { flex: none; display: block; width: 64px; height: 88px; image-rende
 .toast.show { opacity: 1; }
 /* result screen: the copyright note and the Credits button in two corners of the picture, small and on a dark chip
    so they stay legible over any scenery; the button's tap area is 44 px although the chip is smaller (23c_credits.js) */
-.credit-note, .credits-btn .corner-vis { display: block; padding: 2px 6px; border-radius: 4px; background: rgba(0,0,44,.8); color: rgba(255,255,255,.92); font-family: var(--font-body); font-size: clamp(10px, calc(var(--gw) * .0125), 12px); line-height: 1.3; font-weight: 400; }
+.credit-note, .credits-btn .corner-vis { display: block; padding: 1px 5px; border-radius: 3px; background: rgba(0,0,44,.72); color: rgba(255,255,255,.8); font-family: var(--font-body); font-size: clamp(10px, calc(var(--gw) * .012), 11px); line-height: 1.3; font-weight: 400; }
 .credit-note { position: absolute; left: 4px; bottom: 4px; z-index: 2; max-width: 34%; margin: 0; text-wrap: balance; }
 .credits-btn { position: absolute; top: 0; right: 0; z-index: 2; display: flex; align-items: flex-start; justify-content: flex-end; min-width: 44px; min-height: 44px; margin: 0; padding: 4px; border: 0; background: transparent; color: inherit; cursor: pointer; touch-action: manipulation; }
 .credits-btn .corner-vis { border: 1px solid rgba(255,255,255,.5); }
@@ -197,7 +197,7 @@ canvas.char { flex: none; display: block; width: 64px; height: 88px; image-rende
     <div class="screen" id="screen">
       <canvas id="scene" width="240" height="135" role="img" aria-label="START Run: find your START personality"></canvas>
       <button class="screen-start" id="screenStart" type="button" aria-label="Start START Run" aria-keyshortcuts="Enter" hidden></button>
-      <p class="credit-note" id="creditNote" hidden>© START Berlin e.V., Leander Neubronner</p>
+      <p class="credit-note" id="creditNote" hidden>START Berlin e.V., © Leander Neubronner</p>
       <button class="credits-btn" id="creditsBtn" type="button" aria-haspopup="dialog" aria-controls="sheet" hidden><span class="corner-vis">Credits</span></button>
     </div>
     <div class="tune" id="tunePanel" role="dialog" aria-label="Tuning (temporary)" hidden></div>

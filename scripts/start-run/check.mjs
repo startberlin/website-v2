@@ -60,7 +60,7 @@ check('standalone builds still build', () => {
 	assert.ok(!buildStandalone({ offline: true }).includes('fonts.googleapis.com'));
 });
 
-const COPYRIGHT = '© START Berlin e.V., Leander Neubronner';
+const COPYRIGHT = 'START Berlin e.V., © Leander Neubronner';
 /** The credits sheet as the game renders it: CREDITS (08), esc (19) and the credits module (23c), run without a page. */
 function creditsSheetHtml() {
 	const code = Object.fromEntries(gameModules().map((m) => [m.name, m.code]));
