@@ -24,10 +24,10 @@ function renderPlayer(focus) {
   const st = G.stages[G.cur]; const F = forkList().length;
   let kick = '', title = '', text = '', html = '', kind = 'acts';
   if (G.phase === 'start') {
-    kick = 'START RUN · BERLIN BY NIGHT'; title = 'Ready for a night drive?';
-    text = `${F === 5 ? 'Five' : 'Eight'} forks through Berlin by night, then the Brandenburger Tor: one passage for each START department. At every exit, take the one that sounds most like you.`;
-    html = `<li><button class="act act--go" type="button" data-act="start" aria-keyshortcuts="1">▶ Start the engine</button></li>` +
-      `<li><a class="act act--line" href="https://apply.start-berlin.com" target="_blank" rel="noopener">Go straight to the application ↗</a></li>` +
+    kick = 'START RUN · YOUR STUDENT ENTREPRENEUR JOURNEY'; title = 'Berlin never sleeps. Neither does founder spirit. Find your START personality.';
+    text = '';
+    html = `<li><button class="act act--go" type="button" data-act="start" aria-keyshortcuts="1">▶ Ignite your journey</button></li>` +
+      `<li><a class="act act--line" href="https://apply.start-berlin.com" target="_blank" rel="noopener">Proceed with application ↗</a></li>` +
       `<li class="hint">Turn your phone sideways for the full picture.</li>`;
   } else if (st.kind === 'fork' || st.kind === 'duel') {
     const sg = stageSign(st);

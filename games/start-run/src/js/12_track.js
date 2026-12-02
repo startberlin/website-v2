@@ -632,7 +632,7 @@ function attractOverlay(g, t, frozen) {
   g.R(0, 10, W, 44, 'rgba(0,0,44,.55)');
   const x0 = Math.round(120 - tw(title, 4) / 2);
   g.txt2(x0 + 3, 17, title, '#d55e00', 4); g.txt2(x0 + 2, 16, title, '#6a1a72', 4); g.txt2(x0, 14, title, C.cyan, 4);
-  g.txt(120 - tw('A NIGHT DRIVE THROUGH BERLIN') / 2, 40, 'A NIGHT DRIVE THROUGH BERLIN', C.white);
+  g.txt(120 - tw('FIND YOUR START PERSONALITY') / 2, 40, 'FIND YOUR START PERSONALITY', C.white);
   if (frozen || Math.floor(t * 2) % 2 === 0) { const s = typeof PLAYER !== 'undefined' && PLAYER ? (window.matchMedia && matchMedia('(pointer: coarse)').matches ? 'TAP TO START' : 'CLICK TO START') : 'PRESS 1 TO START'; g.R(120 - tw(s) / 2 - 3, 86, tw(s) + 6, 9, C.navy); g.txt(120 - tw(s) / 2, 88, s, C.yellow); }
 }
 function fireworks(g, t, cols) {
