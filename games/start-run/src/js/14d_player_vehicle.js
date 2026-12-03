@@ -61,23 +61,24 @@ function withLivery(R, vstyle, sticker, livery) {
 }
 // Antenna flag of the final approach: the icon of the department whose gate the car heads for (the result's gate,
 // fixed once the last question locks). Natural object colours on a cream flag, no department colours. 12 x 10 icon
-// area; each icon has its own silhouette: a tall thin microphone, a wide camera with a round lens, a laptop (screen
-// over a wider base), two people (two round heads), a handshake (two sleeves meeting in a clasp).
+// area; each icon has its own silhouette: a microphone (round ball on a thin handle), a wide camera with a round lens,
+// a laptop (screen over a wider base), two people (two round heads), a briefcase (handle arc over a brown case).
 const FLAG_PAL = {
   k: '#16161e', g: '#5a5e6c', s: '#b4b8c4', w: '#ffffff', b: '#2a5ab8', B: '#6ab4f4', l: '#d4ecff', r: '#e02a3a',
-  t: '#f1c9a5', T: '#8a5530', h: '#3a2414', H: '#14100c', c: '#3456c8', m: '#9a2438', n: '#1d2a6b', u: '#7a7e8c',
+  t: '#f1c9a5', T: '#8a5530', h: '#3a2414', H: '#14100c', c: '#3456c8', m: '#9a2438', u: '#7a7e8c', j: '#4a2c14', L: '#9a6232',
 };
 const FLAG_ICON = {
-  // Events: stage microphone, silver mesh grille on a black handle, short stand
-  EV: ['....gggg....', '...gswswg...', '...gwswsg...', '...gswswg...', '...gwswsg...', '....gggg....', '.....kk.....', '.....kk.....', '.....kk.....', '....gggg....'],
+  // Events: classic vocal microphone, a round silver mesh ball (white highlight, 1 px dark outline) on a dark rim, a
+  // tapered black handle and the cable curling off its end
+  EV: ['....kkkk....', '...kwwsuk...', '..kwwsusuk..', '..kwsususk..', '..ksususuk..', '...kggggk...', '....kkkk....', '.....kk.....', '.....kk..k..', '......kkk...'],
   // Growth: black camera, viewfinder bump, silver-ringed blue lens, red record dot
   GR: ['..kkkk......', 'kkkkkkkkkkkk', 'kkkkssskkkrk', 'kkksbbbskkkk', 'kkksbBbskkkk', 'kkksbbbskkkk', 'kkkksssskkkk', 'kkkkkkkkkkkk'],
   // Operations & Digital: laptop, lit blue screen in a black bezel over a wider silver keyboard base
   OD: ['...kkkkkk...', '..kBBBBBBk..', '..kBllBBBk..', '..kBBBllBk..', '..kBBBBBBk..', '..kkkkkkkk..', '..ssssssss..', '.sgsgsgsgss.', 'ssssssssssss'],
   // People: two people, different hair, skin and shirts
   PE: ['..hh....HH..', '.hhhh..HHHH.', '.tttt..TTTT.', '.tttt..TTTT.', '..tt....TT..', '.cccc..mmmm.', 'ccccccmmmmmm', 'ccccccmmmmmm', 'ccccccmmmmmm'],
-  // Partnerships: handshake, a navy and a grey sleeve with white cuffs, the fingers of one hand round the other
-  PA: ['nnn......uuu', 'nnnwttt.wuuu', 'nnwttTTTTwuu', '...tTtTtTT..', '...tTtTtTT..', '....tttTT...'],
+  // Partnerships: brown leather briefcase, darker handle arc and edges, a seam with a silver clasp
+  PA: ['....jjjj....', '...j....j...', '...j....j...', '.jjjjjjjjjj.', '.jLLLLLLLLj.', '.jLLLssLLLj.', '.jjjjssjjjj.', '.jLLLLLLLLj.', '.jLLLLLLLLj.', '..jjjjjjjj..'],
 };
 const ANTENNA = { car: { x: 41, deck: 10 }, sports: { x: 41, deck: 7 } };
 const ANT_TOP = -9, FLAG_W = 14, FLAG_H = 12, ANT_FLAG = '#f4f1e6', ANT_EDGE = '#c4c0b2', ANT_MAST = '#8a8ea8';
