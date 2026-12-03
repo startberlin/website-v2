@@ -68,8 +68,8 @@ const FLAG_PAL = {
   t: '#f1c9a5', T: '#8a5530', h: '#3a2414', H: '#14100c', c: '#3456c8', m: '#9a2438', n: '#1d2a6b', u: '#7a7e8c',
 };
 const FLAG_ICON = {
-  // Events: stage microphone, chequered grille on a black handle and stand
-  EV: ['....kkkk....', '...ksgsgk...', '...kgsgsk...', '...ksgsgk...', '...kgsgsk...', '....kkkk....', '.....ss.....', '.....kk.....', '.....kk.....', '....kkkk....'],
+  // Events: stage microphone, silver mesh grille on a black handle, short stand
+  EV: ['....gggg....', '...gswswg...', '...gwswsg...', '...gswswg...', '...gwswsg...', '....gggg....', '.....kk.....', '.....kk.....', '.....kk.....', '....gggg....'],
   // Growth: black camera, viewfinder bump, silver-ringed blue lens, red record dot
   GR: ['..kkkk......', 'kkkkkkkkkkkk', 'kkkkssskkkrk', 'kkksbbbskkkk', 'kkksbBbskkkk', 'kkksbbbskkkk', 'kkkksssskkkk', 'kkkkkkkkkkkk'],
   // Operations & Digital: laptop, lit blue screen in a black bezel over a wider silver keyboard base
