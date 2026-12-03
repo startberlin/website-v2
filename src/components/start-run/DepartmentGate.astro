@@ -242,11 +242,17 @@ const gateLabel = 'The Brandenburger Tor drawn in pixels: four horses on top pul
 
 	/* About 40 % of the viewport height (170-400 px), never wider than the
 	   container. Where CSS round() is available the gate snaps to a whole number of
-	   screen pixels per gate pixel (at least two), so every pixel has the same size. */
+	   screen pixels per gate pixel (at least two), so every pixel has the same size:
+	   2x on phones, 3x from tablets, 4x on large desktop screens (below). */
 	.gate__figure {
 		--gate-height: clamp(170px, 40vh, 400px);
 		container: gate / inline-size;
 		width: min(100%, calc(var(--gate-height) * var(--gate-w) / var(--gate-h)));
+	}
+
+	/* Wide and tall desktop screens: 4x (480 px high), still capped by the container. */
+	@media (min-width: 1200px) and (min-height: 860px) {
+		.gate__figure { --gate-height: calc(var(--gate-h) * 4px); }
 	}
 
 	@supports (width: round(down, 100%, 1px)) {
