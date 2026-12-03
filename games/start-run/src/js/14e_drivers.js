@@ -4,8 +4,9 @@
 // Each run seats one of twelve drivers (seeded by the run, so a seed always shows the same person and "Drive again"
 // usually shows someone else). Every answer adds one small everyday item in its own slot (sketch 16, "Every choice
 // shows"): crossroad 1 the head, 2 the neck, 3 the hand, 4 the jacket, 5 a shoulder patch, the tiebreak a wristband.
-// Natural colours, no department colour code; the gate adds nothing. Crossroads 3 and 4 also put the symbol of the
-// answer's department on the boot, crossroad 5 on the antenna flag of the final approach (14d_player_vehicle.js).
+// Natural colours, no department colour code; the gate adds nothing. Crossroad 3 also puts a sticker on the boot lid,
+// crossroad 4 a livery detail on the paint, crossroad 5 the symbol of the answer's department on the antenna flag of the
+// final approach (14d_player_vehicle.js, sketch 17).
 // The co-driver (rank 2) wears that department's look and waves. The seed also picks the slight jacket shade.
 // No religious items or symbols.
 //
@@ -58,13 +59,14 @@ const CREW_VOCAB = {
   PE: { head: ['bandana', 'scarf'], prop: ['wave', 'pins'] },
   PA: { head: ['lanyard', 'silkscarf'], prop: ['phone', 'phonelow'] },
 };
-// answers -> items: crossroad id -> slot, and per answer label the item; `car` says where the answer's department symbol
-// goes (0 / 1: left / right boot decal, 'flag': the antenna flag). Crossroads of the full run that are not listed add nothing.
+// answers -> items: crossroad id -> slot, and per answer label the item; `car` says what the answer also changes on the
+// car ('sticker': the boot sticker of that label, 'livery': the livery detail of that label, 'flag': the answer's
+// department symbol on the antenna flag). Crossroads of the full run that are not listed add nothing.
 const LOOK_SLOT = {
   campus: { slot: 'head', items: { POSTERS: 'beanie', STAY: 'capBack', 'QR CODES': 'headset', CAREER: 'flatcap' } },
   after: { slot: 'neck', items: { INVESTOR: 'collar', ENCORE: 'lanyard', NEWCOMER: 'scarf', TOOLS: 'neckphones' } },
-  terms: { slot: 'hand', car: 0, items: { DEAL: 'phone', FORMAT: 'clipboard', GOALS: 'notebook', PODCAST: 'mic' } },
-  feedback: { slot: 'jacket', car: 1, items: { 'CHECK-IN': 'hoodie', REACH: 'denim', SPONSORS: 'blazer', PACING: 'bomber' } },
+  terms: { slot: 'hand', car: 'sticker', items: { DEAL: 'phone', FORMAT: 'clipboard', GOALS: 'notebook', PODCAST: 'mic' } },
+  feedback: { slot: 'jacket', car: 'livery', items: { 'CHECK-IN': 'hoodie', REACH: 'denim', SPONSORS: 'blazer', PACING: 'bomber' } },
   yearon: { slot: 'patch', car: 'flag', items: { SERIES: 'rust', BRAND: 'mauve', TOOL: 'mustard', BATCH: 'sage' } },
   duel: { slot: 'wrist', items: { SCOUT: 'rust', TEST: 'mauve', AUTOMATE: 'mustard', 'CHECK-IN': 'sage', INTRO: 'tweed' } },
 };
@@ -76,7 +78,7 @@ const LOOK_JACKET = {
   blazer: { m: '#26304e', s: '#181f36', st: null, co: '#e4e8f0', vent: '#181f36' },
   bomber: { m: '#a8522c', s: '#843e1e', st: null, co: '#5e2a14' },
 };
-const CREW_TEST = { state: null };   // test hook (__K4.crew): a fixed { seed, cast, coCast, look: {head, neck, hand, jacket, patch, wrist}, decals: [l, r], flag, ant } instead of the live run
+const CREW_TEST = { state: null };   // test hook (__K4.crew): a fixed { seed, cast, coCast, look: {head, neck, hand, jacket, patch, wrist}, sticker, livery, flag, ant } instead of the live run
 // per-run choices: driver, co-driver, item variants, stripe pattern, shade
 function crewPick(seed) {
   const r = rng(Math.imul((seed >>> 0) + 0x9e37, 2654435761) >>> 0 || 7); for (let i = 0; i < 4; i++) r();
@@ -84,18 +86,19 @@ function crewPick(seed) {
   const head = {}, prop = {}; IDS.forEach(d => { head[d] = CREW_VOCAB[d].head[Math.floor(r() * 2)]; prop[d] = CREW_VOCAB[d].prop[Math.floor(r() * 2)]; });
   return { driver: CREW_CAST[di], co: CREW_CAST[ci], head, prop, stripes: r() < 0.5 ? 'twin' : 'single', shade: [-0.06, 0, 0.06][Math.floor(r() * 3)] };
 }
-// items, decals and flag symbol earned so far, from the run's answer log (a skip to the conclusion keeps them);
+// items, sticker, livery and flag symbol earned so far, from the run's answer log (a skip to the conclusion keeps them);
 // ant: share of the antenna raised (driveView, only on the final approach)
 function crewState(V) {
   const ant = V && V.ant || 0;
-  if (CREW_TEST.state) return Object.assign({ seed: 1, look: {}, decals: [null, null], flag: null, ant }, CREW_TEST.state);
-  const look = {}, decals = [null, null]; let flag = null;
+  if (CREW_TEST.state) return Object.assign({ seed: 1, look: {}, sticker: null, livery: null, flag: null, ant }, CREW_TEST.state);
+  const look = {}; let sticker = null, livery = null, flag = null;
   if (G && G.log) G.log.forEach(l => {
     const e = LOOK_SLOT[l.fid]; const it = e && e.items[l.lab]; if (!it) return;
-    look[e.slot] = it; const d = IDS.find(k => (l.w[k] || 0) >= 2) || null;
-    if (e.car === 0 || e.car === 1) decals[e.car] = d; else if (e.car === 'flag') flag = d;
+    look[e.slot] = it;
+    if (e.car === 'sticker') sticker = l.lab; else if (e.car === 'livery') livery = l.lab;
+    else if (e.car === 'flag') flag = IDS.find(k => (l.w[k] || 0) >= 2) || null;
   });
-  return { seed: G ? G.seed : settings.seed, look, decals, flag, ant };
+  return { seed: G ? G.seed : settings.seed, look, sticker, livery, flag, ant };
 }
 // a tiny pixel layer: cols -8..13 (the door items reach left of the cabin), rows -8..13
 const CREW_OX = 8, CREW_OY = 8, CREW_W = 22, CREW_H = 22;
