@@ -119,7 +119,8 @@ function dirStep(dt) {
   if (T.key !== DIR.tgtKey) {
     const dx = T.x - DIR.vehX; const side = Math.sign(dx) || 1;
     if (Math.abs(dx) > 0.2 * MU) {
-      if (DIR.lc && DIR.lc.phase === 'move') { if (DIR.lc.side !== side) { DIR.lc.side = side; DIR.lc.t = 0; DIR.lc.re = 0.45; } }   // change of mind mid-manoeuvre: indicator flips, a quick look, the move is retargeted smoothly
+      if (DIR.lc && DIR.lc.phase === 'move') { if (DIR.lc.side !== side && Math.abs(dx) > LC_FLIP) { DIR.lc.side = side; DIR.lc.t = 0; DIR.lc.re = 0.45; } }   // change of mind mid-manoeuvre: indicator flips, a quick look, the move is retargeted smoothly
+      // (a target that is only a settling correction away, e.g. the pick turning into the locked choice under the portal, keeps the move as it is)
       else if (DIR.lc && DIR.lc.phase === 'sig') DIR.lc.side = side;
       else DIR.lc = { phase: 'sig', t: 0, side, from: DIR.tgtKey };
       if (DIR.follow) { DIR.follow = false; DIR.vx = (DIR.pVt || 0) + DIR.offV; DIR.ax = 0; DIR.off = 0; DIR.offV = 0; DIR.pVg = null; }   // leave the old lane with the old lane's motion, not the new one's
@@ -135,7 +136,10 @@ function dirStep(dt) {
       if (L.t >= need) { L.phase = 'move'; L.tm = 0; } }
     else { L.tm = (L.tm || 0) + dt; if (L.re > 0) L.re -= dt; }
     { const rg = regionsAt(DIR.tr, sf); let lo = 1e9, hi = -1e9; rg.forEach(q => { lo = Math.min(lo, q.c - q.hw); hi = Math.max(hi, q.c + q.hw); }); xGoal = clamp(xGoal, lo + 0.9 * MU, hi - 0.9 * MU); }
-    DIR.blink = (sig === 'blink') && Math.floor(L.t * 3) % 2 === 0 ? L.side : 0;
+    // the indicator shows only where the vehicle is really going: while signalling, then during the move as long as the
+    // lane lies on the indicated side and the vehicle is not sliding the other way; off once it is in the lane
+    const eI = xGoal - DIR.vehX, on = L.phase === 'sig' || (Math.sign(eI) === L.side && Math.abs(eI) > LC_INLANE && L.side * (DIR.vx - vGoal) > -0.3 * MU);
+    DIR.blink = (sig === 'blink') && on && Math.floor(L.t * 3) % 2 === 0 ? L.side : 0;
     DIR.signal = sig === 'hand' && L.phase === 'sig' ? L.side : 0;
     DIR.look = (sig !== 'rail' && ((L.phase === 'sig' && L.t >= need - 0.62 && L.t < need - 0.18) || (L.re > 0 && L.re < 0.42))) ? L.side : 0;
   } else { DIR.blink = 0; DIR.signal = 0; DIR.look = 0; }
@@ -143,7 +147,9 @@ function dirStep(dt) {
     const w = 4.5; DIR.offV += (-w * w * DIR.off - 2 * w * DIR.offV) * dt; DIR.off += DIR.offV * dt; if (Math.abs(DIR.off) < 0.02 && Math.abs(DIR.offV) < 0.3) { DIR.off = 0; DIR.offV = 0; }
     DIR.vehX = T.x + DIR.off; DIR.vx = vTl + DIR.offV; DIR.ax = 0;
   } else {
-    const e = xGoal - DIR.vehX; const vDes = clamp(vGoal + Math.sign(e) * Math.min(VLAT, Math.sqrt(2 * ALAT * LC_EASE * Math.abs(e))), -VLAT, VLAT);
+    // the ease-in looks ahead by the controller's lag (LC_LEAD s of the current closing speed), so the vehicle settles into the lane without overshooting it
+    const e = xGoal - DIR.vehX; const eLead = Math.max(0, Math.abs(e) - Math.max(0, Math.sign(e) * (DIR.vx - vGoal)) * LC_LEAD);
+    const vDes = clamp(vGoal + Math.sign(e) * Math.min(VLAT, Math.sqrt(2 * ALAT * LC_EASE * eLead)), -VLAT, VLAT);
     const aDes = clamp((vDes - DIR.vx) / 0.25, -ALAT, ALAT); DIR.ax += clamp(aDes - DIR.ax, -JLAT * dt, JLAT * dt); DIR.ax = clamp(DIR.ax, -ALAT, ALAT);
     const aT = (DIR.pVg != null && dt > 0) ? clamp((vGoal - DIR.pVg) / dt, -14 * MU, 14 * MU) : 0; DIR.pVg = vGoal;   // the lane itself bends (branch, widening): follow it, the limits apply to the manoeuvre on top
     DIR.vx += (DIR.ax + aT) * dt;
@@ -183,6 +189,7 @@ function curveCap(sf, vMin, aLat) {
 }
 // time for a lateral move of e metres with the lateral controller (accelerate at ALAT, ease in at LC_EASE * ALAT)
 const LC_EASE = 0.7;   // website v1.5: 0.5 -> 0.7, a quicker settle into the exit lane
+const LC_LEAD = 0.15, LC_FLIP = 0.6 * MU, LC_INLANE = 0.3 * MU;   // look-ahead of the lateral controller (s); smallest retarget that flips the indicator; "in the lane" for the indicator
 function lcTime(e) { if (e < 0.05) return 0; const a1 = ALAT / MU, a2 = LC_EASE * ALAT / MU, vl = VLAT / MU; let v = Math.sqrt(2 * e / (1 / a1 + 1 / a2)); if (v <= vl) return v / a1 + v / a2 + 0.25; return vl / a1 + vl / a2 + (e - vl * vl / 2 * (1 / a1 + 1 / a2)) / vl + 0.25; }
 // lateral position of a target key at segment sf (the lane the vehicle is leaving), null if unknown
 function keyX(key, sf) { const tr = DIR.tr, st = DIR.st; if (!key || !tr) return null; if (key === 'home') return tr.homeAt(sf); const m = /^p(\d+)$/.exec(key); if (m && st && (st.kind === 'fork' || st.kind === 'duel')) return laneC(tr, +m[1], sf); return null; }
