@@ -52,7 +52,8 @@ CHECK_JS = r"""
     // antenna flag: what the car shows while the flag is up (every frame) and what is really painted (every 20th frame)
     const cs = K.crewState(K.driveView());
     if (cs.ant > 0) { out.flagFrames++; flagSeen[cs.flag] = (flagSeen[cs.flag] || 0) + 1;
-      if (f % 20 === 0) { K.paint(); out.flagPainted++; paintSeen[K.PLAYER_AT.flag] = (paintSeen[K.PLAYER_AT.flag] || 0) + 1; } }
+      if (f % 20 === 0) { K.paint(); const P = K.PLAYER_AT;   // only the two cars carry the antenna (trucks, boats ... have none)
+        if (P.vstyle === 'car' || P.vstyle === 'sports') { out.flagPainted++; paintSeen[P.flag] = (paintSeen[P.flag] || 0) + 1; } } }
     const s = D.st; if (!s || s.kind === 'start' || s.kind === 'street') continue;
     const side = D.blink || D.signal; if (!side) continue;
     const key = s.kind === 'finale' ? 'finale' : s.kind; inc(out.signalFrames, key);
@@ -69,7 +70,7 @@ CHECK_JS = r"""
   // every frame with the flag up must show the final gate's icon, and the flag must have been up and painted
   out.flagWrong = Object.entries(flagSeen).filter(([d]) => d !== out.gate).reduce((a, [, n]) => a + n, 0)
     + Object.entries(paintSeen).filter(([d]) => d !== out.gate).reduce((a, [, n]) => a + n, 0);
-  out.flagSeen = flagSeen; out.flagOk = out.flagFrames > 0 && out.flagPainted > 0 && out.flagWrong === 0;
+  out.flagSeen = flagSeen; out.paintSeen = paintSeen; out.flagOk = out.flagFrames > 0 && out.flagPainted > 0 && out.flagWrong === 0;
   return out;
 }
 """
@@ -111,7 +112,7 @@ def main():
     rep['flag'] = {'runsOk': len(runs) - len(flagBad), 'framesUp': sum(r['flagFrames'] for r in runs), 'framesPainted': sum(r['flagPainted'] for r in runs),
                    'wrongFrames': sum(r['flagWrong'] for r in runs), 'withTiebreakOk': sum(1 for r in runs if r['duels'] and r['flagOk']),
                    'skipsOk': sum(1 for r in runs if r['skipAt'] is not None and r['flagOk']), 'gates': sorted({r['gate'] for r in runs if r['flagOk']}),
-                   'bad': [{k: r[k] for k in ('seed', 'pattern', 'when', 'skipAt', 'gate', 'flagSeen', 'flagFrames', 'flagPainted')} for r in flagBad[:5]]}
+                   'bad': [{k: r[k] for k in ('seed', 'pattern', 'when', 'skipAt', 'gate', 'flagSeen', 'paintSeen', 'flagFrames', 'flagPainted')} for r in flagBad[:5]]}
     print(json.dumps(rep, indent=1))
     if a.out:
         write_json(a.out, {'summary': rep, 'runs': runs})
