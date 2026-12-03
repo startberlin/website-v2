@@ -4,8 +4,12 @@
     python timing.py <candidate.html> [--orig kit.html] [-n 30] [--patterns cycle,rand] [--when stop|ann] [--out timing.json]
 
 Per seed it records the start time of every stage (DIR.log t0), the time the car passes the gate (tGate) and the
-time it stands still behind the Tor. Reported per build and as candidate/original ratio:
-  lastStreet      the scenery after the last crossroad (or tiebreak), until the finale begins
+time it stands still behind the Tor. Reported per build and as candidate/original ratio, plus each build's car cruise
+speed (cruiseKmh):
+  pullAway        crossroad / tiebreak: stop line until the choice locks under the portal (mean per run)
+  exit            lock until the next scenery begins
+  transition      pullAway + exit: the scene transition after a choice at the stop line
+  lastStreet     the scenery after the last crossroad (or tiebreak), until the finale begins
   finaleApproach  start of Unter den Linden until the car passes the gate
   finaleToHalt    start of Unter den Linden until the car stops in its passage
   earlierStages   everything before the last scenery (must be unchanged)
@@ -36,12 +40,30 @@ def measure(r):
         out['earlierStages'] = last['t0']
     else:
         out['earlierStages'] = fin['t0']
+    # scene transitions at the crossroads / tiebreak: stop line -> lock under the portal (pullAway), lock -> next scenery
+    # begins (exit), and both together (transition); per run the mean over its crossroads
+    pulls, exits = [], []
+    for a, b in zip(recs, recs[1:]):
+        if a['kind'] in ('fork', 'duel') and a.get('tLock') is not None:
+            exits.append(b['t0'] - a['tLock'])
+            if a.get('tStop') is not None:
+                pulls.append(a['tLock'] - a['tStop'])
+    if exits:
+        out['exit'] = statistics.mean(exits)
+    if pulls:
+        out['pullAway'] = statistics.mean(pulls)
+        out['transition'] = statistics.mean(p + e for p, e in zip(pulls, exits))
     return out
+
+
+CRUISE_JS = """() => { const K = window.__K4; const kmh = v => Math.round(v * 200 / 208 * 3.6 * 10) / 10;
+  try { return { car: kmh(K.buildTrack({ kind: 'start', set: 'oberbaum', n: 2, uid: 'qa' }, 'car').Vc) }; } catch (e) { return null; } }"""
 
 
 def collect(br, build, seeds, pats, when):
     ctx, pg = open_game(br, build)
     res = []
+    collect.cruise = pg.evaluate(CRUISE_JS)
     for pat in pats:
         for s in seeds:
             m = measure(qa(pg, 'driveRun', s, pat, when, None))
@@ -75,10 +97,13 @@ def main():
     with sync_playwright() as p:
         br = launch(p, a.browser)
         o, oe = collect(br, a.orig, seeds, pats, a.when)
+        oc = collect.cruise
         c, ce = collect(br, a.candidate, seeds, pats, a.when)
+        cc = collect.cruise
         br.close()
-    keys = ['lastStreet', 'finaleApproach', 'finaleToHalt', 'earlierStages', 'total', 'sGate']
-    rep = {'orig': a.orig, 'candidate': a.candidate, 'when': a.when, 'patterns': pats, 'seeds': [seeds[0], seeds[-1]], 'errors': {'orig': oe, 'candidate': ce}}
+    keys = ['pullAway', 'exit', 'transition', 'lastStreet', 'finaleApproach', 'finaleToHalt', 'earlierStages', 'total', 'sGate']
+    rep = {'orig': a.orig, 'candidate': a.candidate, 'when': a.when, 'patterns': pats, 'seeds': [seeds[0], seeds[-1]], 'errors': {'orig': oe, 'candidate': ce},
+           'cruiseKmh': {'orig': oc, 'candidate': cc}}
     rep['orig_stats'] = {k: stats([x.get(k) for x in o]) for k in keys}
     rep['cand_stats'] = {k: stats([x.get(k) for x in c]) for k in keys}
     ratios = {}
@@ -91,7 +116,7 @@ def main():
     rep['runs'] = len(o)
     rep['allFinished'] = all(x['finished'] for x in o + c)
     rep['perRun'] = [{'seed': x['seed'], 'pattern': x['pattern'], 'orig': x, 'cand': y} for x, y in zip(o, c)]
-    print(json.dumps({k: rep[k] for k in ['runs', 'allFinished', 'stageListsEqual', 'earlierStagesEqual', 'orig_stats', 'cand_stats', 'ratio_cand_over_orig']}, indent=1))
+    print(json.dumps({k: rep[k] for k in ['runs', 'allFinished', 'stageListsEqual', 'earlierStagesEqual', 'cruiseKmh', 'orig_stats', 'cand_stats', 'ratio_cand_over_orig']}, indent=1))
     if a.out:
         write_json(a.out, rep)
 

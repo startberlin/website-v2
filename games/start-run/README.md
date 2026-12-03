@@ -120,7 +120,7 @@ The full technical description, with every constant and the reasoning behind it,
 | Sprite scale | `metres_per_px` in `traced_manifest.json`. Conventions: player vehicles 25 px per metre of width; roadside 4 px/m (2 px/m for buildings over 40 m); "Hi" close-ups 8 px/m; skyline 0.18 px/m. |
 | Which sprites v5 actually uses | `used_in_v5` in `traced_manifest.json`. 290 of 304 keys are placed; the rest are reserve or level-of-detail twins. Nothing is ever deleted. |
 | How it should look | `screens/scenes/` (every scenery), `screens/ui/` (every player screen) |
-| How it should behave | `docs/START-Run_development-history.md` §5: braking profile, no preselection, lock under the portal, scene length by time (≈17 s per scene at 95 km/h), clear corridor, sign clearance rules |
+| How it should behave | `docs/START-Run_development-history.md` §5: braking profile, no preselection, lock under the portal, scene length by time (≈17 s per scene; 88 km/h since website v1.5, 95 km/h before), clear corridor, sign clearance rules |
 
 ## Licences and credits (read before publishing)
 

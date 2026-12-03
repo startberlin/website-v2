@@ -12,7 +12,7 @@ function tuneOut(k) {
 function tuneHTML() {
   const row = (k, lab) => `<div class="tune-row"><label for="tune_${k}">${lab}</label><input type="range" id="tune_${k}" min="${TUNE_LIM[k][0]}" max="${TUNE_LIM[k][1]}" step="5" value="${Math.round(TUNE[k] * 100)}"><output id="tuneOut_${k}" for="tune_${k}">${tuneOut(k)}</output></div>`;
   return row('speed', 'Cruise speed') + row('length', 'Scene length') +
-    '<p class="tune-note">Relative to the current setting: 95 km/h, about 17–21 s per scene. Scene length is time, so another speed changes how far you drive per scene, not how long. New values apply from the next scene.</p>' +
+    '<p class="tune-note">Relative to the current setting: 88 km/h, about 17–21 s per scene. Scene length is time, so another speed changes how far you drive per scene, not how long. New values apply from the next scene.</p>' +
     '<div class="tune-acts"><button type="button" class="tune-b" data-tune="reset">Reset to 100 %</button><button type="button" class="tune-b" data-tune="restart">Restart run</button></div>';
 }
 function tuneWire(root, onRestart) {

@@ -3,7 +3,7 @@
 // rule-abiding lane changes that can be retargeted until the portal, choice locks under the portal.
 // ------------------------------------------------------------------
 const V_APP = 4.6;                         // approach speed after a choice (segments/s, ~4.4 m/s, a slow roll to the portal)
-const ALAT = 6.0 * MU, VLAT = 7.0 * MU, JLAT = 24 * MU;   // lateral acceleration / speed / jerk limits (units)
+const ALAT = 7.2 * MU, VLAT = 8.4 * MU, JLAT = 28 * MU;   // lateral acceleration / speed / jerk limits (units); website v1.5: +20 % for a quicker move into the exit lane (v5: 6.0 / 7.0 / 24)
 const SIG_T = { blink: 1.0, hand: 1.0, look: 0.7, rail: 0.45 };   // indicator: two full blinks at 1.5 Hz (on 0-0.33 s and 0.67-1.0 s) before moving
 const START_STAGE = { kind: 'start', set: 'oberbaum', n: 2, chosen: null, uid: 'start' };
 const DIR = { di: -2, st: START_STAGE, tr: null, vz: 0, v: 0, t: 0, title: 0, vehX: 0, vx: 0, ax: 0, camX: 0, camV: 0, camd: CAMD_CRUISE, ch: chU('car'), vstyle: 'car', prevStyle: null, swap: null, swapped: true,
@@ -91,7 +91,7 @@ function dirStep(dt) {
   } else if ((st.kind === 'fork' || st.kind === 'duel') && st.chosen != null && !behind) {
     // after the portal the branch bends away: keep the speed low enough that the bend stays a calm curve (lateral accel <= ~7 m/s2)
     vT = Math.min(vT, curveCap(sf, V_APP));
-    if (sf < tr.sJoin && (DIR.lockV || 0) > TIMING.exitV * 0.8) vT = Math.min(vT, Vc * lerp(TIMING.exitV, 1, smooth((sf - tr.sPortal) / Math.max(8, tr.sJoin - tr.sPortal))));   // v5.2: exit speed under the portal, back to cruise over the branch
+    if (sf < tr.sJoin && (DIR.lockV || 0) > TIMING.exitV * 0.8) vT = Math.min(vT, Vc * lerp(TIMING.exitV, 1, smooth((sf - tr.sPortal) / Math.max(8, (tr.sJoin - tr.sPortal) * TIMING.exitRamp))));   // v5.2: exit speed under the portal, back to cruise over the branch (website v1.5: over its first exitRamp share)
   } else if (st.kind === 'finale') {
     const dS = Math.min(Vc * TIMING.finSlow * TIMING.finScale, tr.sGate - 30), vg = tr.tor ? 0.3 : 0.42;   // v5 Tor: through the passage at a calm speed, the car stops just beyond it; v5.4: slowing starts on Unter den Linden
     const d = tr.sGate - sf; if (d > dS) vT = Vc; else if (d > 0) vT = lerp(vg * Vc, Vc, smooth(d / dS));
@@ -182,7 +182,7 @@ function curveCap(sf, vMin, aLat) {
   return vCap;
 }
 // time for a lateral move of e metres with the lateral controller (accelerate at ALAT, ease in at LC_EASE * ALAT)
-const LC_EASE = 0.5;
+const LC_EASE = 0.7;   // website v1.5: 0.5 -> 0.7, a quicker settle into the exit lane
 function lcTime(e) { if (e < 0.05) return 0; const a1 = ALAT / MU, a2 = LC_EASE * ALAT / MU, vl = VLAT / MU; let v = Math.sqrt(2 * e / (1 / a1 + 1 / a2)); if (v <= vl) return v / a1 + v / a2 + 0.25; return vl / a1 + vl / a2 + (e - vl * vl / 2 * (1 / a1 + 1 / a2)) / vl + 0.25; }
 // lateral position of a target key at segment sf (the lane the vehicle is leaving), null if unknown
 function keyX(key, sf) { const tr = DIR.tr, st = DIR.st; if (!key || !tr) return null; if (key === 'home') return tr.homeAt(sf); const m = /^p(\d+)$/.exec(key); if (m && st && (st.kind === 'fork' || st.kind === 'duel')) return laneC(tr, +m[1], sf); return null; }

@@ -14,7 +14,10 @@ const TRAM_SETS = new Set(['alex', 'kastanie', 'hackesche', 'oberholz', 'moabit'
 const D_APP = 12;                // stop line to portal (segments ~ metres)
 // v5.2 (user): every scene lasts 12-18 s with reading time, all scenes about equally long: cruise, braking, a street stage and the finale approach are set in seconds of driving
 // exitV: every vehicle takes the exit at this share of its cruise speed (a choice made early no longer races through); accLow: pulling away (segments/s2 below 6 segments/s)
-const TIMING = { cruise: 10.6, brake: 3.3, street: 16.8, lastStreet: 6, finale: 5.0, finScale: 0.85, exitV: 0.45, exitT: 2.4, accLow: 4.6, finSlow: 7.0 };   // v5.3 (user): 95 km/h, every scene 16-25 s; tuning: timing/scenet.py
+const TIMING = { cruise: 10.6, brake: 3.3, street: 16.8, lastStreet: 6, finale: 5.0, finScale: 0.85, exitV: 0.6, exitT: 2.4, exitRamp: 0.6, branch: 1.7, accLow: 5.5, finSlow: 7.0 };   // v5.3 (user): 95 km/h, every scene 16-25 s; tuning: timing/scenet.py
+// website v1.5 (user): cruise 88 km/h (VC, -7 %), scene transitions (stop line -> next scenery) about 14 % quicker: exit speed
+// 0.45 -> 0.6 of cruise, back to cruise over the first 60 % of the branch (exitRamp), branch length 2.0 -> 1.7 s of cruise
+// (branch, min 36 / max JOIN segments), pulling away 4.6 -> 5.5, lateral limits +20 % and LC_EASE 0.7 (18_director.js); measured: qa/timing.py
 // v5.4 finSlow: the car starts slowing for the Brandenburger Tor this many seconds of cruise before it (v5.3: about 3 s)
 // website v1.5: the scenery after the last crossroad is a short excerpt (lastStreet s); the Unter den Linden approach and its slowing are
 // finScale of their v1.4 length (Pariser Platz and the gate keep their real measurements, the Linden rows are re-spaced, none dropped)
@@ -169,7 +172,7 @@ function buildTrack(st, prevVeh) {
     tr.Tb = TIMING.brake; tr.Db = Vc * TIMING.brake * BRK.Dn;
     tr.sStop = tr.sAnn + tr.Db; tr.sLine = tr.sStop + 5; tr.sSplit = Math.max(SEAM + 8, tr.sAnn - 100, cls === 'via' ? 84 : 0); tr.sWide = Math.min(tr.sStop - 6, Math.max(tr.sAnn + 8, tr.sSplit + 30)); tr.sArrow = tr.sStop - 10; tr.sPortal = tr.sStop + D_APP; tr.sLock = tr.sPortal - 1.2;
     tr.sBr = C.lanes ? tr.sPortal : tr.sPortal + 12;
-    tr.join = Math.round(clamp(Vc * 2.0, 36, JOIN)); tr.sJoin = Math.ceil(tr.sBr + tr.join);   // integer: the next track's segments are indexed from here
+    tr.join = Math.round(clamp(Vc * TIMING.branch, 36, JOIN)); tr.sJoin = Math.ceil(tr.sBr + tr.join);   // integer: the next track's segments are indexed from here
   } else if (kind === 'finale') {
     tr.tor = sd.id === 'linden_finale';   // v5: the five passages of the Brandenburger Tor are the gates
     tr.sGate0 = (tr.tor ? 150 : 128) + Math.round(Vc * tuneT(TIMING.finale, 0)); tr.sGate = Math.max(Math.round(tr.sGate0 * TIMING.finScale), Math.min(tr.sGate0, tr.tor ? 150 : 128)); tr.sSplit = tr.sGate - 110; tr.sPortal = tr.tor ? Math.ceil(tr.sGate + TOR.rowW * M2S) + 4 : tr.sGate; tr.sWide = tr.tor ? tr.sGate - 36 : tr.sGate; tr.sArrow = 1e9; tr.sStop = 1e9; tr.sFinStop = tr.tor ? tr.sGate + 12 : tr.sGate + 30; tr.sJoin = 1e9; tr.sAnn = 1e9; tr.Db = 0;

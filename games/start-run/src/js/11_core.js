@@ -29,7 +29,7 @@ const VSIG = { car: 'blink', sports: 'blink', float: 'blink', truck: 'blink', bo
 // ---- world scale -------------------------------------------------------------
 const SEG = 200, ROADW = 1000, MU = 208;          // world units: a segment is ~0.96 m, 208 units per metre
 const DRAW = 210;                                  // draw distance in segments
-const VC = 95 / 3.6 * MU / SEG;                    // cruise speed in segments per second: v5.3 (user) the car cruises at exactly 95 km/h (v5.2: 105, v5: 119)
+const VC = 88 / 3.6 * MU / SEG;                    // cruise speed in segments per second: website v1.5 (user) the car cruises at 88 km/h, 7 % slower (v5.3: 95, v5.2: 105, v5: 119)
 const CAMD_CRUISE = 0.92, CAMD_STOP = 1.6;         // focal length: wide while driving, a gentle telephoto at the stop line
 const LWP = 4.5 * MU;                              // lane / track spacing under the portal (one sign board per lane)
 const SPREAD = 0.7;
