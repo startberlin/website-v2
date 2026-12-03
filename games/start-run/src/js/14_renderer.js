@@ -610,6 +610,7 @@ function drawPlayer(g, ctx, V, vstyle, x, alpha, dy) {
     g.R(x0 + Math.round(26 * sc), 0, 1, y0 + 2, '#c8ccd8'); }
   else if (!['boat', 'ferry'].includes(vstyle)) { ctx.fillStyle = 'rgba(0,0,16,.5)'; ctx.fillRect(x0 + 2, H - 3, rw - 4, 3); }
   ctx.drawImage(liftShrunk(vstyle, shr(S.c[fi], fi, 0.5)), x0, y0);
+  drawPlate(ctx, vstyle, x0, y0, rw);   // START BERLIN plate on the shrunk trucks (14d_player_vehicle.js)
   // indicator overlay (lamps of the blink frames), brake lights
   if (V.blink && sig === 'blink') { const nm = V.blink < 0 ? 'blinkL' : 'blinkR'; const ov = vehOverlay(key, nm); if (ov) ctx.drawImage(shr(ov, nm, 0.2), x0, y0); }
   if (V.brake) { const ov = vehOverlay(key, 'brake'); if (ov) ctx.drawImage(shr(ov, 'brake', 0.2), x0, y0); }

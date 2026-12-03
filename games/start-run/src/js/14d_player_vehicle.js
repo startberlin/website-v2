@@ -5,7 +5,8 @@
 // ('<key>_player', registered in the REFRAW cache) and the traffic keeps the original sprites.
 //  - convertible: START badge | BERLIN number plate (sketch 04 A, one row lower), and the traced driver taken out of
 //    the sprite (the driver's seat back is drawn there instead); 14e_drivers.js draws the run's driver and co-driver
-//  - sports car: driver lifted 2 px, with tinted shoulders behind the rear window (sketch 06)
+//  - sports car: driver lifted 2 px, with tinted shoulders behind the rear window (sketch 06), and the same START badge |
+//    BERLIN plate; the sound truck and the parade float carry a small START badge | B plate (drawPlate)
 //  - ferry and cable car: driver lifted 1 px at the size the game draws them (liftShrunk)
 //  - both cars: the crossroad 3 sticker and the crossroad 4 livery detail (sketch 17, main variants), baked into extra
 //    copies '<key>~<sticker>|<livery>' so lean, brake and indicator frames carry them too
@@ -102,11 +103,27 @@ const PLATE_ROWS = (() => {
   for (let j = 0; j < 6; j++) rows.push('oO' + badge[j] + 'OoO' + (word[j] || 'O'.repeat(19)) + 'Oo');
   rows.push('o'.repeat(33)); return rows;
 })();
+const PLATE_PAL = { o: '#9aa0b8', O: '#0b0b3a', i: '#5c6084', I: '#eef2f8' };
+// the trucks (sound truck, parade float) are drawn shrunk and have only about 18 px between their rear wheels: a
+// 17 x 8 plate with the same frame, the same unaltered badge and the same font, cut to the city letter B (as on real
+// Berlin plates). It is painted at screen size after the shrink, so the badge stays pixel-identical.
+const PLATE_MINI = PLATE_ROWS.map(r => r.slice(0, 15) + r.slice(31));   // frame, badge, divider, B, frame
+// top-left corner of the small plate in the shrunk vehicle: centred, hanging from the rear bumper between the wheels
+const PLATE_AT = { truck: { y: 43 }, float: { y: 51 } };
+let PLATE_CANVAS = null;
+function drawPlate(ctx, vstyle, x0, y0, rw) {
+  const P = PLATE_AT[vstyle]; if (!P) return;
+  if (!PLATE_CANVAS) {
+    const w = PLATE_MINI[0].length, h = PLATE_MINI.length; PLATE_CANVAS = mkCanvas(w, h); const cx = PLATE_CANVAS.getContext('2d');
+    PLATE_MINI.forEach((r, y) => { for (let x = 0; x < w; x++) { cx.fillStyle = PLATE_PAL[r[x]]; cx.fillRect(x, y, 1, 1); } });
+  }
+  ctx.drawImage(PLATE_CANVAS, x0 + Math.round((rw - PLATE_CANVAS.width) / 2), y0 + P.y);
+}
 const SEAT_ROWS = ['.dddddddd.', '.dEEEEEEd.', 'dEEEEEEEEd', 'deeeeeeeed', 'deeeeeeeed', 'deeeeeeeed'];
 function setCh(rows, y, x, ch) { const r = rows[y]; if (x < 0 || x >= r.length) return; rows[y] = r.slice(0, x) + ch + r.slice(x + 1); }
 function playerCabrio() {
   const R = refRaw('cabrioRear');
-  const pal = Object.assign({}, R.pal, { o: '#9aa0b8', O: '#0b0b3a', i: '#5c6084', I: '#eef2f8' });
+  const pal = Object.assign({}, R.pal, PLATE_PAL);
   const frames = R.frames.map(f => {
     const rows = f.slice(); const dx = frameDx(rows, 2, 'Q', 9);
     // the traced driver (hair, skin, cyan jacket) goes; behind it: glass (rows 1, 3), the windscreen bar (row 2), the cabin (rows 4-9)
@@ -117,11 +134,15 @@ function playerCabrio() {
   });
   return Object.assign({}, R, { pal, frames });
 }
+// the sports car has the same width: the same 33 x 8 plate over its rear panel (rows 21-28), in palette letters the
+// sports car does not use (its o / O are the driver's shoulders)
+const PLATE_SPORTS = { o: 'Q', O: 'U', i: 'i', I: 'I' };
 function playerSports() {
   const R = refRaw('sportsRear'); const k = 2;
-  const pal = Object.assign({}, R.pal, { o: '#127080', O: '#0e5866' });
+  const pal = Object.assign({}, R.pal, { o: '#127080', O: '#0e5866', Q: PLATE_PAL.o, U: PLATE_PAL.O, i: PLATE_PAL.i, I: PLATE_PAL.I });
   const frames = R.frames.map(f => {
     const rows = f.slice(); const dx = frameDx(rows, 0, 'b', 11);
+    PLATE_ROWS.forEach((r, j) => { for (let i = 0; i < r.length; i++) setCh(rows, 21 + j, 8 + i, PLATE_SPORTS[r[i]]); });
     const pts = []; for (let y = 2; y <= 6; y++) for (let x = 12 + dx; x <= 22 + dx; x++) if ('xsS'.includes(rows[y][x])) pts.push([x, y, rows[y][x]]);
     if (!pts.length) return rows;
     pts.forEach(([x, y, c]) => setCh(rows, y - k, x, c));
