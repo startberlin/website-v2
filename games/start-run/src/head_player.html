@@ -101,6 +101,9 @@ button { font: inherit; }
 .land .pad.t2 .opts.acts > li:has(> [data-act="restart"]) { grid-column: auto; }
 .land .pad.t2 .act { padding-inline: .6em; }
 .land .pad.t2 .act--go { min-height: 48px; }
+/* result beside the picture: when the podium's full descriptions make the column scroll, the primary action stays in
+   view at its foot (it settles back into place above "Your result in detail" at the end of the column) */
+.land .opts.acts > li:has(> .act--go) { position: sticky; bottom: 0; z-index: 1; }
 
 .act { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; min-height: max(48px, 3.2em); padding: .7em 1em; border-radius: 8px; border: 2px solid transparent;
   font-weight: 700; font-size: 1.05em; line-height: 1.3; text-align: center; text-decoration: none; cursor: pointer; touch-action: manipulation; transition: background-color var(--dur), color var(--dur), border-color var(--dur); }
@@ -149,14 +152,13 @@ canvas.char { flex: none; display: block; width: 64px; height: 88px; image-rende
 .rank-name { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 10px; }
 .rank-name small { font-family: var(--font-pixel); font-size: 8px; line-height: 1.5; letter-spacing: .08em; color: var(--fg-muted); }
 .rank-row .bubble { display: block; margin: 6px 0 0 4px; }
-/* low landscape screens (phones): true-size figures and three-line bubbles; the detail sheet shows the full text */
+/* low landscape screens (phones): true-size figures and smaller bubbles; the bubbles always show the full text
+   (the answer column scrolls when it does not fit) */
 .short canvas.char, .pad.t1 canvas.char { width: 32px; height: 44px; }
 .short .slot--char, .pad.t1 .slot--char { grid-template-areas: "char kick" "char name" "char bubble"; padding: .5em .7em; }
 .short .slot--char canvas.char, .pad.t1 .slot--char canvas.char { margin-top: 0; align-self: center; }
 .short .slot .bubble, .pad.t1 .slot .bubble { padding: .35em .6em; font-size: .72rem; }
-.short .slot .bubble::before, .pad.t1 .slot .bubble::before { top: 8px; }
-.short .slot .bubble-text, .pad.t1 .slot .bubble-text { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden; }
-.toast { position: fixed; left: 50%; bottom: max(12px, env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); background: var(--paper); color: var(--ink); padding: 8px 12px; border-radius: 6px; font-size: 14px; z-index: 30; opacity: 0; pointer-events: none; transition: opacity var(--dur); }
+.short .slot .bubble::before, .pad.t1 .slot .bubble::before { top: 8px; }.toast { position: fixed; left: 50%; bottom: max(12px, env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); background: var(--paper); color: var(--ink); padding: 8px 12px; border-radius: 6px; font-size: 14px; z-index: 30; opacity: 0; pointer-events: none; transition: opacity var(--dur); }
 .toast.show { opacity: 1; }
 /* result screen: the copyright note and the Credits button in two corners of the picture, small and on a dark chip
    so they stay legible over any scenery; the button's tap area is 44 px although the chip is smaller (23c_credits.js) */
