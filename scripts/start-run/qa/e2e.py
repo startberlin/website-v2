@@ -10,12 +10,14 @@ the pages really show it. Per browser x viewport x page it checks: announcement 
 (dialog, focus inside, background inert, scroll lock, no overflow, first frame time); phones in portrait: the rotate
 screen without the game, paused, then landscape resumes; closing by Close, Esc and browser Back (focus returns to the
 trigger, scroll position kept); Skip game / Skip to application; a keyboard-only run to the result (1-4, arrows, Enter)
-including the tiebreak when it comes; skip to conclusion at crossroad 4 (keyboard); result characters and bubbles; the
-result CTA per status; the detail sheet and the Esc order; Drive again; all overlay controls >= 44 px; console errors and
-failed requests. Layout: the start screen has no start button (the picture is the start button, "Start START Run", started
-by Enter, a click and, under --extras, Space), shows the picture full size without the answer column and with Skip/Close in
-the top bar; when the run starts the picture animates to the left and the controls move to the top of the answer column;
-Close is visible and not covered in every state. --extras adds reduced motion (no animation), forced colours and 200 %
+including the tiebreak when it comes; skip to conclusion at crossroad 4 (keyboard); result characters and bubbles (full
+text: no clamp, ellipsis or clipping, clear of the picture corners; every result action reachable); the result CTA per
+status; the detail sheet and the Esc order; Drive again; all overlay controls >= 44 px; console errors and failed
+requests. Layout: the start screen has no start button (the picture is the start button, "Start START Run", started by
+Enter, a click and, under --extras, Space), shows the picture full size without the answer column and with Skip in the
+top bar; when the run starts the picture animates to the left and Skip moves to the top of the answer column; the result
+has no Skip. Close is one icon-only cross ("Close START Run") at the right end of the top bar, visible and not covered
+in every state. --extras adds reduced motion (no animation), forced colours and 200 %
 text on the overlay bar; --nojs the no-JS fallback. Screenshots go to <out>/shots, the report to <out>/report.json.
 
 The game is stepped deterministically through window.__K4 (TEST.manual + 1/60 s frames, see k4lib.DRIVER_JS); all
@@ -69,13 +71,39 @@ TARGETS_JS = """() => [...document.querySelectorAll('[data-start-run-overlay] :i
     inView: r.left >= -0.5 && r.top >= -0.5 && r.right <= innerWidth + 0.5 && r.bottom <= innerHeight + 0.5 }; })"""
 
 
-# Close: rendered, inside the viewport and the topmost element at its centre
-CLOSE_JS = """() => { const b = document.querySelector('[data-start-run-close]'); if (!b || !b.getClientRects().length) return { ok: false, why: 'not rendered' };
+# Close: one icon-only cross ("Close START Run"), always the last item of the top bar, inside the viewport, >= 44 px
+# and the topmost element at its centre
+CLOSE_JS = """() => { const all = document.querySelectorAll('[data-start-run-close]'), b = all[0]; if (!b || !b.getClientRects().length) return { ok: false, why: 'not rendered' };
   const r = b.getBoundingClientRect(); const x = (r.left + r.right) / 2, y = (r.top + r.bottom) / 2;
   const inView = r.left >= -0.5 && r.top >= -0.5 && r.right <= innerWidth + 0.5 && r.bottom <= innerHeight + 0.5;
-  const hit = inView ? document.elementFromPoint(x, y) : null; const c = b.closest('[data-start-run-controls]');
+  const hit = inView ? document.elementFromPoint(x, y) : null; const bar = b.parentElement;
+  const name = b.getAttribute('aria-label'), text = b.textContent.trim();
+  const inBar = !!bar && bar.classList.contains('bar') && bar.lastElementChild === b;
+  const br = bar ? bar.getBoundingClientRect() : null; const rightEnd = !!br && br.right - r.right <= parseFloat(getComputedStyle(bar).paddingRight) + 1;
   return { ok: inView && getComputedStyle(b).visibility !== 'hidden' && !!hit && b.contains(hit), inView, hit: hit && (hit.tagName + '.' + hit.className).slice(0, 60),
-    where: c && c.parentElement ? (c.parentElement.id || c.parentElement.className) : null, r: [r.left, r.top, r.right, r.bottom].map(Math.round) }; }"""
+    where: inBar ? 'bar' : bar ? (bar.id || bar.className) : null, inBar, rightEnd, count: all.length, name, text, tag: b.tagName,
+    size: [r.width, r.height].map(Math.round), r: [r.left, r.top, r.right, r.bottom].map(Math.round) }; }"""
+
+# result podium: every bubble shows its whole description (no clamp, no ellipsis, nothing hidden), nothing overlaps the
+# picture's copyright note / Credits chip, and every result action can be reached in the (scrolling) answer column
+PODIUM_JS = """() => { const rect = e => { const r = e.getBoundingClientRect(); return [r.left, r.top, r.right, r.bottom]; };
+  const ov = (a, b) => a[0] < b[2] - 1 && b[0] < a[2] - 1 && a[1] < b[3] - 1 && b[1] < a[3] - 1;
+  const pad = document.querySelector('.start-run #pad');
+  const corners = ['.start-run #creditNote', '.start-run #creditsBtn'].map(s => document.querySelector(s)).filter(e => e && e.getClientRects().length).map(rect);
+  const bubbles = [...document.querySelectorAll('.start-run #options .slot .bubble')].map(p => { const t = p.querySelector('.bubble-text') || p; const cs = getComputedStyle(t), ps = getComputedStyle(p);
+    return { len: t.textContent.trim().length, sh: t.scrollHeight, ch: t.clientHeight, psh: p.scrollHeight, pch: p.clientHeight, sw: p.scrollWidth, cw: p.clientWidth,
+      ellipsis: cs.textOverflow === 'ellipsis' || ps.textOverflow === 'ellipsis', clamp: (cs.webkitLineClamp && cs.webkitLineClamp !== 'none') || (ps.webkitLineClamp && ps.webkitLineClamp !== 'none'),
+      overCorner: corners.some(c => ov(rect(p), c)) }; });
+  const clipped = bubbles.filter(b => b.sh > b.ch + 1 || b.psh > b.pch + 1 || b.sw > b.cw + 1 || b.ellipsis || b.clamp || b.overCorner);
+  const st0 = pad ? pad.scrollTop : 0; const reach = [];
+  for (const a of document.querySelectorAll('.start-run #options :is(a, button)')) {
+    a.scrollIntoView({ block: 'nearest' }); const r = a.getBoundingClientRect(); const h = document.elementFromPoint((r.left + r.right) / 2, (r.top + r.bottom) / 2);
+    reach.push({ act: a.dataset.act || a.textContent.trim().slice(0, 20), ok: !!h && a.contains(h) });
+  }
+  if (pad) pad.scrollTop = st0;
+  const cta = document.querySelector('.start-run #options .act--go'); let ctaTop = null;
+  if (cta && pad) { const c = cta.getBoundingClientRect(), p = pad.getBoundingClientRect(); ctaTop = { top: Math.round(c.top - p.top), padH: Math.round(p.height), visible: c.top < p.bottom - 20 }; }
+  return { bubbles, clipped, reach, unreachable: reach.filter(x => !x.ok), cta: ctaTop, padScrolls: !!pad && pad.scrollHeight > pad.clientHeight + 1 }; }"""
 
 # picture, answer column and where the site's controls sit
 LAYOUT_JS = """() => { const g = s => { const e = document.querySelector(s); if (!e || !e.getClientRects().length) return null; const b = e.getBoundingClientRect(); return [b.left, b.top, b.right, b.bottom].map(Math.round); };
@@ -91,7 +119,19 @@ LAYOUT_JS = """() => { const g = s => { const e = document.querySelector(s); if 
 def check_close(R, where):
     c = R.ev(CLOSE_JS)
     R.check(f'Close visible and not covered ({where})', c['ok'], c)
+    R.check(f'Close is one icon-only button named "Close START Run" ({where})',
+            c.get('count') == 1 and c.get('tag') == 'BUTTON' and c.get('name') == 'Close START Run' and not c.get('text'), c)
+    R.check(f'Close at the right end of the top bar, >= 44 px ({where})',
+            c.get('inBar') and c.get('rightEnd') and min(c.get('size') or [0]) >= 44, c)
     return c
+
+
+def check_podium(R, where):
+    p = R.ev(PODIUM_JS)
+    R.check(f'{where}: podium bubbles show the full text (no clamp, ellipsis or clipping, clear of the picture corners)',
+            len(p['bubbles']) == 2 and not p['clipped'], p)
+    R.check(f'{where}: every result action reachable in the answer column', p['reach'] and not p['unreachable'], p)
+    return p
 
 
 def check_start_screen(R, where):
@@ -106,7 +146,7 @@ def check_start_screen(R, where):
         # the player keeps 16 px side gutters and 8 px top/bottom padding
         full = fw >= sw - 2 * 16 - 6 or fh >= sh - 2 * 8 - 3
         R.check(f'{where}: picture full size on the start screen', full, {'frame': [fw, fh], 'stage': [sw, sh]})
-    R.check(f'{where}: Skip/Close in the top bar on the start screen', L['ctlIn'] == 'bar', L)
+    R.check(f'{where}: Skip in the top bar on the start screen', L['ctlIn'] == 'bar', L)
     check_close(R, where)
     return L
 
@@ -120,9 +160,9 @@ def check_run_layout(R, where, anims_at_start, expect_anim=True):
         else:
             R.check(f'{where}: no picture animation (reduced motion)', anims_at_start == 0, anims_at_start)
         R.check(f'{where}: picture left, answer column right', not L['intro'] and L['pad'] is not None and L['frame'] is not None and L['frame'][2] <= L['pad'][0] + 1, L)
-        R.check(f'{where}: Skip/Close at the top of the answer column', L['ctlIn'] == 'pad' and L['ctlFirst'], L)
+        R.check(f'{where}: Skip at the top of the answer column', L['ctlIn'] == 'pad' and L['ctlFirst'], L)
     else:
-        R.check(f'{where}: portrait layout keeps Skip/Close in the top bar', not L['intro'] and L['ctlIn'] == 'bar', L)
+        R.check(f'{where}: portrait layout keeps Skip in the top bar', not L['intro'] and L['ctlIn'] == 'bar', L)
     R.check(f'{where}: start target gone during the run', not (L['screenStart'] or {}).get('visible'), L)
     check_close(R, where)
     return L
@@ -301,9 +341,9 @@ def keyboard_run(R, status, page, landscape_vp, skip_at=None, label='run'):
     R.shot(f'{label}_result')
     R.targets('result')
     check_close(R, f'{label} result')
-    L = R.ev(LAYOUT_JS)
-    if L['land']:
-        R.check(f'{label} result: Close at the top of the answer column', L['ctlIn'] == 'pad' and L['ctlFirst'], L)
+    check_podium(R, f'{label} result')
+    R.check(f'{label} result: no skip row in the answer column or the bar',
+            not ev('() => { const c = document.querySelector("[data-start-run-controls]"); return !!c && c.getClientRects().length > 0; }'))
     if label != 'run':
         return
     # detail sheet via keyboard, Esc order
@@ -640,10 +680,10 @@ def test_extras(br, bname, status, args, shots):
             pg.wait_for_timeout(200)
             R.check('reduced motion: keys still play (exit taken at once)', R.ev('() => __K4.G.log.length') == 1, R.ev('() => [__K4.G.phase, __K4.G.log.length]'))
         if kind == 'forced-colors':
-            bd = R.ev("() => [...document.querySelectorAll('[data-start-run-overlay] .bar__button, .start-run .act, .start-run .lane')].filter(e => e.getClientRects().length).map(e => { const cs = getComputedStyle(e); return [e.textContent.trim().slice(0, 20), cs.borderTopStyle, cs.borderTopWidth]; })")
+            bd = R.ev("() => [...document.querySelectorAll('[data-start-run-overlay] :is(.bar__button, .bar__close-box), .start-run .act, .start-run .lane')].filter(e => e.getClientRects().length).map(e => { const cs = getComputedStyle(e); return [e.textContent.trim().slice(0, 20), cs.borderTopStyle, cs.borderTopWidth]; })")
             R.check('forced colours: overlay and game buttons keep a visible border', bd and all(b[1] != 'none' and b[2] != '0px' for b in bd), bd)
         if kind == 'text-200':
-            b = R.ev("""() => { const bar = document.querySelector('[data-start-run-overlay] .bar'); const items = [...bar.querySelectorAll('.bar__title, .bar__button')].filter(e => e.getClientRects().length).map(e => { const r = e.getBoundingClientRect(); return { t: e.textContent.trim().slice(0, 24), r: [r.left, r.top, r.right, r.bottom].map(Math.round) }; });
+            b = R.ev("""() => { const bar = document.querySelector('[data-start-run-overlay] .bar'); const items = [...bar.querySelectorAll('.bar__title, .bar__button, .bar__close')].filter(e => e.getClientRects().length).map(e => { const r = e.getBoundingClientRect(); return { t: (e.getAttribute('aria-label') || e.textContent).trim().slice(0, 24), r: [r.left, r.top, r.right, r.bottom].map(Math.round) }; });
               const ov = (a, b) => a.r[0] < b.r[2] - 1 && b.r[0] < a.r[2] - 1 && a.r[1] < b.r[3] - 1 && b.r[1] < a.r[3] - 1;
               let overlap = []; for (let i = 0; i < items.length; i++) for (let j = i + 1; j < items.length; j++) if (ov(items[i], items[j])) overlap.push([items[i].t, items[j].t]);
               return { items, overlap, sw: bar.scrollWidth, cw: bar.clientWidth, outside: items.filter(x => x.r[0] < 0 || x.r[2] > innerWidth), fs: getComputedStyle(bar.querySelector('.bar__button')).fontSize, barH: Math.round(bar.getBoundingClientRect().height), vh: innerHeight }; }""")
