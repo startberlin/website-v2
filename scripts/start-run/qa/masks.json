@@ -1,0 +1,12 @@
+{
+ "_doc": "Regions allowed to change. rect = [x0, y0, x1, y1) in game pixels (240x135). apply/except are fnmatch patterns on the image path relative to the capture dir. 'vehicle' masks the union of the player-vehicle boxes the capture recorded in both builds, padded by [left, top, right, bottom].",
+ "rects": [
+  {"name": "tachometer", "rect": [186, 88, 240, 135], "apply": ["scenes/*", "run/*"], "except": ["scenes/start*", "run/*/00_title*"]},
+  {"name": "title_band", "rect": [0, 8, 240, 56], "apply": ["scenes/start*", "run/*/00_title*"]},
+  {"name": "title_card", "rect": [96, 0, 240, 22], "apply": ["run/*_tc.png"]},
+  {"name": "vehicle_truck_plate", "rect": [108, 116, 134, 135], "apply": ["scenes/scn_rave_drive.png", "scenes/scn_karneval_*_drive.png"]},
+  {"name": "vehicle_truck_plate", "rect": [154, 116, 180, 135], "apply": ["scenes/scn_rave_stop.png", "scenes/scn_karneval_*_stop.png"]}
+ ],
+ "_vehicle_truck_plate": "The scene vehicle box is the union of what changes with the pose; the plate under the rear bumper of the sound truck and the parade float does not move with the pose, so its strip gets its own rect.",
+ "vehicle": {"apply": ["scenes/*", "run/*"], "pad": [3, 10, 3, 1]}
+}

@@ -43,6 +43,10 @@ test('documentation skips runtime checks; styles build without unrelated unit te
   const styles = createPlan(root, ['src/style.css']);
   assert.equal(styles.build, true); assert.deepEqual(styles.nativeTests, []); assert.deepEqual(styles.customTests, ['test:browser']);
 }));
+test('START Run game sources and their bundler build the site', () => fixture(root => {
+  assert.equal(createPlan(root, ['games/start-run/src/js/23_player.js']).build, true);
+  assert.equal(createPlan(root, ['scripts/start-run/bundle.mjs']).build, true);
+}));
 test('dependency changes and deleted runtime files conservatively select all tests', () => fixture(root => {
   const plan = createPlan(root, ['pnpm-lock.yaml']);
   assert.equal(plan.nativeTests.length, 2); assert.equal(plan.build, true);
