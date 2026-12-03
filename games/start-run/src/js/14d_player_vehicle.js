@@ -32,8 +32,8 @@ function withDecals(R, vstyle, decals) {
   });
   return Object.assign({}, R, { frames });
 }
-// antenna with a small flag carrying the crossroad 5 symbol, only on the final approach: it rises out of the rear deck
-// when the finale begins and slides back in once the car has stopped at the gate (k = 0..1 share raised)
+// antenna with a small flag carrying the crossroad 5 symbol: it rises out of the rear deck the moment the last question
+// of the run is answered and slides back in once the car has stopped at the gate (k = 0..1 share raised, antennaShare)
 const ANTENNA = { car: { x: 41, deck: 10 }, sports: { x: 41, deck: 7 } };
 const ANT_TOP = -7, ANT_FLAG = '#f4f1e6', ANT_SYM = '#14141c', ANT_MAST = '#8a8ea8';
 function drawAntenna(g, vstyle, d, k, x0, y0) {

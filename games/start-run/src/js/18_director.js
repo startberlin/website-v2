@@ -56,6 +56,7 @@ function camTarget() {
 function dirUpdate(dt) { const n = Math.max(1, Math.ceil(dt / (1 / 90) - 1e-6)); for (let i = 0; i < n; i++) dirStep(dt / n); }   // long frames are split, so nothing is skipped (portal, stop line)
 function dirStep(dt) {
   DIR.t += dt; if (DIR.title > 0) DIR.title -= dt;
+  if (G && G.phase === 'finale') { if (DIR.tFlag == null) DIR.tFlag = DIR.t - dt; } else DIR.tFlag = null;   // the last question is answered: the antenna flag goes up
   const st = DIR.st, tr = DIR.tr; if (!st || st.kind === 'start') { DIR.vehX = tr ? tr.homeAt(8) : 0; DIR.camX = DIR.vehX; return; }
   let sf = DIR.vz / SEG; const Vc = tr.Vc; const pick = curPick();
   // vehicle change at the seam (short staging: the old vehicle sinks and fades, the new one rises)
@@ -211,10 +212,17 @@ function driveView() {
     sway: DIR.sway, vstyle: DIR.vstyle, prevStyle: DIR.prevStyle, swap: DIR.swap, blink: DIR.blink, look: DIR.look, signal: DIR.signal, lean: DIR.lean, waiting: DIR.waiting && DIR.di === G.cur && curPick() == null,
     ant: antennaShare(fin) };
 }
-// antenna flag on the final approach: up over 0.5 s from the start of the finale, down over 0.5 s once the car stands at the gate
+// antenna flag: up (0.3 s) the moment the last question of the run is answered (crossroad 5, the tiebreak or a skip to the
+// conclusion: G.phase turns 'finale'), up all the way to the gate, down (0.5 s) once the car stands there.
+// Reduced motion: shown without animation while the run heads for the gate.
+const ANT_UP = 0.3, ANT_DOWN = 0.5;
 function antennaShare(fin) {
-  if (!fin || !isAnimated() || !DIR.rec) return 0;
-  const up = smooth(clamp((DIR.t - DIR.rec.t0) / 0.5, 0, 1)), down = DIR.rec.tHalt != null ? smooth(clamp((DIR.t - DIR.rec.tHalt) / 0.5, 0, 1)) : 0;
+  if (!G || G.phase !== 'finale' || !DIR.rec) return 0;
+  const halt = fin ? DIR.rec.tHalt : null;
+  if (!isAnimated()) return halt != null ? 0 : 1;
+  if (DIR.tFlag == null) return 0;
+  if (halt != null && halt <= DIR.tFlag) return 0;   // loaded standing at the gate (undo, sync): no flag at all
+  const up = smooth(clamp((DIR.t - DIR.tFlag) / ANT_UP, 0, 1)), down = halt != null ? smooth(clamp((DIR.t - halt) / ANT_DOWN, 0, 1)) : 0;
   return up * (1 - down);
 }
 
