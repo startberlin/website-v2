@@ -18,10 +18,12 @@ function setUp(overlay: HTMLElement) {
 	const rotate = overlay.querySelector<HTMLElement>('[data-start-run-rotate]')!;
 	const controls = overlay.querySelector<HTMLElement>('[data-start-run-controls]')!;
 	const controlsHome = controls.parentElement!;
+	// Close stays in the bar; the skip control returns in front of it.
+	const controlsNext = controls.nextElementSibling;
 	const phonePortrait = window.matchMedia(PHONE_PORTRAIT);
 	const data = overlay.dataset;
 	const options: StartRunOptions = {
-		// Skip and Close: the game shows them at the top of its answer column during a run.
+		// Skip: the game shows it at the top of its answer column during a run.
 		controls,
 		applyUrl: data.applyUrl,
 		applicationsOpen: data.applicationsOpen === 'true',
@@ -106,9 +108,9 @@ function setUp(overlay: HTMLElement) {
 		if (root && (active === overlay || active === document.body || !overlay.contains(active))) root.focus({ preventScroll: true });
 	}
 
-	// The controls belong in the top bar whenever the game cannot show them.
+	// The skip control belongs in the top bar whenever the game cannot show it.
 	const restoreControls = () => {
-		if (controls.parentElement !== controlsHome) controlsHome.append(controls);
+		if (controls.parentElement !== controlsHome) controlsHome.insertBefore(controls, controlsNext);
 	};
 
 	const unmount = () => {
@@ -249,8 +251,8 @@ function setUp(overlay: HTMLElement) {
 	window.addEventListener('resize', () => {
 		if (isOpen && !phonePortrait.matches) api?.fit?.();
 	});
-	// The stage also changes size without a window resize, e.g. when the controls
-	// leave the top bar for the game's answer column.
+	// The stage also changes size without a window resize, e.g. when the skip control
+	// leaves the top bar for the game's answer column.
 	new ResizeObserver(() => {
 		if (isOpen && !phonePortrait.matches) api?.fit?.();
 	}).observe(stage);
