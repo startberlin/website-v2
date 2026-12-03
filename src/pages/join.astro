@@ -6,7 +6,7 @@ import PageHero from '../components/PageHero.astro';
 import SectionHeading from '../components/SectionHeading.astro';
 import CommunityStats from '../components/CommunityStats.astro';
 import PhotoCardStack from '../components/PhotoCardStack.astro';
-import DepartmentTabs from '../components/member-journey/DepartmentTabs.astro';
+import DepartmentGate from '../components/start-run/DepartmentGate.astro';
 import JoinTrips from '../components/JoinTrips.astro';
 import MemberStories from '../components/MemberStories.astro';
 import groupPhoto from '../assets/hero/hero-1.jpg';
@@ -16,11 +16,9 @@ import teamLiftingPhoto from '../assets/join/team-lifting.jpg';
 import cofounderPhoto from '../assets/member-journey/cofounder-matching-night.jpg';
 import workshopPhoto from '../assets/events/workshops.jpg';
 import { pageSeo } from '../lib/seo/pages';
-import { departments, departmentsSection, membershipFee } from '../data/member-journey';
-
-const applicationsOpen = false;
-const nextApplicationRound = { label: 'April 2027', month: '2027-04' };
-const applicationUrl = 'https://forms.start-berlin.com/apply';
+import { departmentsSection, membershipFee } from '../data/member-journey';
+import { applicationsOpen, applicationUrl, nextApplicationRound } from '../data/applications';
+import StartRunOverlay from '../components/start-run/StartRunOverlay.astro';
 
 const stats = [
 	{ count: 500, suffix: '+', label: 'Alumni' },
@@ -124,7 +122,8 @@ const faqs: { question: string; answer: string }[] = [
 		>
 			<Fragment slot="description">Join Berlin's student startup community.</Fragment>
 			<Fragment slot="aside">
-				{applicationsOpen && <a href={applicationUrl} class="button hero-action">Apply now</a>}
+				{/* With JavaScript, Apply now opens START Run first; its skip and result lead to the form. */}
+				{applicationsOpen && <a href={applicationUrl} class="button hero-action" data-start-run-open>Apply now</a>}
 			</Fragment>
 		</PageHero>
 	</div>
@@ -220,7 +219,7 @@ const faqs: { question: string; answer: string }[] = [
 				{departmentsSection.headingSolid}{' '}<span data-outline>{departmentsSection.headingOutline}</span>
 				<Fragment slot="lead">{departmentsSection.subheading}</Fragment>
 			</SectionHeading>
-			<DepartmentTabs departments={departments} />
+			<DepartmentGate />
 		</section>
 
 		<MemberStories />
@@ -244,6 +243,7 @@ const faqs: { question: string; answer: string }[] = [
 			</div>
 		</section>
 	</div>
+	<StartRunOverlay />
 </Layout>
 
 <style>

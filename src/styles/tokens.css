@@ -1,4 +1,16 @@
 /* START Berlin V2. Usage and exceptions: design.md. */
+
+/* START Run's self-hosted pixel face (OFL, docs/licenses), for --font-pixel labels
+   outside the game. Browsers fetch it only when such a label is rendered. */
+@font-face {
+	font-family: "Press Start 2P";
+	font-style: normal;
+	font-weight: 400;
+	font-display: swap;
+	src: url("/fonts/press-start-2p-latin-400-normal.woff2") format("woff2");
+	unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
 :root {
 	/* Brand primitives. V2 cyan differs from the legacy site's cyan. */
 	--color-dark-blue: #00002c;
@@ -9,6 +21,31 @@
 	/* Blues sampled from the START star artwork, for the band and glow surfaces. */
 	--color-star-mid: #0092ce;
 	--color-star-deep: #004d99;
+
+	/* START Run department colours (Okabe-Ito, as in the game). Only for the game
+	   overlay; the site itself stays navy, white and cyan. */
+	--color-dept-events: #d55e00;
+	--color-dept-growth: #cc79a7;
+	--color-dept-operations: #f0e442;
+	--color-dept-people: #009e73;
+	--color-dept-partnerships: #e69f00;
+
+	/* START Run department gate on Join (DepartmentGate): the game's blue motorway
+	   sign, its warm floodlight and the ink of the pixel cursor. No department colours. */
+	--color-run-sign: #1f4fb0;
+	--color-run-sign-shade: #0d2a66;
+	--color-run-sign-text: #cfe6ff;
+	--color-run-floodlight: #fff0c8;
+	--color-run-ink: #05062b;
+	/* Light rising from the ground of a passage in hard pixel bands: warm, brighter
+	   on hover, START cyan for the open passage. */
+	--gradient-run-floodlight: linear-gradient(to bottom, transparent 0 52%, color-mix(in srgb, var(--color-run-floodlight) 5%, transparent) 52% 70%, color-mix(in srgb, var(--color-run-floodlight) 10%, transparent) 70% 86%, color-mix(in srgb, var(--color-run-floodlight) 18%, transparent) 86%);
+	--gradient-run-floodlight-hover: linear-gradient(to bottom, transparent 0 34%, color-mix(in srgb, var(--color-run-floodlight) 8%, transparent) 34% 56%, color-mix(in srgb, var(--color-run-floodlight) 16%, transparent) 56% 76%, color-mix(in srgb, var(--color-run-floodlight) 28%, transparent) 76%);
+	--gradient-run-open: linear-gradient(to bottom, color-mix(in srgb, var(--color-accent) 6%, transparent) 0 26%, color-mix(in srgb, var(--color-accent) 16%, transparent) 26% 50%, color-mix(in srgb, var(--color-accent) 30%, transparent) 50% 72%, color-mix(in srgb, var(--color-accent) 50%, transparent) 72%);
+	/* The sign's pixel frame: a white line with stepped corners, the blue margin
+	   around it and a hard pixel shadow below. */
+	--shadow-run-sign: 0 -4px 0 0 var(--color-white), 0 4px 0 0 var(--color-white), -4px 0 0 0 var(--color-white), 4px 0 0 0 var(--color-white), 0 -8px 0 0 var(--color-run-sign), 0 8px 0 0 var(--color-run-sign), -8px 0 0 0 var(--color-run-sign), 8px 0 0 0 var(--color-run-sign), 0 14px 0 0 var(--color-run-sign-shade), 4px 12px 0 0 var(--color-run-sign-shade), -4px 12px 0 0 var(--color-run-sign-shade);
+	--shadow-run-sign-text: 3px 3px 0 var(--color-run-sign-shade);
 
 	/* Semantic roles on the dark background. */
 	--text-primary: var(--color-white);
@@ -53,6 +90,8 @@
 
 	/* Font availability depends on the device. No font binaries are bundled. */
 	--font-sans: "Avenir Next", "Avenir Next LT Pro", Avenir, system-ui, sans-serif;
+	/* Pixel face for START Run labels only; the game ships its own font files. */
+	--font-pixel: "Press Start 2P", "Courier New", monospace;
 	--weight-regular: 400;
 	--weight-medium: 500;
 	--weight-semibold: 600;
@@ -73,6 +112,12 @@
 	--text-compact: 0.9375rem;
 	--text-lead: 1.0625rem;
 	--text-status-title: 1.375rem;
+	/* Press Start 2P on the department gate: passage names (8 px, one font pixel
+	   per CSS pixel) and the sign's two lines (at least 9 px and 20-26 px). */
+	--text-pixel-gate: 0.5rem;
+	--text-pixel-sign-note: 0.625rem;
+	--text-pixel-sign-note-narrow: 0.5625rem;
+	--text-pixel-sign: clamp(1.25rem, 3.2vw, 1.625rem);
 	--type-hero: clamp(1.75rem, 7vw, 5.5rem);
 	--type-hero-mobile: clamp(2rem, 10.75vw, 2.8rem);
 	--type-hero-wide-photo-mobile: clamp(2.5rem, 14vw, 3.5rem);
@@ -164,6 +209,7 @@
 	--z-filters: 40;
 	--z-navigation: 50;
 	--z-skip-link: 60;
+	--z-overlay: 70;
 	--duration-fast: 150ms;
 	--duration-ui: 200ms;
 	--duration-panel: 300ms;

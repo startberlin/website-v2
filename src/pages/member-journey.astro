@@ -6,9 +6,12 @@ import DepartmentTabs from '../components/member-journey/DepartmentTabs.astro';
 import SectionHeading from '../components/SectionHeading.astro';
 import MemberStories from '../components/MemberStories.astro';
 import { pageSeo } from '../lib/seo/pages';
+import StartRunLauncher from '../components/start-run/StartRunLauncher.astro';
+import StartRunOverlay from '../components/start-run/StartRunOverlay.astro';
 import { departments, departmentsSection, game, hero, stages } from '../data/member-journey';
 
-// No call to action while applications are closed.
+// No application call to action while applications are closed; the START Run
+// launcher is the page's only action.
 
 ---
 
@@ -33,16 +36,11 @@ import { departments, departmentsSection, game, hero, stages } from '../data/mem
 			<DepartmentTabs departments={departments} />
 		</section>
 
-		{/* Rendered only once the shared game is integrated; see game in src/data/member-journey.ts. */}
-		{game.enabled && <section id={game.id} class="game page-container"></section>}
+		<section id={game.id} class="page-container" aria-labelledby={`${game.id}-heading`}>
+			<StartRunLauncher variant="feature" headingId={`${game.id}-heading`} />
+		</section>
 
 		<MemberStories />
 	</div>
+	<StartRunOverlay />
 </Layout>
-
-<style>
-	.game {
-		min-height: 20rem;
-	}
-
-</style>
