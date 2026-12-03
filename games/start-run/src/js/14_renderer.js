@@ -325,6 +325,64 @@ function drawBillboard(ctx, it, T, k, yb, cx, t) {
   if (typeof it.fr === 'number') fi = Math.min(nf - 1, it.fr); else if (it.fr === 'cycle') fi = Math.floor(t * 0.5 + (it.ph || 0)) % nf; else if (nf > 1) fi = Math.floor(t * (it.fps || 2.5) + (it.ph || 0)) % nf;
   if (dh > 6 && dw > 4 && (it.ref || it.key)) { ctx.fillStyle = 'rgba(0,0,20,.22)'; ctx.fillRect(Math.round(dx0 + dw * 0.1), Math.round(yb - Math.max(1, dh * 0.02)), Math.round(dw * 0.8), Math.max(1, Math.round(dh * 0.02))); }
   ctx.drawImage(S.c[fi], Math.round(dx0), Math.round(dy0), Math.max(1, Math.round(dx0 + dw) - Math.round(dx0)), Math.max(1, Math.round(dy0 + dh) - Math.round(dy0)));
+  if (it.ref === 'olympiaTowers') drawOlyRings(ctx, T, it, dx0, dy0, dw / S.w);
+}
+// the Olympic rings hanging on a cable between the two towers of the Olympiastadion's east gate (Olympisches Tor).
+// Sprite coordinates of the olympiaTowers trace (160 x 146 px, 4 px per metre): the gap runs from x 36 to 124, the rings
+// (13 px = 3.25 m each) hang centred in it, level with the clock, from a cable just below the towers' upper band.
+const OLY = { cx: 80, top: 33, cable: 30, gx0: 36, gx1: 124, D: 13, cols: ['#2a7ad0', '#202020', '#d83a3a', '#f4b432', '#2ea050'] };   // blue, black, red (upper row), yellow, green (lower row)
+const OLY_RC = {};
+// the five rings at diameter D px, interlocked 3 over 2: where an upper and a lower ring cross, the upper ring is in front
+// on one side of the line through their centres and behind on the other. Small sizes become a coloured dot cluster.
+function olyRingsCanvas(D, tint, lm) {
+  const ck = D + ':' + tint + (lm ? ':lm' : ''); if (OLY_RC[ck]) return OLY_RC[ck];
+  const T = TINTS[tint] || TINTS.day; const m = lm && T.lit > 0.3 ? T.m.map((v, i) => lerp(v, [1.0, 0.9, 0.74][i], 0.55)) : T.m;   // the towers' floodlit tint (refSprite)
+  const col = h => hexRGB(h).map((v, i) => Math.min(255, Math.round(v * m[i])));
+  const dark = T.lit > 0.3; const cols = OLY.cols.map((h, i) => col(i === 1 && dark ? '#343434' : h)); const halo = col('#cfc4a6');
+  let w, h, px, o = 0;   // px: array of [x, y, colour index or -1 for the halo]; o: rim width
+  if (D < 4) {   // far away: one pixel per ring
+    const wide = D >= 2; w = wide ? 5 : 3; h = 2;
+    px = wide ? [[0, 0, 0], [2, 0, 1], [4, 0, 2], [1, 1, 3], [3, 1, 4]] : [[0, 0, 0], [1, 0, 1], [2, 0, 2], [0, 1, 3], [2, 1, 4]];
+  } else {
+    const r = D / 2, th = Math.max(1, Math.round(D * 0.15)), sp = D * 1.1, dy = D * 0.46;
+    const C = [[r, r], [r + sp, r], [r + 2 * sp, r], [r + sp / 2, r + dy], [r + 1.5 * sp, r + dy]];
+    w = Math.ceil(D + 2 * sp); h = Math.ceil(D + dy); px = [];
+    const ro = D >= 8 ? r - 0.35 : r;   // pulled in a little: no single-pixel nubs at the ring's top, bottom and sides (small rings need the full radius to stay open)
+    const dist = (i, x, y) => Math.hypot(x + 0.5 - C[i][0], y + 0.5 - C[i][1]);
+    const on = (i, x, y) => { const d = dist(i, x, y); return d <= ro && d > ro - th; };
+    const front = (u, l, x, y) => ((C[l][0] - C[u][0]) * (y + 0.5 - C[u][1]) - (C[l][1] - C[u][1]) * (x + 0.5 - C[u][0])) > 0 ? u : l;
+    const grid = new Int8Array(w * h).fill(-2);
+    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+      const hit = [0, 1, 2, 3, 4].filter(i => on(i, x, y)); if (!hit.length) continue;
+      let c = hit[0]; if (hit.length > 1) { const u = hit.find(i => i < 3), l = hit.find(i => i >= 3); c = u != null && l != null ? front(u, l, x, y) : hit[0]; }
+      grid[y * w + x] = c;
+    }
+    const gw = w, gh = h; const at = (x, y) => x >= 0 && y >= 0 && x < gw && y < gh ? grid[y * gw + x] : -2;
+    if (dark && D >= 10) { o = 1; w += 2; h += 2; }   // after dark a light rim keeps the black ring readable against the sky (smaller, the rim would swallow it)
+    for (let y = 0; y < gh; y++) for (let x = 0; x < gw; x++) { const c = at(x, y); if (c >= 0) px.push([x + o, y + o, c]); }
+    if (o) for (let y = -1; y <= gh; y++) for (let x = -1; x <= gw; x++) { if (at(x, y) >= 0 || dist(1, x, y) < ro) continue;   // the rim runs outside the black ring only
+      let nb = false; for (let a = -1; a <= 1; a++) for (let b = -1; b <= 1; b++) if ((a || b) && at(x + b, y + a) === 1) nb = true;
+      if (nb) px.push([x + 1, y + 1, -1]); }
+  }
+  const c = mkCanvas(w, h); const g = c.getContext('2d'); const id = g.createImageData(w, h);
+  px.forEach(([x, y, i]) => { const v = i < 0 ? halo : cols[i]; const q = (y * w + x) * 4; id.data[q] = v[0]; id.data[q + 1] = v[1]; id.data[q + 2] = v[2]; id.data[q + 3] = i < 0 ? 120 : 255; });
+  const cb = col('#4e4a40');
+  g.putImageData(id, 0, 0); return (OLY_RC[ck] = { c, w, h, o, cable: `rgb(${cb[0]},${cb[1]},${cb[2]})` });
+}
+// f: screen px per sprite px. Close up the rings share the towers' pixel grid; further away they are redrawn at screen size, so they stay rings / a coloured cluster
+function drawOlyRings(ctx, T, it, dx0, dy0, f) {
+  const Ds = OLY.D * f; if (Ds < 1) return;
+  const near = f >= 1; const D = near ? OLY.D : Math.max(1, Math.round(Ds)); const R = olyRingsCanvas(D, T.sd.tint, it.big); const sc = near ? f : 1;
+  const ring0 = R.w - 2 * R.o;   // width of the rings themselves
+  const x0 = Math.round(dx0 + OLY.cx * f - (ring0 / 2 + R.o) * sc), y0 = Math.round(dy0 + OLY.top * f - R.o * sc);
+  const cy = Math.round(dy0 + OLY.cable * f);
+  if (OLY.D * f >= 6) {   // the cable between the towers and the hangers down to the rings
+    const a = ctx.globalAlpha; ctx.globalAlpha = a * 0.7; ctx.fillStyle = R.cable;
+    const ch = Math.max(1, Math.round(f * 0.6)); ctx.fillRect(Math.round(dx0 + OLY.gx0 * f), cy, Math.round((OLY.gx1 - OLY.gx0) * f), ch);
+    [0.5, 1.6, 2.7].forEach(u => ctx.fillRect(Math.round(dx0 + (OLY.cx - 1.6 * OLY.D + u * OLY.D) * f), cy, ch, Math.max(1, y0 + R.o * sc - cy)));
+    ctx.globalAlpha = a;
+  }
+  ctx.drawImage(R.c, x0, y0, Math.round(R.w * sc), Math.round(R.h * sc));
 }
 const SHADED = {};
 function shadedTex(tex, f) { if (f >= 0.999) return tex.c; const ck = tex; if (!SHADED.m) SHADED.m = new Map(); const key = f.toFixed(2); let m = SHADED.m.get(tex); if (!m) { m = {}; SHADED.m.set(tex, m); } if (m[key]) return m[key]; const c = mkCanvas(tex.w, tex.h); const x = c.getContext('2d'); x.filter = `brightness(${f})`; x.drawImage(tex.c, 0, 0); return (m[key] = c); }
