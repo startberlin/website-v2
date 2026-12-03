@@ -89,12 +89,16 @@ function obstacleSpan(it, tr, s) {
   const f = TREEISH.test(it.key || it.ref || '') || /lamp|mast|laterne/i.test(it.key || it.ref || '') ? 0.22 : 0.76;   /* trees and lamp posts: only the trunk / post stands in the way */
   return [c - dw * f / 2, c + dw * f / 2, X, fx];
 }
+// items that can stand in the vehicle's way at ground level (the rest: walls, signs, overhead and far things, flat marks)
+function groundItem(it) {
+  if (it.wall || it.sign || it.seam || it.fx || it.wire || it.mover || it.bridge || it.buoyRow != null || it.pylon || it.cabin || it.big || it.flat || (it.y0 || 0) > 3.2 * MU) return false;
+  return !/^(goal_|arch_|rlight)/.test(it.key || '');
+}
 function clearCorridor(tr) {
   if (tr.cls === 'rope') return;
   for (let s = 0; s < tr.L; s++) { const list = tr.segs[s]; if (!list || !list.length) continue; let cs = null;
     for (let j = list.length - 1; j >= 0; j--) { const it = list[j];
-      if (it.wall || it.sign || it.seam || it.fx || it.wire || it.mover || it.bridge || it.buoyRow != null || it.pylon || it.cabin || it.big || it.flat || (it.y0 || 0) > 3.2 * MU) continue;
-      if (/^(goal_|arch_|rlight)/.test(it.key || '')) continue;
+      if (!groundItem(it)) continue;
       if (!cs) cs = corridorsAt(tr, s); if (!cs.length) break;
       const sp = obstacleSpan(it, tr, s); if (!sp) continue; let [a, b, X, fx] = sp; const hit = () => cs.some(([l, r]) => b > l && a < r); if (!hit()) continue;
       const dir = (a + b) / 2 >= 0 ? 1 : -1; let shift = 0;

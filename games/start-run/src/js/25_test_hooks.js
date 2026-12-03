@@ -4,3 +4,6 @@
 Object.assign(K4, { crew: CREW_TEST, crewPick, CREW_CAST, LOOK_SLOT });
 // signLog: set on = true, paint, read rows (reference vs geometric size of every sign face, and whether it was snapped to 2:1)
 Object.assign(K4, { signLog: SIGN_LOG });
+// early lane moves (an exit picked before the road splits): earlyX(track, lane) -> { side, x } or null; groundItem tells
+// which items count as obstacles at ground level (with obstacleSpan)
+Object.assign(K4, { earlyX, groundItem, VEH_HW });

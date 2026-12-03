@@ -42,11 +42,42 @@ function latTarget(sf) {
   if (st.kind === 'fork' || st.kind === 'duel') {
     if (st.chosen != null) { let c = laneC(tr, st.chosen, sf); c += chosenDrift(tr, sf); return { key: 'ch' + st.chosen, x: c }; }
     const p = curPick(); if (p != null && sf >= tr.sSplit - 4) return { key: 'p' + p, x: laneC(tr, p, sf) };
+    if (p != null) { const ex = earlyX(tr, p); if (ex) return { key: 'e' + ex.side, x: ex.x }; }   // picked before the road splits: over to that side now
     return { key: 'home', x: tr.homeAt(sf) };
   }
   if (st.kind === 'finale' && sf >= tr.sSplit - 25) return { key: 'gate', x: laneC(tr, st.chosen, Math.max(sf, tr.sSplit)) };
   if (st.kind === 'street' && tr.next && sf > tr.sJoin - 30) return { key: 'home', x: lerp(tr.homeAt(sf), tr.next.home, smooth5((sf - tr.sJoin + 30) / 28)) };
   return { key: 'home', x: tr.homeAt(sf) };
+}
+// website v1.5 (user): an exit picked before the road splits moves the vehicle at once to that side of the current road:
+// the exits left of the middle to the centre of the left half, those right of it to the centre of the right half, a middle
+// exit (3 exits) stays. Data-driven exceptions: vehicles on rails or a rope (they cannot leave their track) and sceneries
+// with oncoming traffic on the other track stay in lane; otherwise the move goes only as far as the road is free of
+// ground-level obstacles (obstacleSpan of every item, the carriageway edges) from the start of the scenery to the split,
+// and not at all when that leaves less than EARLY_MIN. Cached per track and side: { side, x } or null.
+const EARLY_MIN = 1.0 * MU;
+function earlyX(tr, p) {
+  const n = tr.n, mid = (n - 1) / 2; const side = p < mid - 0.01 ? -1 : p > mid + 0.01 ? 1 : 0; if (!side) return null;
+  tr.early = tr.early || {}; if (tr.early[side] !== undefined) return tr.early[side];
+  return (tr.early[side] = earlyCalc(tr, side));
+}
+function earlyCalc(tr, side) {
+  if (VSIG[tr.vstyle] === 'rail' || tr.cls === 'rope' || tr.cls === 'via' || (tr.onc && tr.onc.length)) return null;
+  const vh = ((VEH_HW[tr.vstyle] != null ? VEH_HW[tr.vstyle] : 0.95) + 0.35) * MU;
+  const s0 = SEAM + 2, s1 = Math.floor(tr.sSplit - 4); if (s1 <= s0) return null;
+  let want = null, lim = side < 0 ? -1e9 : 1e9;
+  for (let s = s0; s <= s1; s++) {
+    const home = tr.homeAt(s); const rg = mergeRegions(regionsAt(tr, s)).find(q => home >= q[0] && home <= q[1]); if (!rg) return null;
+    const hw = (rg[1] - rg[0]) / 2, c = (rg[0] + rg[1]) / 2; const w = c + side * hw / 2;   // centre of that half of the road
+    want = want == null ? w : side < 0 ? Math.max(want, w) : Math.min(want, w);
+    lim = side < 0 ? Math.max(lim, rg[0] + vh) : Math.min(lim, rg[1] - vh);
+    for (let q = s - 1; q <= s + 1; q++) { const list = tr.segs[q]; if (!list) continue;   // the vehicle is about 4 m long: neighbours count
+      for (const it of list) { if (!groundItem(it)) continue; const sp = obstacleSpan(it, tr, q); if (!sp) continue; const [a, b] = sp;
+        if (side < 0 && b <= home && b + vh > lim) lim = b + vh; else if (side > 0 && a >= home && a - vh < lim) lim = a - vh; } }   // (around the home lane clearCorridor keeps the road free)
+  }
+  const home = tr.homeAt(s1); const x = side < 0 ? Math.max(want, lim) : Math.min(want, lim);
+  if ((x - home) * side < EARLY_MIN) return null;
+  return { side, x };
 }
 function camTarget() {
   const tr = DIR.tr, st = DIR.st; if (!tr) return 0; const sf = DIR.vz / SEG;
@@ -122,6 +153,7 @@ function dirStep(dt) {
       if (DIR.lc && DIR.lc.phase === 'move') { if (DIR.lc.side !== side && Math.abs(dx) > LC_FLIP) { DIR.lc.side = side; DIR.lc.t = 0; DIR.lc.re = 0.45; } }   // change of mind mid-manoeuvre: indicator flips, a quick look, the move is retargeted smoothly
       // (a target that is only a settling correction away, e.g. the pick turning into the locked choice under the portal, keeps the move as it is)
       else if (DIR.lc && DIR.lc.phase === 'sig') DIR.lc.side = side;
+      else if (DIR.tgtKey && DIR.tgtKey[0] === 'e' && +DIR.tgtKey.slice(1) === side) DIR.lc = { phase: 'move', t: 0, tm: 0, side, from: DIR.tgtKey };   // on from the early side position into the exit lane: already signalled that way
       else DIR.lc = { phase: 'sig', t: 0, side, from: DIR.tgtKey };
       if (DIR.follow) { DIR.follow = false; DIR.vx = (DIR.pVt || 0) + DIR.offV; DIR.ax = 0; DIR.off = 0; DIR.offV = 0; DIR.pVg = null; }   // leave the old lane with the old lane's motion, not the new one's
     } else if (DIR.follow && DIR.pTx != null) { DIR.off += (DIR.pTx + vTl * dt) - T.x; DIR.offV += (DIR.pVt || 0) - vTl; }   // small target change: keep position and lateral velocity continuous   // a small target shift: ease into it instead of snapping
@@ -192,7 +224,7 @@ const LC_EASE = 0.7;   // website v1.5: 0.5 -> 0.7, a quicker settle into the ex
 const LC_LEAD = 0.15, LC_FLIP = 0.6 * MU, LC_INLANE = 0.3 * MU;   // look-ahead of the lateral controller (s); smallest retarget that flips the indicator; "in the lane" for the indicator
 function lcTime(e) { if (e < 0.05) return 0; const a1 = ALAT / MU, a2 = LC_EASE * ALAT / MU, vl = VLAT / MU; let v = Math.sqrt(2 * e / (1 / a1 + 1 / a2)); if (v <= vl) return v / a1 + v / a2 + 0.25; return vl / a1 + vl / a2 + (e - vl * vl / 2 * (1 / a1 + 1 / a2)) / vl + 0.25; }
 // lateral position of a target key at segment sf (the lane the vehicle is leaving), null if unknown
-function keyX(key, sf) { const tr = DIR.tr, st = DIR.st; if (!key || !tr) return null; if (key === 'home') return tr.homeAt(sf); const m = /^p(\d+)$/.exec(key); if (m && st && (st.kind === 'fork' || st.kind === 'duel')) return laneC(tr, +m[1], sf); return null; }
+function keyX(key, sf) { const tr = DIR.tr, st = DIR.st; if (!key || !tr) return null; if (key === 'home') return tr.homeAt(sf); const m = /^p(\d+)$/.exec(key); if (m && st && (st.kind === 'fork' || st.kind === 'duel')) return laneC(tr, +m[1], sf); const e = /^e(-?1)$/.exec(key); if (e && tr.early && tr.early[+e[1]]) return tr.early[+e[1]].x; return null; }
 // drivable intervals: branches that are still only a painted line apart (gap < 0.8 m, right after the portal) count as one surface
 function mergeRegions(rg) { const iv = rg.map(q => [q.c - q.hw, q.c + q.hw]).sort((a, b) => a[0] - b[0]); const out = []; for (const v of iv) { const l = out[out.length - 1]; if (l && v[0] - l[1] < 0.8 * MU) l[1] = Math.max(l[1], v[1]); else out.push(v.slice()); } return out; }
 function laneReady() { return !DIR.lc && DIR.follow; }
