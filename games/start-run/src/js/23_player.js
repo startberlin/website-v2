@@ -20,7 +20,7 @@ function tuneToggle(open) {
 { const sq = $('#qSkip'), sb = sq && sq.querySelector('[data-act="skip"]'); if (sb) sb.addEventListener('click', () => skipToConclusion()); }
 // embedded start screen: the picture is the start button (no "Ignite your journey" beside it)
 { const ss = $('#screenStart'); if (ss) ss.addEventListener('click', () => { if (G.phase === 'start') startRun(); }); }
-// embedded: the site's own controls (options.controls, e.g. Skip game + Close) sit at the top of the answer column while
+// embedded: the site's own controls (options.controls, e.g. Skip game; Close stays in the site's bar) sit at the top of the answer column while
 // that column is beside the game; on the full-size start screen and in the portrait layout they stay where the site keeps them
 const PCTL = EMBED && EOPT.controls && EOPT.controls.nodeType === 1 && EOPT.controls.parentNode
   ? { el: EOPT.controls, home: EOPT.controls.parentNode, next: EOPT.controls.nextSibling } : null;
@@ -196,11 +196,13 @@ function playerFit() {
       if (over()) pad.classList.add('t2');
       return fh;
     };
-    // four long answers next to a short game: first the buttons may use the full height, then they get more width; only then does the column scroll
+    // four long answers next to a short game: first the buttons may use the full height, then they get more width; only then does the column scroll.
+    // The result keeps the picture's size: its podium descriptions scroll in the column instead.
     let p = clamp(W * 0.27, 200, 360), fh = lay(p);
     const tall = () => { if (over()) pad.style.height = Math.max(fh, H) + 'px'; };
     tall();
-    while (over() && p < W * 0.44) { p += 24; fh = lay(p); tall(); }
+    const widen = !$('#options').querySelector('.podium');
+    while (widen && over() && p < W * 0.44) { p += 24; fh = lay(p); tall(); }
   } else {
     const gw = Math.max(160, Math.floor(Math.min(W - B, 900))); setW(gw); pad.style.width = (gw + B) + 'px';
   }

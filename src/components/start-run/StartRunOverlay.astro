@@ -30,7 +30,7 @@ const closedNote = `Applications open again in ${nextApplicationRound.label}.`;
 >
 	<div class="bar">
 		<p class="bar__title">START Run</p>
-		<!-- The game moves these controls to the top of its answer column while that column is beside the picture. -->
+		<!-- The game moves the skip control to the top of its answer column while that column is beside the picture. -->
 		<div class="bar__actions" data-start-run-controls>
 			{applicationsOpen ? (
 				<a href={applicationUrl} class="button button--outline bar__button bar__skip">
@@ -41,10 +41,11 @@ const closedNote = `Applications open again in ${nextApplicationRound.label}.`;
 					Skip game <Icon name="arrow-right" />
 				</button>
 			)}
-			<button type="button" class="button button--outline bar__button" data-start-run-close>
-				Close <Icon name="close" />
-			</button>
 		</div>
+		<!-- Close always stays here, at the right end of the bar. -->
+		<button type="button" class="icon-action bar__close" aria-label="Close START Run" data-start-run-close>
+			<span class="bar__close-box"><Icon name="close" /></span>
+		</button>
 	</div>
 
 	<div class="stage" data-start-run-stage>
@@ -99,17 +100,19 @@ const closedNote = `Applications open again in ${nextApplicationRound.label}.`;
 		to { opacity: 1; }
 	}
 
-	/* Top bar: the title only while the game shows its answer column. Skip and Close
-	   sit here on the full-size start screen, the rotate notice, while loading and in
-	   the portrait layout; during a run the game moves them into its answer column. */
+	/* Top bar: the title and the icon-only Close at its right end, in every state.
+	   Skip sits between them on the full-size start screen, while loading and in the
+	   portrait layout; during a run the game moves it into its answer column. */
 
 	.bar {
+		position: relative;
+		z-index: 1;
 		display: flex;
 		align-items: center;
 		justify-content: space-between;
 		flex-wrap: wrap;
 		gap: var(--space-1) var(--space-3);
-		padding-block: var(--space-1);
+		padding-block: 0;
 		padding-inline: max(var(--page-gutter), env(safe-area-inset-left)) max(var(--page-gutter), env(safe-area-inset-right));
 		border-bottom: var(--border-width) solid var(--border-subtle);
 	}
@@ -135,6 +138,57 @@ const closedNote = `Applications open again in ${nextApplicationRound.label}.`;
 		flex-wrap: wrap;
 		gap: var(--space-2);
 		margin-inline-start: auto;
+		padding-block: var(--space-1);
+	}
+
+	/* Close: a small outlined square inside a 44 px tap area. The bar is only 36 px
+	   high; the tap area reaches 8 px further down into the player's empty top padding,
+	   so the bar stays slim and the picture keeps its height. */
+	.bar {
+		min-block-size: calc(var(--target-min) - var(--space-2));
+	}
+
+	.bar__close {
+		flex-shrink: 0;
+		align-items: flex-start;
+		margin-inline-end: calc((var(--space-7) - var(--target-min)) / 2);
+		margin-block-end: calc(-1 * var(--space-2));
+		padding: var(--space-1) 0 0;
+		border: 0;
+		background: transparent;
+		color: var(--color-white);
+		cursor: pointer;
+	}
+
+	.bar__close-box {
+		display: grid;
+		place-items: center;
+		inline-size: var(--space-7);
+		block-size: var(--space-7);
+		border: var(--border-width) solid var(--border-control);
+		border-radius: var(--radius-control);
+		transition: border-color var(--duration-fast), color var(--duration-fast), background-color var(--duration-fast);
+	}
+
+	.bar__close-box :global(svg) {
+		width: var(--space-4);
+		height: var(--space-4);
+	}
+
+	@media (hover: hover) {
+		.bar__close:hover .bar__close-box {
+			border-color: var(--color-accent);
+			background: var(--surface-control);
+			color: var(--color-accent);
+		}
+	}
+
+	/* The ring hugs the visible square inside the tap area. */
+	.bar__close:focus-visible { outline: none; }
+
+	.bar__close:focus-visible .bar__close-box {
+		outline: var(--focus-width) solid var(--color-accent);
+		outline-offset: var(--focus-width);
 	}
 
 	/* The game's own stylesheet resets fonts and link colours inside its root, so the
@@ -163,29 +217,26 @@ const closedNote = `Applications open again in ${nextApplicationRound.label}.`;
 		height: var(--space-4);
 	}
 
-	/* The result screen and the rotate notice offer Close only. */
-	.start-run-overlay:is([data-result], [data-rotate]) .bar__skip { display: none; }
+	/* The result screen and the rotate notice offer Close only (the rotate notice has
+	   its own skip action), so the whole row goes and the answer column gets its space. */
+	.start-run-overlay:is([data-result], [data-rotate]) .bar__actions { display: none; }
 
-	/* Inside the game's answer column: a compact row at its top that stays in view
-	   while the answers scroll. Close keeps its width; Skip takes the rest. */
+	/* Inside the game's answer column: Skip as a full-width row at its top that stays
+	   in view while the answers scroll. */
 	.stage .bar__actions {
 		position: sticky;
 		top: 0;
 		z-index: 2;
 		margin: 0;
-		padding-block-end: var(--space-2);
+		padding-block: 0 var(--space-2);
 		background: var(--color-dark-blue);
 	}
 
-	.stage .bar__button {
-		flex: 0 0 auto;
-		padding-inline: var(--space-3);
-	}
-
-	/* Skip wraps between words only; with large text Close moves to its own line. */
+	/* Skip wraps between words only. */
 	.stage .bar__skip {
 		flex: 1 1 0;
 		min-width: min-content;
+		padding-inline: var(--space-3);
 		overflow-wrap: normal;
 		white-space: normal;
 	}
@@ -340,5 +391,7 @@ const closedNote = `Applications open again in ${nextApplicationRound.label}.`;
 
 	@media (forced-colors: active) {
 		.stage :global(.start-run :is(.act, .lane)) { border-color: ButtonText; }
+		.bar__close-box { border-color: ButtonText; }
+		.bar__close:focus-visible .bar__close-box { outline-color: Highlight; }
 	}
 </style>
