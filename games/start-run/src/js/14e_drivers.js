@@ -5,8 +5,8 @@
 // usually shows someone else). Every answer adds one small everyday item in its own slot (sketch 16, "Every choice
 // shows"): crossroad 1 the head, 2 the neck, 3 the hand, 4 the jacket, 5 a shoulder patch, the tiebreak a wristband.
 // Natural colours, no department colour code; the gate adds nothing. Crossroad 3 also puts a sticker on the boot lid,
-// crossroad 4 a livery detail on the paint, crossroad 5 the symbol of the answer's department on the antenna flag of the
-// final approach (14d_player_vehicle.js, sketch 17).
+// crossroad 4 a livery detail on the paint (14d_player_vehicle.js, sketch 17). The antenna flag of the final approach
+// shows the icon of the gate's department (sketch 18).
 // The co-driver (rank 2) wears that department's look and waves. The seed also picks the slight jacket shade.
 // No religious items or symbols.
 //
@@ -60,14 +60,14 @@ const CREW_VOCAB = {
   PA: { head: ['lanyard', 'silkscarf'], prop: ['phone', 'phonelow'] },
 };
 // answers -> items: crossroad id -> slot, and per answer label the item; `car` says what the answer also changes on the
-// car ('sticker': the boot sticker of that label, 'livery': the livery detail of that label, 'flag': the answer's
-// department symbol on the antenna flag). Crossroads of the full run that are not listed add nothing.
+// car ('sticker': the boot sticker of that label, 'livery': the livery detail of that label). Crossroads of the full run
+// that are not listed add nothing.
 const LOOK_SLOT = {
   campus: { slot: 'head', items: { POSTERS: 'beanie', STAY: 'capBack', 'QR CODES': 'headset', CAREER: 'flatcap' } },
   after: { slot: 'neck', items: { INVESTOR: 'collar', ENCORE: 'lanyard', NEWCOMER: 'scarf', TOOLS: 'neckphones' } },
   terms: { slot: 'hand', car: 'sticker', items: { DEAL: 'phone', FORMAT: 'clipboard', GOALS: 'notebook', PODCAST: 'mic' } },
   feedback: { slot: 'jacket', car: 'livery', items: { 'CHECK-IN': 'hoodie', REACH: 'denim', SPONSORS: 'blazer', PACING: 'bomber' } },
-  yearon: { slot: 'patch', car: 'flag', items: { SERIES: 'rust', BRAND: 'mauve', TOOL: 'mustard', BATCH: 'sage' } },
+  yearon: { slot: 'patch', items: { SERIES: 'rust', BRAND: 'mauve', TOOL: 'mustard', BATCH: 'sage' } },
   duel: { slot: 'wrist', items: { SCOUT: 'rust', TEST: 'mauve', AUTOMATE: 'mustard', 'CHECK-IN': 'sage', INTRO: 'tweed' } },
 };
 const LOOK_COL = { rust: '#b0552a', mauve: '#8a6a9a', mustard: '#d9c24a', sage: '#4f7f63', tweed: '#8a6a3a' };
@@ -91,13 +91,14 @@ function crewPick(seed) {
 function crewState(V) {
   const ant = V && V.ant || 0;
   if (CREW_TEST.state) return Object.assign({ seed: 1, look: {}, sticker: null, livery: null, flag: null, ant }, CREW_TEST.state);
-  const look = {}; let sticker = null, livery = null, flag = null;
+  const look = {}; let sticker = null, livery = null;
   if (G && G.log) G.log.forEach(l => {
     const e = LOOK_SLOT[l.fid]; const it = e && e.items[l.lab]; if (!it) return;
     look[e.slot] = it;
     if (e.car === 'sticker') sticker = l.lab; else if (e.car === 'livery') livery = l.lab;
-    else if (e.car === 'flag') flag = IDS.find(k => (l.w[k] || 0) >= 2) || null;
   });
+  // the flag shows the gate: G.result exists from the moment the last question locks (G.phase 'finale')
+  const flag = G && G.phase === 'finale' && G.result ? G.result.r1 : null;
   return { seed: G ? G.seed : settings.seed, look, sticker, livery, flag, ant };
 }
 // a tiny pixel layer: cols -8..13 (the door items reach left of the cabin), rows -8..13

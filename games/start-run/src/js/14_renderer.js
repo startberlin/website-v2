@@ -604,7 +604,7 @@ function drawPlayer(g, ctx, V, vstyle, x, alpha, dy) {
   const bob = (vstyle === 'boat' || vstyle === 'ferry') ? Math.round(Math.sin(t * 1.8)) : vstyle === 'gondola' ? Math.round(Math.sin(t * 1.1) * 0.6) : 0;
   const sc = vehScale(R, vstyle), rw = Math.round(R.w * sc), rh = Math.round(R.h * sc); const shr = (cv, ck, thr) => sc < 1 ? shrinkCanvas(cv, sc, key + ':' + ck, thr) : cv;
   const x0 = Math.round(x - rw / 2), y0 = H - rh - bounce + bob + Math.round(dy || 0);
-  Object.assign(PLAYER_AT, { x0, y0, vstyle, key, sticker: CS.sticker, livery: CS.livery });   // test hook (14d_player_vehicle.js)
+  Object.assign(PLAYER_AT, { x0, y0, vstyle, key, sticker: CS.sticker, livery: CS.livery, flag: null, ant: 0 });   // test hook (14d_player_vehicle.js)
   ctx.globalAlpha = alpha;
   if (vstyle === 'gondola') { // rope from the grip to the vanishing point is drawn by drawRopes; grip line here
     g.R(x0 + Math.round(26 * sc), 0, 1, y0 + 2, '#c8ccd8'); }

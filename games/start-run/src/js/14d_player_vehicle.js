@@ -58,19 +58,38 @@ function withLivery(R, vstyle, sticker, livery) {
   });
   return Object.assign({}, R, { pal, frames });
 }
-// 5 x 5 symbols of the departments (antenna flag): microphone, camera, laptop, heart, briefcase
-const DEPT_SYM = { EV: ['.XXX.', '.XXX.', '.XXX.', '..X..', '.XXX.'], GR: ['.X...', 'XXXXX', 'XX.XX', 'XXXXX', 'XXXXX'], OD: ['XXXXX', 'X...X', 'XXXXX', '.....', 'XXXXX'], PE: ['.X.X.', 'XXXXX', 'XXXXX', '.XXX.', '..X..'], PA: ['..X..', '.X.X.', 'XXXXX', 'XXXXX', 'XXXXX'] };
-// antenna with a small flag carrying the crossroad 5 symbol: it rises out of the rear deck the moment the last question
-// of the run is answered and slides back in once the car has stopped at the gate (k = 0..1 share raised, antennaShare)
+// Antenna flag of the final approach: the icon of the department whose gate the car heads for (the result's gate,
+// fixed once the last question locks). Natural object colours on a cream flag, no department colours. 12 x 10 icon
+// area; each icon has its own silhouette: a tall thin microphone, a wide camera with a round lens, a laptop (screen
+// over a wider base), two people (two round heads), a handshake (two sleeves meeting in a clasp).
+const FLAG_PAL = {
+  k: '#16161e', g: '#5a5e6c', s: '#b4b8c4', w: '#ffffff', b: '#2a5ab8', B: '#6ab4f4', l: '#d4ecff', r: '#e02a3a',
+  t: '#f1c9a5', T: '#8a5530', h: '#3a2414', H: '#14100c', c: '#3456c8', m: '#9a2438', n: '#1d2a6b', u: '#7a7e8c',
+};
+const FLAG_ICON = {
+  // Events: stage microphone, chequered grille on a black handle and stand
+  EV: ['....kkkk....', '...ksgsgk...', '...kgsgsk...', '...ksgsgk...', '...kgsgsk...', '....kkkk....', '.....ss.....', '.....kk.....', '.....kk.....', '....kkkk....'],
+  // Growth: black camera, viewfinder bump, silver-ringed blue lens, red record dot
+  GR: ['..kkkk......', 'kkkkkkkkkkkk', 'kkkkssskkkrk', 'kkksbbbskkkk', 'kkksbBbskkkk', 'kkksbbbskkkk', 'kkkksssskkkk', 'kkkkkkkkkkkk'],
+  // Operations & Digital: laptop, lit blue screen in a black bezel over a wider silver keyboard base
+  OD: ['...kkkkkk...', '..kBBBBBBk..', '..kBllBBBk..', '..kBBBllBk..', '..kBBBBBBk..', '..kkkkkkkk..', '..ssssssss..', '.sgsgsgsgss.', 'ssssssssssss'],
+  // People: two people, different hair, skin and shirts
+  PE: ['..hh....HH..', '.hhhh..HHHH.', '.tttt..TTTT.', '.tttt..TTTT.', '..tt....TT..', '.cccc..mmmm.', 'ccccccmmmmmm', 'ccccccmmmmmm', 'ccccccmmmmmm'],
+  // Partnerships: handshake, a navy and a grey sleeve with white cuffs, the fingers of one hand round the other
+  PA: ['nnn......uuu', 'nnnwttt.wuuu', 'nnwttTTTTwuu', '...tTtTtTT..', '...tTtTtTT..', '....tttTT...'],
+};
 const ANTENNA = { car: { x: 41, deck: 10 }, sports: { x: 41, deck: 7 } };
-const ANT_TOP = -7, ANT_FLAG = '#f4f1e6', ANT_SYM = '#14141c', ANT_MAST = '#8a8ea8';
+const ANT_TOP = -9, FLAG_W = 14, FLAG_H = 12, ANT_FLAG = '#f4f1e6', ANT_EDGE = '#c4c0b2', ANT_MAST = '#8a8ea8';
+// k = 0..1 share raised (antennaShare): it rises out of the rear deck and slides back in at the gate
 function drawAntenna(g, vstyle, d, k, x0, y0) {
-  const A = ANTENNA[vstyle]; if (!A || !d || !DEPT_SYM[d] || !(k > 0)) return;
+  const A = ANTENNA[vstyle]; const I = FLAG_ICON[d]; if (!A || !I || !(k > 0)) return;
+  PLAYER_AT.flag = d; PLAYER_AT.ant = k;
   const len = A.deck - ANT_TOP, off = Math.round((1 - k) * len);   // pixels still hidden in the body
   const put = (x, y, col) => { y += off; if (y < A.deck) g.R(x0 + x, y0 + y, 1, 1, col); };
   for (let y = ANT_TOP; y < A.deck; y++) put(A.x, y, ANT_MAST);
-  for (let y = 0; y < 7; y++) for (let x = 0; x < 7; x++) put(A.x + 1 + x, ANT_TOP + y, ANT_FLAG);
-  DEPT_SYM[d].forEach((r, y) => { for (let x = 0; x < 5; x++) if (r[x] === 'X') put(A.x + 2 + x, ANT_TOP + 1 + y, ANT_SYM); });
+  for (let y = 0; y < FLAG_H; y++) for (let x = 0; x < FLAG_W; x++) put(A.x + 1 + x, ANT_TOP + y, y === 0 || y === FLAG_H - 1 || x === FLAG_W - 1 ? ANT_EDGE : ANT_FLAG);
+  const ix = A.x + 1 + Math.floor((FLAG_W - I[0].length) / 2), iy = ANT_TOP + Math.floor((FLAG_H - I.length) / 2);
+  I.forEach((r, y) => { for (let x = 0; x < r.length; x++) if (FLAG_PAL[r[x]]) put(ix + x, iy + y, FLAG_PAL[r[x]]); });
 }
 // horizontal shift of a lean frame against the straight frame (the whole cabin moves with the lean)
 function frameDx(rows, y, ch, x0) { const i = rows[y].indexOf(ch); return i < 0 ? 0 : i - x0; }

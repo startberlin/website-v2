@@ -14,6 +14,9 @@ lateral target and motion of the vehicle:
   idleBlink   the indicator is on although the vehicle is already in its lane and not moving sideways, outside the
               signalling phase (a blink left over after the move)
 Counts are per stage kind (fork, duel, finale) and per gate passage in the finale.
+The same runs check the antenna flag: on every frame with the flag raised the car must show the icon of the final gate
+(G.result.r1, after any tiebreak or skip to the conclusion), and every 20th such frame is painted to confirm the drawn
+icon (__K4.PLAYER_AT.flag). A run fails if the flag never rose or ever showed another department.
 """
 import argparse
 import json
@@ -30,7 +33,8 @@ CHECK_JS = r"""
   const [seed, pattern, when, skipAt] = args;
   const K = window.__K4, Q = window.__QA, D = K.DIR, SEG = 200, MU = 208;
   Q.reset(seed); Q.start(); const pick = Q.lanePicker(pattern, seed);
-  const out = { seed, pattern, when, skipAt, frames: 0, signalFrames: {}, wrongSide: {}, wrongMove: {}, idleBlink: {}, overshoot: {}, examples: [], gate: null, finished: false };
+  const out = { seed, pattern, when, skipAt, frames: 0, signalFrames: {}, wrongSide: {}, wrongMove: {}, idleBlink: {}, overshoot: {}, examples: [], gate: null, finished: false, flagFrames: 0, flagPainted: 0 };
+  const flagSeen = {}, paintSeen = {};
   const inc = (o, k) => { o[k] = (o[k] || 0) + 1; };
   let f = 0; const MAXF = 60 * 900;
   while (f < MAXF) {
@@ -45,6 +49,10 @@ CHECK_JS = r"""
     }
     if (D.st && D.st.kind === 'finale' && D.passed && D.v === 0) { out.finished = true; break; }
     K.dirUpdate(1 / 60); f++;
+    // antenna flag: what the car shows while the flag is up (every frame) and what is really painted (every 20th frame)
+    const cs = K.crewState(K.driveView());
+    if (cs.ant > 0) { out.flagFrames++; flagSeen[cs.flag] = (flagSeen[cs.flag] || 0) + 1;
+      if (f % 20 === 0) { K.paint(); out.flagPainted++; paintSeen[K.PLAYER_AT.flag] = (paintSeen[K.PLAYER_AT.flag] || 0) + 1; } }
     const s = D.st; if (!s || s.kind === 'start' || s.kind === 'street') continue;
     const side = D.blink || D.signal; if (!side) continue;
     const key = s.kind === 'finale' ? 'finale' : s.kind; inc(out.signalFrames, key);
@@ -58,6 +66,10 @@ CHECK_JS = r"""
     if (bad) { inc(out[bad], key); const tag = bad + s.kind; if (!out.examples.some(x => x.tag === tag)) out.examples.push({ tag, bad, kind: s.kind, set: s.set, veh: D.vstyle, sf: +sf.toFixed(1), side, e: +e.toFixed(2), vx: +vx.toFixed(2), phase, key: T.key, chosen: s.chosen }); }
   }
   out.frames = f; out.gate = K.G.result && K.G.result.r1; out.co = K.G.result && K.G.result.r2; out.duels = K.G.duels;
+  // every frame with the flag up must show the final gate's icon, and the flag must have been up and painted
+  out.flagWrong = Object.entries(flagSeen).filter(([d]) => d !== out.gate).reduce((a, [, n]) => a + n, 0)
+    + Object.entries(paintSeen).filter(([d]) => d !== out.gate).reduce((a, [, n]) => a + n, 0);
+  out.flagSeen = flagSeen; out.flagOk = out.flagFrames > 0 && out.flagPainted > 0 && out.flagWrong === 0;
   return out;
 }
 """
@@ -95,10 +107,15 @@ def main():
            'gates': sorted({r['gate'] for r in runs if r['gate']}), 'totals': tot, 'runsWithIssues': len(badRuns),
            'runsWithIssuesByKind': {k: sum(1 for r in runs if r['wrongSide'].get(k) or r['wrongMove'].get(k) or r['idleBlink'].get(k)) for k in ['fork', 'duel', 'finale']},
            'examples': list({x['tag']: x for r in badRuns for x in r['examples']}.values()), 'errors': errs[:5]}
+    flagBad = [r for r in runs if not r['flagOk']]
+    rep['flag'] = {'runsOk': len(runs) - len(flagBad), 'framesUp': sum(r['flagFrames'] for r in runs), 'framesPainted': sum(r['flagPainted'] for r in runs),
+                   'wrongFrames': sum(r['flagWrong'] for r in runs), 'withTiebreakOk': sum(1 for r in runs if r['duels'] and r['flagOk']),
+                   'skipsOk': sum(1 for r in runs if r['skipAt'] is not None and r['flagOk']), 'gates': sorted({r['gate'] for r in runs if r['flagOk']}),
+                   'bad': [{k: r[k] for k in ('seed', 'pattern', 'when', 'skipAt', 'gate', 'flagSeen', 'flagFrames', 'flagPainted')} for r in flagBad[:5]]}
     print(json.dumps(rep, indent=1))
     if a.out:
         write_json(a.out, {'summary': rep, 'runs': runs})
-    sys.exit(1 if badRuns or errs or rep['finished'] < len(runs) else 0)
+    sys.exit(1 if badRuns or flagBad or errs or rep['finished'] < len(runs) else 0)
 
 
 if __name__ == '__main__':
