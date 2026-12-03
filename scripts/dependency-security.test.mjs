@@ -21,6 +21,7 @@ const nftRequire = createRequire(vercelRequire.resolve('@vercel/nft'));
 const { nodeFileTrace } = vercelRequire('@vercel/nft');
 const { glob } = nftRequire('glob');
 const globRequire = createRequire(nftRequire.resolve('glob'));
+const nativeBinary = nftRequire('@mapbox/node-pre-gyp');
 const resolverRequire = createRequire(require.resolve('@hookform/resolvers'));
 const ajvRequire = createRequire(resolverRequire.resolve('ajv'));
 const uri = ajvRequire('fast-uri');
@@ -211,5 +212,23 @@ test('Vercel NFT preserves dynamic dependency tracing with the patched glob majo
     for (const name of ['first', 'second']) await writeFile(join(directory, 'parts', name + '.cjs'), 'module.exports = 1;\n');
     const result = await nodeFileTrace([join(directory, 'entry.cjs')], { base: directory, processCwd: directory });
     for (const file of ['entry.cjs', 'parts/first.cjs', 'parts/second.cjs']) assert.ok(result.fileList.has(file), file);
+  } finally { await rm(directory, { recursive: true, force: true }); }
+});
+
+test('Vercel tracing can locate a node-pre-gyp native binary with the patched dependency tree', async () => {
+  const directory = await mkdtemp(join(tmpdir(), 'website-native-binding-'));
+  try {
+    const manifest = join(directory, 'package.json');
+    await writeFile(manifest, JSON.stringify({
+      name: 'native-binding-fixture',
+      version: '1.0.0',
+      main: 'index.cjs',
+      binary: {
+        module_name: 'fixture',
+        module_path: './binding',
+        host: 'https://example.invalid',
+      },
+    }));
+    assert.equal(nativeBinary.find(manifest), join(directory, 'binding', 'fixture.node'));
   } finally { await rm(directory, { recursive: true, force: true }); }
 });

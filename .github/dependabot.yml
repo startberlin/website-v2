@@ -6,6 +6,10 @@ updates:
       interval: weekly
     open-pull-requests-limit: 3
     groups:
+      npm-security-patches:
+        applies-to: security-updates
+        patterns: ['*']
+        update-types: [patch, minor]
       astro:
         patterns: [astro, '@astrojs/*']
       react:
