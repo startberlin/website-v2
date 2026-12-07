@@ -1,0 +1,386 @@
+---
+// The departments as the Brandenburger Tor of START Run: five equal passages,
+// one character each, the START badge on the quadriga and the game's blue
+// motorway sign that opens START Run. Each passage links to its department
+// further down the page (`passage`): Join's "What you will learn" panel,
+// Member Journey's department tab. The pixel images come from
+// scripts/start-run/tor-assets.py; the game itself is not loaded here.
+import geometry from '../../assets/start-run/tor/geometry.json';
+import gateBack from '../../assets/start-run/tor/gate-back.png';
+import gateFront from '../../assets/start-run/tor/gate-front.png';
+import charEvents from '../../assets/start-run/tor/char-events.png';
+import charGrowth from '../../assets/start-run/tor/char-growth.png';
+import charOperations from '../../assets/start-run/tor/char-operations-digital.png';
+import charPeople from '../../assets/start-run/tor/char-people.png';
+import charPartnerships from '../../assets/start-run/tor/char-partnerships.png';
+import { gateDepartments, type GateDepartment } from '../../data/department-gate';
+
+interface Props {
+	/** Link target and accessible name of a department's passage. */
+	passage: (department: Pick<GateDepartment, 'id' | 'name'>) => { href: string; label: string };
+}
+
+const { passage: passageLink } = Astro.props;
+
+const characterImages = {
+	events: charEvents,
+	growth: charGrowth,
+	'operations-digital': charOperations,
+	people: charPeople,
+	partnerships: charPartnerships,
+} as const;
+
+const { w, h } = geometry;
+const pctX = (value: number) => `${(value / w) * 100}%`;
+const pctY = (value: number) => `${(value / h) * 100}%`;
+const box = (x: number, y: number, width: number, height: number) =>
+	`--gx: ${pctX(x)}; --gy: ${pctY(y)}; --gw: ${pctX(width)}; --gh: ${pctY(height)};`;
+
+const passageTop = geometry.passageTop;
+const passageHeight = geometry.passageBottom - geometry.passageTop;
+const departments = gateDepartments.map((department, index) => {
+	const passage = geometry.passages[index];
+	const tab = geometry.tabs[index];
+	const character = geometry.characters[index];
+	if (passage.id !== department.id || tab.id !== department.id || character.id !== department.id) {
+		throw new Error(`DepartmentGate: geometry.json does not match ${department.id}; rerun scripts/start-run/tor-assets.py`);
+	}
+	return {
+		...department,
+		light: box(passage.l, passageTop + 1, passage.r - passage.l, passageHeight - 1),
+		// Each passage link reaches from column centre to column centre, so they tile the gate.
+		tab: box(tab.l, passageTop, tab.r - tab.l, h - passageTop),
+		character: { image: characterImages[department.id], style: box(character.x, character.y, character.w, character.h) },
+		nameX: `--gx: ${pctX((passage.l + passage.r) / 2)};`,
+		link: passageLink(department),
+	};
+});
+const badge = geometry.badge;
+
+// The approved 6 x 8 pixel arrow: X is the outline, o the START cyan fill.
+const arrow = ['X.....', 'XX....', 'XoX...', 'XooX..', 'XoooX.', 'XooXXX', 'XXoX..', '..XX..'];
+const arrowPath = (symbol: string) => arrow
+	.flatMap((row, y) => [...row].map((cell, x) => (cell === symbol ? `M${x} ${y}h1v1h-1z` : '')))
+	.join('');
+const gateLabel = 'The Brandenburger Tor drawn in pixels: four horses on top pull the START badge, and each of the five passages holds one department character.';
+---
+
+<div class="gate" data-department-gate>
+	<div class="gate__figure" style={`--gate-w: ${w}; --gate-h: ${h};`}>
+		<div class="gate__stage" data-gate-stage>
+			<img class="gate__layer" src={gateBack.src} width={w} height={h} alt="" decoding="async" />
+			{departments.map((department) => (
+				<span class="gate__light" style={department.light} data-gate-light aria-hidden="true"></span>
+			))}
+			{departments.map((department) => (
+				<img class="gate__part" src={department.character.image.src} width={department.character.image.width} height={department.character.image.height} style={department.character.style} alt="" decoding="async" />
+			))}
+			<img class="gate__layer" src={gateFront.src} width={w} height={h} alt={gateLabel} decoding="async" />
+			{/* Decorative: it presses the sign below, which is the one real control. */}
+			<span class="gate__part gate__badge" style={box(badge.x, badge.y, badge.w, badge.h)} data-gate-badge aria-hidden="true"></span>
+			{departments.map((department) => (
+				<a class="gate__part gate__passage" href={department.link.href} style={department.tab} data-gate-passage>
+					<span class="sr-only">{department.link.label}</span>
+				</a>
+			))}
+			<span class="gate__cursor" data-gate-cursor aria-hidden="true">
+				<svg viewBox="0 0 6 8" shape-rendering="crispEdges" focusable="false">
+					<path class="gate__cursor-ink" d={arrowPath('X')} />
+					<path class="gate__cursor-fill" d={arrowPath('o')} />
+				</svg>
+			</span>
+		</div>
+		<div class="gate__names" aria-hidden="true">
+			{departments.map((department) => (
+				<span class="gate__name" style={department.nameX} data-gate-name>{department.short}</span>
+			))}
+		</div>
+	</div>
+
+	<button type="button" class="gate-sign" aria-label="Find your department: START RUN" data-start-run-open data-gate-sign hidden>
+		<span class="gate-sign__note">Find your department</span>
+		<span class="gate-sign__title">
+			<svg viewBox="0 0 7 9" shape-rendering="crispEdges" aria-hidden="true" focusable="false"><path d="M0 0h2v1h2v1h2v1h1v3h-1v1h-2v1h-2v1h-2z" /></svg>
+			START RUN
+		</span>
+	</button>
+</div>
+
+<script>
+	// Progressive enhancement: passage light and the pixel cursor. Without
+	// JavaScript the passages are plain links and the sign stays hidden.
+	const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+	document.querySelectorAll<HTMLElement>('[data-department-gate]').forEach((root) => {
+		const stage = root.querySelector<HTMLElement>('[data-gate-stage]')!;
+		const passages = [...root.querySelectorAll<HTMLAnchorElement>('[data-gate-passage]')];
+		const lights = [...root.querySelectorAll<HTMLElement>('[data-gate-light]')];
+		const names = [...root.querySelectorAll<HTMLElement>('[data-gate-name]')];
+		const cursor = root.querySelector<HTMLElement>('[data-gate-cursor]')!;
+		const sign = root.querySelector<HTMLButtonElement>('[data-gate-sign]');
+		const badge = root.querySelector<HTMLElement>('[data-gate-badge]');
+		const grid = Number(getComputedStyle(root.querySelector<HTMLElement>('.gate__figure')!).getPropertyValue('--gate-w')) || 1;
+
+		// A pointed-at or focused passage glows START cyan and its name lights up.
+		passages.forEach((passage, index) => {
+			const light = (on: boolean) => {
+				lights[index].toggleAttribute('data-open', on);
+				names[index].toggleAttribute('data-open', on);
+			};
+			passage.addEventListener('pointerenter', (event) => { if (event.pointerType !== 'touch') light(true); });
+			passage.addEventListener('pointerleave', () => light(passage === document.activeElement));
+			passage.addEventListener('focus', () => light(true));
+			passage.addEventListener('blur', () => light(false));
+		});
+
+		// The START badge presses the sign (the overlay then returns focus to the sign).
+		badge?.addEventListener('click', () => {
+			if (sign && !sign.hidden) sign.click();
+		});
+
+		// Pixel cursor: one arrow pixel per gate pixel, snapped to the gate's grid.
+		let fade: number | undefined;
+		const place = (event: PointerEvent) => {
+			const rect = stage.getBoundingClientRect();
+			const pixel = rect.width / grid;
+			const x = Math.floor((event.clientX - rect.left) / pixel) * pixel;
+			const y = Math.floor((event.clientY - rect.top) / pixel) * pixel;
+			cursor.style.transform = `translate(${x}px, ${y}px)`;
+		};
+		stage.addEventListener('pointermove', (event) => {
+			if (event.pointerType === 'touch') return;
+			place(event);
+			cursor.dataset.show = '';
+		});
+		stage.addEventListener('pointerleave', (event) => {
+			if (event.pointerType !== 'touch') delete cursor.dataset.show;
+		});
+		stage.addEventListener('pointerdown', (event) => {
+			place(event);
+			cursor.dataset.show = '';
+			window.clearTimeout(fade);
+			if (event.pointerType === 'touch') {
+				fade = window.setTimeout(() => delete cursor.dataset.show, reducedMotion.matches ? 600 : 900);
+			}
+		});
+
+		root.dataset.enhanced = '';
+	});
+</script>
+
+<style>
+	.gate {
+		display: grid;
+		justify-items: center;
+		gap: var(--space-8);
+	}
+
+	/* About 40 % of the viewport height (170-400 px), never wider than the
+	   container. Where CSS round() is available the gate snaps to a whole number of
+	   screen pixels per gate pixel (at least two), so every pixel has the same size:
+	   2x on phones, 3x from tablets, 4x on large desktop screens (below). */
+	.gate__figure {
+		--gate-height: clamp(170px, 40vh, 400px);
+		container: gate / inline-size;
+		width: min(100%, calc(var(--gate-height) * var(--gate-w) / var(--gate-h)));
+	}
+
+	/* Wide and tall desktop screens: 4x (480 px high), still capped by the container. */
+	@media (min-width: 1200px) and (min-height: 860px) {
+		.gate__figure { --gate-height: calc(var(--gate-h) * 4px); }
+	}
+
+	@supports (width: round(down, 100%, 1px)) {
+		.gate__figure {
+			width: min(
+				round(down, 100%, calc(var(--gate-w) * 1px)),
+				max(calc(var(--gate-w) * 2px), round(nearest, calc(var(--gate-height) * var(--gate-w) / var(--gate-h)), calc(var(--gate-w) * 1px)))
+			);
+		}
+	}
+
+	.gate__stage {
+		position: relative;
+		width: 100%;
+		aspect-ratio: var(--gate-w) / var(--gate-h);
+		touch-action: manipulation;
+	}
+
+	.gate__stage img {
+		image-rendering: pixelated;
+	}
+
+	.gate__layer {
+		position: absolute;
+		inset: 0;
+		width: 100%;
+		height: 100%;
+	}
+
+	.gate__part,
+	.gate__light {
+		position: absolute;
+		left: var(--gx);
+		top: var(--gy);
+		width: var(--gw);
+		height: var(--gh);
+	}
+
+	.gate__light {
+		background: var(--gradient-run-floodlight);
+	}
+
+	.gate__light[data-open] { background: var(--gradient-run-open); }
+
+	.gate__badge { cursor: pointer; }
+
+	.gate__passage { display: block; }
+
+	/* The ring sits inside the passage, so neighbouring passages never cover it. */
+	.gate__passage:focus-visible {
+		outline: var(--focus-width) solid var(--color-accent);
+		outline-offset: calc(-1 * var(--focus-width));
+	}
+
+	/* The pointer becomes the pixel arrow over the gate (mouse and pen only). */
+	.gate__cursor {
+		position: absolute;
+		top: 0;
+		left: 0;
+		width: calc(100% * 6 / var(--gate-w));
+		height: calc(100% * 8 / var(--gate-h));
+		pointer-events: none;
+		opacity: 0;
+		transition: opacity var(--duration-fast);
+	}
+
+	.gate__cursor[data-show] { opacity: 1; }
+
+	.gate__cursor svg {
+		display: block;
+		width: 100%;
+		height: 100%;
+	}
+
+	.gate__cursor-ink { fill: var(--color-run-ink); }
+	.gate__cursor-fill { fill: var(--color-accent); }
+
+	@media (hover: hover) and (pointer: fine) {
+		[data-enhanced] .gate__stage,
+		[data-enhanced] .gate__stage :is(.gate__passage, .gate__badge) {
+			cursor: none;
+		}
+	}
+
+	/* Passage names, centred under their passages; staggered in two rows while
+	   the gate is at its smallest size so the 8 px labels never touch. */
+	.gate__names {
+		position: relative;
+		height: calc(var(--text-pixel-gate) * 2 * var(--leading-ui));
+		margin-top: var(--space-2);
+	}
+
+	.gate__name {
+		position: absolute;
+		top: 0;
+		left: var(--gx);
+		translate: -50% 0;
+		font-family: var(--font-pixel);
+		font-size: var(--text-pixel-gate);
+		line-height: var(--leading-ui);
+		white-space: nowrap;
+		color: var(--text-muted);
+	}
+
+	.gate__name[data-open] { color: var(--color-accent); }
+
+	/* The labels need 27 rem in one row and 18 rem staggered (at the default text
+	   size the gate's 3x and 2x widths). With larger text they make way; the
+	   passage links' names still name every department. */
+	@container gate (max-width: 26.99rem) {
+		.gate__names { height: calc(var(--text-pixel-gate) * 3.2 * var(--leading-ui)); }
+		.gate__name:nth-child(even) { top: calc(var(--text-pixel-gate) * 1.8 * var(--leading-ui)); }
+	}
+
+	@container gate (max-width: 17.99rem) {
+		.gate__names { display: none; }
+	}
+
+	/* The game's blue motorway sign: pixel frame with stepped corners (box-shadow),
+	   a hard pixel shadow and pixel lettering. */
+	.gate-sign {
+		display: grid;
+		justify-items: center;
+		gap: var(--space-2);
+		min-width: min(100% - var(--space-8), 18.75rem);
+		max-width: calc(100% - var(--space-4));
+		min-height: var(--target-min);
+		margin: var(--space-2) var(--space-2) var(--space-4);
+		padding: var(--space-3) var(--space-6) var(--space-4);
+		border: 0;
+		border-radius: 0;
+		background: var(--color-run-sign);
+		color: var(--color-white);
+		box-shadow: var(--shadow-run-sign);
+		cursor: pointer;
+		transition: translate var(--duration-fast) steps(2);
+	}
+
+	.gate-sign[hidden] { display: none; }
+	.gate-sign:hover { translate: 0 calc(-1 * var(--space-1)); }
+	.gate-sign:active { translate: 0 var(--space-1); }
+
+	.gate-sign:focus-visible {
+		outline: var(--focus-width) solid var(--color-accent);
+		outline-offset: calc(var(--focus-offset) + var(--space-3));
+	}
+
+	.gate-sign__note {
+		font-family: var(--font-pixel);
+		font-size: var(--text-pixel-sign-note);
+		line-height: var(--leading-ui);
+		letter-spacing: 0.06em;
+		text-transform: uppercase;
+		color: var(--color-run-sign-text);
+	}
+
+	.gate-sign__title {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		justify-content: center;
+		gap: var(--space-3);
+		overflow-wrap: normal;
+		font-family: var(--font-pixel);
+		font-size: var(--text-pixel-sign);
+		line-height: var(--leading-display);
+		text-shadow: var(--shadow-run-sign-text);
+	}
+
+	.gate-sign__title svg {
+		width: 0.78em;
+		height: 1em;
+		fill: currentColor;
+		filter: drop-shadow(var(--shadow-run-sign-text));
+	}
+
+	@media (max-width: 419.98px) {
+		.gate-sign__note { font-size: var(--text-pixel-sign-note-narrow); }
+	}
+
+	@media (forced-colors: active) {
+		.gate__cursor { display: none; }
+		[data-enhanced] .gate__stage,
+		[data-enhanced] .gate__stage :is(.gate__passage, .gate__badge) { cursor: pointer; }
+		.gate__passage:focus-visible { outline-color: Highlight; }
+		.gate__name[data-open] { color: Highlight; }
+		.gate-sign { border: var(--border-width-accent) solid ButtonText; }
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		.gate__cursor,
+		.gate-sign { transition: none; }
+		.gate-sign:hover,
+		.gate-sign:active { translate: none; }
+	}
+</style>

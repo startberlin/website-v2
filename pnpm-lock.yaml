@@ -10,6 +10,7 @@ overrides:
   zod@>=4.0.0 <4.6.6: 4.6.7
   undici@>=8.0.0 <8.12.2: 8.12.3
   fast-uri@>=3.0.0 <3.1.9: 3.1.9
+  cross-spawn@>=7.0.0 <7.1.1: 7.1.2
   '@mapbox/node-pre-gyp@2.0.3>tar': ^8.0.4
   '@vercel/routing-utils>path-to-regexp': 6.3.0
   '@napi-rs/wasm-runtime@1.2.4>@emnapi/runtime': 1.11.3
@@ -1324,8 +1325,8 @@ packages:
     resolution: {integrity: sha512-SL0cVuEdETEp7pN0FuZb01toc3vnODEfVUCooxG1SJN0yIirh7JMb9X9bvfCFf0vzzbT68RdbKDHYTiWy7a7iw==}
     engines: {node: '>=22'}
 
-  cross-spawn@7.1.0:
-    resolution: {integrity: sha512-/PHUIV1x/hZLpJN8KmyV2aYkT8pll4RjQ59TmhwkL/9B4HdOtlBQ2pos6iB2cfVRzpGHk3HXlRa8sdVYrPjIYw==}
+  cross-spawn@7.1.2:
+    resolution: {integrity: sha512-8BPK2r+sKWC8sDinRwLwrFMq2lXTBBwzYYEB9LiCznfMurOi4FOvQflq3XOLGG+HPdMSVpe+k/s96+AtDEOgPg==}
     engines: {node: '>= 8'}
 
   crossws@0.3.5:
@@ -3529,7 +3530,7 @@ snapshots:
 
   cookie@2.0.2: {}
 
-  cross-spawn@7.1.0:
+  cross-spawn@7.1.2:
     dependencies:
       path-key: 3.1.1
       shebang-command: 2.0.0
@@ -3661,7 +3662,7 @@ snapshots:
 
   execa@5.1.1:
     dependencies:
-      cross-spawn: 7.1.0
+      cross-spawn: 7.1.2
       get-stream: 6.0.1
       human-signals: 2.1.0
       is-stream: 2.0.1

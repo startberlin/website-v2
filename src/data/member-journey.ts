@@ -203,16 +203,3 @@ export const memberStories: MemberStory[] = [
 		quote: "START gave me the community I'd been looking for as a student in Berlin: ambitious people who inspire me to build. Through the chapters in Munich, Paris and beyond, my connections now reach far past Berlin. In a short time, it has completely changed how I see the tech world.",
 	},
 ];
-
-// Reserved for the shared game another team member is building. Keep this
-// false until the integration is ready; the section is not rendered otherwise.
-// Integration requirements: an <iframe> with a title, a reserved aspect ratio,
-// loading="lazy" and sandbox="allow-scripts" plus only the permissions it
-// needs (never allow-scripts together with allow-same-origin for same-origin
-// content). postMessage handlers must check event.origin against an exact
-// allow-list and event.source against the iframe window, validate the message
-// shape, and send with an explicit targetOrigin, never '*'.
-export const game = {
-	id: 'member-journey-game',
-	enabled: false,
-};

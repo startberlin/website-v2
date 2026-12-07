@@ -15,6 +15,7 @@
     "test:seo": "node --import tsx --test src/lib/seo/*.test.ts",
     "test:dependencies": "node --test scripts/dependency-security.test.mjs",
     "test:jobboard": "node --import tsx --test src/lib/jobboard/*.test.ts",
+    "test:start-run": "node scripts/start-run/check.mjs",
     "preview": "astro preview",
     "astro": "astro",
     "build:vercel": "ASTRO_ADAPTER=vercel astro build --outDir .astro/vercel-build",
@@ -50,6 +51,7 @@
     "zod@>=4.0.0 <4.6.6": "4.6.7",
     "undici@>=8.0.0 <8.12.2": "8.12.3",
     "fast-uri@>=3.0.0 <3.1.9": "3.1.9",
+    "cross-spawn@>=7.0.0 <7.1.1": "7.1.2",
     "@mapbox/node-pre-gyp@2.0.3": {
       "tar": "^8.0.4"
     },

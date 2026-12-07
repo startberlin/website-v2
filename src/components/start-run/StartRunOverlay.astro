@@ -1,0 +1,355 @@
+---
+// Full-screen START Run dialog. Render it once per page; any element with
+// data-start-run-open opens it. See docs/STYLE_GUIDE.md.
+import Icon from '../icons/Icon.astro';
+import { applicationsOpen, applicationUrl, batchNote, nextApplicationRound } from '../../data/applications';
+---
+
+<div
+	class="start-run-overlay"
+	role="dialog"
+	aria-modal="true"
+	aria-label="START Run"
+	tabindex="-1"
+	hidden
+	data-start-run-overlay
+	data-apply-url={applicationUrl}
+	data-applications-open={String(applicationsOpen)}
+	data-batch-note={batchNote}
+	data-result-href={applicationsOpen ? undefined : '#newsletter'}
+	data-result-label={applicationsOpen ? undefined : `Get notified for ${nextApplicationRound.label}`}
+>
+	<div class="bar">
+		{/* Close does what a "Skip game" would do. Only an open round adds a second way out: straight to the form. */}
+		{applicationsOpen && (
+			<a href={applicationUrl} class="button button--outline bar__button">
+				Skip to application <Icon name="arrow-up-right" />
+			</a>
+		)}
+		<button type="button" class="icon-action bar__close" aria-label="Close START Run" data-start-run-close>
+			<span class="bar__close-box"><Icon name="close" /></span>
+		</button>
+	</div>
+
+	<div class="stage" data-start-run-stage>
+		<p class="status" role="status" data-start-run-status hidden></p>
+	</div>
+
+	<div class="rotate" data-start-run-rotate hidden>
+		<div class="rotate__content">
+			<Icon name="rotate-device" class="rotate__icon" size={64} stroke-width={1.5} />
+			<h2 class="rotate__title">Turn your phone sideways to play START Run</h2>
+			<p class="rotate__text">The game needs the wide view. Hold your phone in landscape and it starts right away.</p>
+			{applicationsOpen && (
+				<a href={applicationUrl} class="button rotate__action" data-accent>
+					Skip to application <Icon name="arrow-up-right" />
+				</a>
+			)}
+		</div>
+	</div>
+</div>
+
+<script>
+	import './start-run-client';
+</script>
+
+<style>
+	.start-run-overlay {
+		position: fixed;
+		inset: 0;
+		z-index: var(--z-overlay);
+		display: grid;
+		grid-template-rows: auto minmax(0, 1fr);
+		height: 100dvh;
+		background: var(--gradient-glow-deep), var(--color-dark-blue);
+		color: var(--text-primary);
+		overscroll-behavior: contain;
+	}
+
+	.start-run-overlay[hidden] { display: none; }
+	.start-run-overlay:focus { outline: none; }
+
+	@media (prefers-reduced-motion: no-preference) {
+		.start-run-overlay:not([hidden]) { animation: start-run-in var(--duration-panel) ease-out; }
+	}
+
+	@keyframes start-run-in {
+		from { opacity: 0; }
+		to { opacity: 1; }
+	}
+
+	/* Top bar: only the icon-only Close at its right end, in every state. The game names
+	   itself in its picture and its sign, so the bar has no title (the dialog keeps its
+	   accessible name). During an open round "Skip to application" sits left of Close. */
+
+	.bar {
+		position: relative;
+		z-index: 1;
+		display: flex;
+		align-items: center;
+		justify-content: flex-end;
+		flex-wrap: wrap;
+		gap: var(--space-1) var(--space-3);
+		padding-block: 0;
+		padding-inline: max(var(--page-gutter), env(safe-area-inset-left)) max(var(--page-gutter), env(safe-area-inset-right));
+	}
+
+	/* Close: a small outlined square inside a 44 px tap area. The bar is only 36 px
+	   high; the tap area reaches 8 px further down into the player's empty top padding,
+	   so the bar stays slim and the picture keeps its height. */
+	.bar {
+		min-block-size: calc(var(--target-min) - var(--space-2));
+	}
+
+	.bar__close {
+		flex-shrink: 0;
+		align-items: flex-start;
+		margin-inline-end: calc((var(--space-7) - var(--target-min)) / 2);
+		margin-block-end: calc(-1 * var(--space-2));
+		padding: var(--space-1) 0 0;
+		border: 0;
+		background: transparent;
+		color: var(--color-white);
+		cursor: pointer;
+	}
+
+	.bar__close-box {
+		display: grid;
+		place-items: center;
+		inline-size: var(--space-7);
+		block-size: var(--space-7);
+		border: var(--border-width) solid var(--border-control);
+		border-radius: var(--radius-control);
+		transition: border-color var(--duration-fast), color var(--duration-fast), background-color var(--duration-fast);
+	}
+
+	.bar__close-box :global(svg) {
+		width: var(--space-4);
+		height: var(--space-4);
+	}
+
+	@media (hover: hover) {
+		.bar__close:hover .bar__close-box {
+			border-color: var(--color-accent);
+			background: var(--surface-control);
+			color: var(--color-accent);
+		}
+	}
+
+	/* The ring hugs the visible square inside the tap area. */
+	.bar__close:focus-visible { outline: none; }
+
+	.bar__close:focus-visible .bar__close-box {
+		outline: var(--focus-width) solid var(--color-accent);
+		outline-offset: var(--focus-width);
+	}
+
+	.bar__button {
+		min-block-size: var(--target-min);
+		margin-block: var(--space-1);
+		padding-inline: var(--space-4);
+		font-family: var(--font-sans);
+		font-size: var(--text-sm);
+		font-weight: var(--weight-bold);
+		line-height: var(--leading-ui);
+		color: var(--color-white);
+		white-space: nowrap;
+	}
+
+	@media (hover: hover) {
+		.bar__button:hover {
+			border-color: var(--color-accent);
+			background: var(--surface-control);
+			color: var(--color-accent);
+		}
+	}
+
+	.bar__button :global(svg) {
+		width: var(--space-4);
+		height: var(--space-4);
+	}
+
+	/* The result has its own "Apply now" and the rotate notice its own skip action. */
+	.start-run-overlay:is([data-result], [data-rotate]) .bar__button { display: none; }
+
+	/* Game */
+
+	.stage {
+		position: relative;
+		min-height: 0;
+	}
+
+	.start-run-overlay[data-rotate] .stage { display: none; }
+
+	.stage :global(.start-run-overlay__game) {
+		position: absolute;
+		inset: 0;
+	}
+
+	/* The game root takes focus only so the game hears its keys. */
+	.stage :global(.start-run-overlay__game:focus) { outline: none; }
+
+	.status {
+		position: absolute;
+		inset: 0;
+		display: grid;
+		place-items: center;
+		margin: 0;
+		padding: var(--space-6);
+		font-family: var(--font-pixel);
+		font-size: var(--text-xs);
+		line-height: var(--leading-copy);
+		text-align: center;
+		color: var(--text-muted);
+	}
+
+	.status[hidden] { display: none; }
+
+	/* The game's own controls beside the picture, in the site's button language.
+	   The canvas and its sign stay exactly as the game draws them. */
+
+	.stage :global(.start-run .act) {
+		border-radius: var(--radius-control);
+		font-family: var(--font-sans);
+		font-weight: var(--weight-bold);
+		line-height: var(--leading-ui);
+	}
+
+	/* The skip button inside the sign keeps the game's size, which scales with the sign. */
+	.stage :global(.start-run .act:not(.q-skip-btn)) { font-size: var(--text-base); }
+
+	.stage :global(.start-run .act--go) {
+		border-color: transparent;
+		background: var(--color-accent);
+		color: var(--color-dark-blue);
+	}
+
+	.stage :global(.start-run .act--line) {
+		border-width: var(--border-width);
+		border-color: var(--border-control);
+		background: transparent;
+		color: var(--color-white);
+	}
+
+	@media (hover: hover) {
+		.stage :global(.start-run .act--go:hover) { background: var(--color-white); }
+
+		.stage :global(.start-run .act--line:hover) {
+			border-color: var(--color-accent);
+			background: var(--surface-control);
+			color: var(--color-accent);
+		}
+
+		.stage :global(.start-run :is(.pad, .sh-head) .act--line:hover) {
+			background: var(--color-run-sign-shade);
+		}
+
+		.stage :global(.start-run :is(.pad, .sh-head) .act--go:hover) { border-color: var(--color-white); }
+
+		.stage :global(.start-run .lane:hover) { border-color: var(--border-accent); }
+	}
+
+	.stage :global(.start-run .lane) { border-radius: var(--radius-card); }
+
+	/* The actions in the answer column and the sheets' back buttons speak the game's
+	   sign language, like the gate's START RUN sign: pixel face in capitals, one height,
+	   the cyan primary action and blue road-sign buttons with a white edge. */
+	.stage :global(.start-run :is(.pad, .sh-head) .act) {
+		min-height: var(--target-min);
+		padding: var(--space-2) var(--space-3);
+		font-family: var(--font-pixel);
+		font-size: var(--text-pixel-action);
+		font-weight: var(--weight-regular);
+		line-height: var(--leading-copy);
+		letter-spacing: var(--tracking-label);
+		text-transform: uppercase;
+		text-wrap: balance;
+	}
+
+	.stage :global(.start-run :is(.pad, .sh-head) .act--line) {
+		border-width: var(--border-width-accent);
+		border-color: var(--color-white);
+		background: var(--color-run-sign);
+	}
+
+	.stage :global(.start-run :is(.pad, .sh-head) .act--go) {
+		border-width: var(--border-width-accent);
+		border-color: var(--color-accent);
+	}
+
+	/* A narrow answer column (low landscape phones) keeps each label on one line. */
+	.stage :global(.start-run .pad) { container: run-pad / inline-size; }
+
+	@container run-pad (max-width: 16rem) {
+		.stage :global(.start-run .pad .act) { font-size: var(--text-pixel-sign-note-narrow); }
+	}
+
+	/* The answer and action column scrolls, so focus is drawn inside each control. */
+	.stage :global(.start-run :is(.act, .lane):focus-visible) {
+		outline: var(--focus-width) solid var(--color-accent);
+		outline-offset: calc(-1 * var(--focus-offset));
+	}
+
+	.stage :global(.start-run .act--go:focus-visible) { outline-color: var(--color-dark-blue); }
+
+	/* Phone held upright */
+
+	.rotate {
+		display: grid;
+		place-items: center;
+		min-height: 0;
+		overflow-y: auto;
+		padding: var(--space-8) max(var(--page-gutter), env(safe-area-inset-left));
+	}
+
+	.rotate[hidden] { display: none; }
+
+	.rotate__content {
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		gap: var(--space-4);
+		width: 100%;
+		max-width: var(--layout-lead);
+		text-align: center;
+	}
+
+	.rotate__content :global(.rotate__icon) {
+		width: var(--space-16);
+		height: var(--space-16);
+		color: var(--color-accent);
+	}
+
+	.rotate__title {
+		margin: 0;
+		font-size: var(--text-2xl);
+		font-weight: var(--weight-display);
+		line-height: var(--leading-display);
+		letter-spacing: var(--tracking-label);
+		text-transform: uppercase;
+		text-wrap: balance;
+	}
+
+	.rotate__text {
+		margin: 0;
+		font-size: var(--text-base);
+		line-height: var(--leading-copy);
+		color: var(--text-copy);
+	}
+
+	.rotate__action {
+		width: 100%;
+		margin-top: var(--space-2);
+	}
+
+	.rotate__action :global(svg) {
+		width: var(--space-4);
+		height: var(--space-4);
+	}
+
+	@media (forced-colors: active) {
+		.stage :global(.start-run :is(.act, .lane)) { border-color: ButtonText; }
+		.bar__close-box { border-color: ButtonText; }
+		.bar__close:focus-visible .bar__close-box { outline-color: Highlight; }
+	}
+</style>

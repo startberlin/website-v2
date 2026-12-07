@@ -7,6 +7,7 @@ import { loadEnvFile } from 'node:process';
 import { resolveSiteConfig } from './src/lib/seo/site.mjs';
 import seoContract from './scripts/check-seo.ts';
 import { withSecurityHeaders } from './scripts/security-adapter.mjs';
+import { startRunGame } from './scripts/start-run/vite-plugin.mjs';
 
 // Configuration runs before Astro loads .env. Keep build and runtime origins aligned.
 try { loadEnvFile(new URL('.env', import.meta.url)); }
@@ -31,7 +32,7 @@ export default defineConfig({
       name: 'bundle-vercel-runtime',
       apply: 'build',
       config: () => ({ ssr: { noExternal: ['@vercel/functions', '@vercel/oidc'] } }),
-    }],
+    }, startRunGame()],
     define: {
       __RELEASE_COMMIT__: JSON.stringify(process.env.RELEASE_COMMIT_SHA || process.env.VERCEL_GIT_COMMIT_SHA || null),
       __RELEASE_TREE__: JSON.stringify(process.env.RELEASE_TREE_SHA || null),

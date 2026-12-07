@@ -3,7 +3,7 @@ import Icon from '../components/icons/Icon.astro';
 import Layout from '../layouts/Layout.astro';
 import MemberCard from '../components/MemberCard.astro';
 import PageHero from '../components/PageHero.astro';
-import communityPhoto from '../assets/member-journey/start-berlin-member-journey-group.jpg';
+import { membersHero } from '../data/members-hero';
 import type { ImageMetadata } from 'astro';
 import { memberProfiles } from '../lib/member-profiles';
 import { boardGroups, boardProfilePath, type TeamSeason } from '../lib/board-members';
@@ -56,10 +56,10 @@ const departments = [
 <Layout seo={pageSeo('/members')}>
 	<PageHero
 		title={['Meet the', 'members']}
-		image={communityPhoto}
-		alt="START Berlin members making the START hand sign in a group photo."
-		imagePosition="50% 58%"
-		mobileImagePosition="50% 56%"
+		image={membersHero.image}
+		alt={membersHero.alt}
+		imagePosition={membersHero.imagePosition}
+		mobileImagePosition={membersHero.mobileImagePosition}
 		widePhoto
 	>
 		<Fragment slot="description">Meet the board and departments behind START Berlin.</Fragment>

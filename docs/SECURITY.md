@@ -338,3 +338,11 @@ The prerendered 404 page uses the shared layout and `pageSeo('/404')` for `noind
 The staging pipeline for `2e27814` ran on Node.js 22.23.5 and reported no known vulnerabilities in the pnpm lockfile. Node.js 22.23.5 is the documented minimum for local development following the November security release. The local npm audit could not reach the registry. [Staging audit](https://github.com/startberlin/website-v2/actions/runs/46256079356/job/141324934737), [Node.js release](https://nodejs.org/en/blog/release/v22.23.5).
 
 GitHub withdrew the advisory that prompted the Picomatch fork on 18 November. [GitHub advisory](https://github.com/advisories/GHSA-fc5q-39xc-vjpf).
+
+## cross-spawn advisory, 7 December 2026
+
+The audit reported the high-severity cross-spawn advisory for 7.1.0 (command injection on Windows when the command is not a plain program name or path). It reaches the build through `@vercel/functions` › `@vercel/oidc` › `@vercel/cli-exec` › `execa` in both Astro adapters. Both package managers now replace cross-spawn 7.0.0–7.1.0 with 7.1.2, which has the same dependencies. Remove the override when the parents require a patched release. Both lockfile audits report zero known findings. [Advisory](https://github.com/advisories/GHSA-w3gc-668g-rf8f).
+
+## START Run game, 2 December 2026
+
+START Run runs natively in `/join` and `/member-journey` as a same-origin ES module (`virtual:start-run`, built from `games/start-run/` by `scripts/start-run/bundle.mjs`). It is loaded only when a visitor opens the overlay. There is no iframe, no `postMessage` channel, no network request besides the module chunk and its self-hosted fonts, and no change to the shared headers: `frame-ancestors 'none'` and `X-Frame-Options: DENY` stay as they are. The game sends no data; its only browser storage is the kit's `k4.*` view and tuning keys, which hold no personal data. Its options (`applyUrl`, `batchNote`, `resultCta`) come from repository data in `src/data/applications.ts`, never from the URL or visitor input, and the game's `innerHTML` templates pass them through its `esc()` helper. Every listener and the animation loop are removed on `destroy()` when the overlay closes.

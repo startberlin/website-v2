@@ -8,7 +8,8 @@ const testPattern = /\.(?:test|spec)\.[cm]?[jt]sx?$/;
 const ignored = /^(?:dist|first-draft|design\/handoff|docs\/verification|node_modules|\.astro|\.vercel)\//;
 const codePattern = /\.[cm]?[jt]sx?$|\.astro$/;
 const globalInputs = /^(?:package(?:-lock)?\.json|pnpm-(?:lock\.yaml|workspace\.yaml)|astro\.config\..+|tsconfig(?:\..+)?\.json|\.env\.example)$/;
-const appInput = file => /^(?:src|public)\//.test(file) || globalInputs.test(file);
+// START Run's game source (games/) and its bundler (scripts/start-run/) are built into the site.
+const appInput = file => /^(?:src|public|games|scripts\/start-run)\//.test(file) || globalInputs.test(file);
 const canonicalNodeTest = command => /^node(?: --import tsx)? --test(?: [\w./*?\[\]-]+)?$/.test(command);
 
 export function sourceFiles(root) {

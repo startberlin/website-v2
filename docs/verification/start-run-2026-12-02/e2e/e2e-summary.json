@@ -1,0 +1,286 @@
+{
+ "reports": [
+  "/private/tmp/claude-501/-Users-leanderneubronner-Desktop-website-v2/a5ef208f-4043-48c1-b984-da2b42017079/scratchpad/wsE/e2e-final-closed-chromium/report.json",
+  "/private/tmp/claude-501/-Users-leanderneubronner-Desktop-website-v2/a5ef208f-4043-48c1-b984-da2b42017079/scratchpad/wsE/e2e-final-closed-webkit/report.json",
+  "/private/tmp/claude-501/-Users-leanderneubronner-Desktop-website-v2/a5ef208f-4043-48c1-b984-da2b42017079/scratchpad/wsE/e2e-open-chromium/report.json",
+  "/private/tmp/claude-501/-Users-leanderneubronner-Desktop-website-v2/a5ef208f-4043-48c1-b984-da2b42017079/scratchpad/wsE/e2e-open-webkit/report.json",
+  "/private/tmp/claude-501/-Users-leanderneubronner-Desktop-website-v2/a5ef208f-4043-48c1-b984-da2b42017079/scratchpad/wsE/e2e-open-small/report.json"
+ ],
+ "runs": 114,
+ "areas": {
+  "announcement/header": {
+   "pass": 160,
+   "fail": 0
+  },
+  "launcher/page": {
+   "pass": 496,
+   "fail": 0
+  },
+  "lazy loading/fonts": {
+   "pass": 320,
+   "fail": 0
+  },
+  "rotate (phones)": {
+   "pass": 200,
+   "fail": 0
+  },
+  "open: dialog/focus/inert/scroll": {
+   "pass": 778,
+   "fail": 86
+  },
+  "targets >= 44 px": {
+   "pass": 240,
+   "fail": 0
+  },
+  "keyboard run": {
+   "pass": 2320,
+   "fail": 80
+  },
+  "result/CTA/detail": {
+   "pass": 880,
+   "fail": 0
+  },
+  "skip to conclusion": {
+   "pass": 1158,
+   "fail": 6
+  },
+  "close paths": {
+   "pass": 1120,
+   "fail": 0
+  },
+  "skip from bar": {
+   "pass": 124,
+   "fail": 0
+  },
+  "errors/requests": {
+   "pass": 177,
+   "fail": 1
+  },
+  "reduced motion": {
+   "pass": 12,
+   "fail": 0
+  },
+  "forced colours": {
+   "pass": 2,
+   "fail": 0
+  },
+  "no-JS": {
+   "pass": 32,
+   "fail": 0
+  }
+ },
+ "totals": {
+  "pass": 8019,
+  "fail": 173
+ },
+ "failures": {
+  "run: after Drive again the bar offers Skip again (data-result cleared)": {
+   "count": 80,
+   "runs": [
+    "closed chromium 320x640 join",
+    "closed chromium 320x640 member-journey",
+    "closed chromium 390x844 join",
+    "closed chromium 390x844 member-journey",
+    "closed chromium 844x390 join",
+    "closed chromium 844x390 member-journey",
+    "closed chromium 768x1024 join",
+    "closed chromium 768x1024 member-journey",
+    "closed chromium 1024x768 join",
+    "closed chromium 1024x768 member-journey",
+    "closed chromium 1180x820 join",
+    "closed chromium 1180x820 member-journey",
+    "closed chromium 1280x800 join",
+    "closed chromium 1280x800 member-journey",
+    "closed chromium 1440x900 join",
+    "closed chromium 1440x900 member-journey",
+    "closed chromium 1920x1080 join",
+    "closed chromium 1920x1080 member-journey",
+    "closed webkit 320x640 join",
+    "closed webkit 320x640 member-journey",
+    "closed webkit 390x844 join",
+    "closed webkit 390x844 member-journey",
+    "closed webkit 844x390 join",
+    "closed webkit 844x390 member-journey",
+    "closed webkit 768x1024 join",
+    "closed webkit 768x1024 member-journey",
+    "closed webkit 1024x768 join",
+    "closed webkit 1024x768 member-journey",
+    "closed webkit 1180x820 join",
+    "closed webkit 1180x820 member-journey",
+    "closed webkit 1280x800 join",
+    "closed webkit 1280x800 member-journey",
+    "closed webkit 1440x900 join",
+    "closed webkit 1440x900 member-journey",
+    "closed webkit 1920x1080 join",
+    "closed webkit 1920x1080 member-journey",
+    "open chromium 320x640 join",
+    "open chromium 320x640 member-journey",
+    "open chromium 390x844 join",
+    "open chromium 390x844 member-journey",
+    "open chromium 844x390 join",
+    "open chromium 844x390 member-journey",
+    "open chromium 768x1024 join",
+    "open chromium 768x1024 member-journey",
+    "open chromium 1024x768 join",
+    "open chromium 1024x768 member-journey",
+    "open chromium 1180x820 join",
+    "open chromium 1180x820 member-journey",
+    "open chromium 1280x800 join",
+    "open chromium 1280x800 member-journey",
+    "open chromium 1440x900 join",
+    "open chromium 1440x900 member-journey",
+    "open chromium 1920x1080 join",
+    "open chromium 1920x1080 member-journey",
+    "open webkit 320x640 join",
+    "open webkit 320x640 member-journey",
+    "open webkit 390x844 join",
+    "open webkit 390x844 member-journey",
+    "open webkit 844x390 join",
+    "open webkit 844x390 member-journey",
+    "open webkit 768x1024 join",
+    "open webkit 768x1024 member-journey",
+    "open webkit 1024x768 join",
+    "open webkit 1024x768 member-journey",
+    "open webkit 1180x820 join",
+    "open webkit 1180x820 member-journey",
+    "open webkit 1280x800 join",
+    "open webkit 1280x800 member-journey",
+    "open webkit 1440x900 join",
+    "open webkit 1440x900 member-journey",
+    "open webkit 1920x1080 join",
+    "open webkit 1920x1080 member-journey",
+    "open chromium 320x640 join",
+    "open chromium 390x844 join",
+    "open chromium 844x390 join",
+    "open chromium 768x1024 join",
+    "open webkit 320x640 join",
+    "open webkit 390x844 join",
+    "open webkit 844x390 join",
+    "open webkit 768x1024 join"
+   ]
+  },
+  "run: after Drive again focus stays in the dialog": {
+   "count": 80,
+   "runs": [
+    "closed chromium 320x640 join",
+    "closed chromium 320x640 member-journey",
+    "closed chromium 390x844 join",
+    "closed chromium 390x844 member-journey",
+    "closed chromium 844x390 join",
+    "closed chromium 844x390 member-journey",
+    "closed chromium 768x1024 join",
+    "closed chromium 768x1024 member-journey",
+    "closed chromium 1024x768 join",
+    "closed chromium 1024x768 member-journey",
+    "closed chromium 1180x820 join",
+    "closed chromium 1180x820 member-journey",
+    "closed chromium 1280x800 join",
+    "closed chromium 1280x800 member-journey",
+    "closed chromium 1440x900 join",
+    "closed chromium 1440x900 member-journey",
+    "closed chromium 1920x1080 join",
+    "closed chromium 1920x1080 member-journey",
+    "closed webkit 320x640 join",
+    "closed webkit 320x640 member-journey",
+    "closed webkit 390x844 join",
+    "closed webkit 390x844 member-journey",
+    "closed webkit 844x390 join",
+    "closed webkit 844x390 member-journey",
+    "closed webkit 768x1024 join",
+    "closed webkit 768x1024 member-journey",
+    "closed webkit 1024x768 join",
+    "closed webkit 1024x768 member-journey",
+    "closed webkit 1180x820 join",
+    "closed webkit 1180x820 member-journey",
+    "closed webkit 1280x800 join",
+    "closed webkit 1280x800 member-journey",
+    "closed webkit 1440x900 join",
+    "closed webkit 1440x900 member-journey",
+    "closed webkit 1920x1080 join",
+    "closed webkit 1920x1080 member-journey",
+    "open chromium 320x640 join",
+    "open chromium 320x640 member-journey",
+    "open chromium 390x844 join",
+    "open chromium 390x844 member-journey",
+    "open chromium 844x390 join",
+    "open chromium 844x390 member-journey",
+    "open chromium 768x1024 join",
+    "open chromium 768x1024 member-journey",
+    "open chromium 1024x768 join",
+    "open chromium 1024x768 member-journey",
+    "open chromium 1180x820 join",
+    "open chromium 1180x820 member-journey",
+    "open chromium 1280x800 join",
+    "open chromium 1280x800 member-journey",
+    "open chromium 1440x900 join",
+    "open chromium 1440x900 member-journey",
+    "open chromium 1920x1080 join",
+    "open chromium 1920x1080 member-journey",
+    "open webkit 320x640 join",
+    "open webkit 320x640 member-journey",
+    "open webkit 390x844 join",
+    "open webkit 390x844 member-journey",
+    "open webkit 844x390 join",
+    "open webkit 844x390 member-journey",
+    "open webkit 768x1024 join",
+    "open webkit 768x1024 member-journey",
+    "open webkit 1024x768 join",
+    "open webkit 1024x768 member-journey",
+    "open webkit 1180x820 join",
+    "open webkit 1180x820 member-journey",
+    "open webkit 1280x800 join",
+    "open webkit 1280x800 member-journey",
+    "open webkit 1440x900 join",
+    "open webkit 1440x900 member-journey",
+    "open webkit 1920x1080 join",
+    "open webkit 1920x1080 member-journey",
+    "open chromium 320x640 join",
+    "open chromium 390x844 join",
+    "open chromium 844x390 join",
+    "open chromium 768x1024 join",
+    "open webkit 320x640 join",
+    "open webkit 390x844 join",
+    "open webkit 844x390 join",
+    "open webkit 768x1024 join"
+   ]
+  },
+  "skip4: Skip to conclusion button fully inside the sign": {
+   "count": 6,
+   "runs": [
+    "closed chromium 320x640 join",
+    "closed chromium 320x640 member-journey",
+    "closed webkit 320x640 join",
+    "closed webkit 320x640 member-journey",
+    "open chromium 320x640 join",
+    "open webkit 320x640 join"
+   ]
+  },
+  "200 % text: bar items do not overlap": {
+   "count": 6,
+   "runs": [
+    "closed chromium 390x844 join text-200",
+    "closed webkit 390x844 join text-200",
+    "open chromium 844x390 join text-200",
+    "open chromium 390x844 join text-200",
+    "open webkit 844x390 join text-200",
+    "open webkit 390x844 join text-200"
+   ]
+  },
+  "no failed same-origin requests": {
+   "count": 1,
+   "runs": [
+    "closed chromium 320x640 join"
+   ]
+  }
+ },
+ "firstFrameMs": {
+  "chromium": {
+   "median": 228,
+   "max": 248
+  },
+  "webkit": {
+   "median": 304,
+   "max": 337
+  }
+ }
+}

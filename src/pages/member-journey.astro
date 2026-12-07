@@ -6,9 +6,12 @@ import DepartmentTabs from '../components/member-journey/DepartmentTabs.astro';
 import SectionHeading from '../components/SectionHeading.astro';
 import MemberStories from '../components/MemberStories.astro';
 import { pageSeo } from '../lib/seo/pages';
-import { departments, departmentsSection, game, hero, stages } from '../data/member-journey';
+import DepartmentGate from '../components/start-run/DepartmentGate.astro';
+import StartRunOverlay from '../components/start-run/StartRunOverlay.astro';
+import { departments, departmentsSection, hero, stages } from '../data/member-journey';
 
-// No call to action while applications are closed.
+// No application call to action while applications are closed; the gate's
+// START Run sign is the page's only action, as on Join.
 
 ---
 
@@ -30,19 +33,21 @@ import { departments, departmentsSection, game, hero, stages } from '../data/mem
 				{departmentsSection.headingSolid}{' '}<span data-outline>{departmentsSection.headingOutline}</span>
 				<Fragment slot="lead">{departmentsSection.subheading}</Fragment>
 			</SectionHeading>
-			<DepartmentTabs departments={departments} />
+			<div class="departments-stack">
+				<DepartmentGate passage={({ id, name }) => ({ href: `#department-${id}`, label: `About ${name}` })} />
+				<DepartmentTabs departments={departments} />
+			</div>
 		</section>
-
-		{/* Rendered only once the shared game is integrated; see game in src/data/member-journey.ts. */}
-		{game.enabled && <section id={game.id} class="game page-container"></section>}
 
 		<MemberStories />
 	</div>
+	<StartRunOverlay />
 </Layout>
 
 <style>
-	.game {
-		min-height: 20rem;
+	/* The gate and its sign, then the department the passage leads to. */
+	.departments-stack {
+		display: grid;
+		gap: var(--space-section);
 	}
-
 </style>
