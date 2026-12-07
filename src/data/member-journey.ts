@@ -203,11 +203,3 @@ export const memberStories: MemberStory[] = [
 		quote: "START gave me the community I'd been looking for as a student in Berlin: ambitious people who inspire me to build. Through the chapters in Munich, Paris and beyond, my connections now reach far past Berlin. In a short time, it has completely changed how I see the tech world.",
 	},
 ];
-
-// START Run, the department-matching game, between Departments and Member
-// Stories. It runs natively in the page (src/components/start-run/), loaded on
-// first open; an iframe is not possible because the site sends
-// frame-ancestors 'none'.
-export const game = {
-	id: 'member-journey-game',
-};

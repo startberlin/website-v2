@@ -225,7 +225,7 @@ const faqs: { question: string; answer: string }[] = [
 				{departmentsSection.headingSolid}{' '}<span data-outline>{departmentsSection.headingOutline}</span>
 				<Fragment slot="lead">{departmentsSection.subheading}</Fragment>
 			</SectionHeading>
-			<DepartmentGate learnHref={(id) => `#${learnId(id)}`} />
+			<DepartmentGate passage={({ id, name }) => ({ href: `#${learnId(id)}`, label: `What you will learn in ${name}` })} />
 		</section>
 
 		<HomeDepartments id="learn" group="learn-department" panels={learnPanels} lead="Choose a department to see the skills you build there.">

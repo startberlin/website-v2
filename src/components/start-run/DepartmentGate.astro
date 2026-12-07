@@ -1,9 +1,10 @@
 ---
 // The departments as the Brandenburger Tor of START Run: five equal passages,
 // one character each, the START badge on the quadriga and the game's blue
-// motorway sign that opens START Run. Each passage links to its department in
-// the page's "What you will learn" section (`learnHref`). The pixel images come
-// from scripts/start-run/tor-assets.py; the game itself is not loaded here.
+// motorway sign that opens START Run. Each passage links to its department
+// further down the page (`passage`): Join's "What you will learn" panel,
+// Member Journey's department tab. The pixel images come from
+// scripts/start-run/tor-assets.py; the game itself is not loaded here.
 import geometry from '../../assets/start-run/tor/geometry.json';
 import gateBack from '../../assets/start-run/tor/gate-back.png';
 import gateFront from '../../assets/start-run/tor/gate-front.png';
@@ -12,14 +13,14 @@ import charGrowth from '../../assets/start-run/tor/char-growth.png';
 import charOperations from '../../assets/start-run/tor/char-operations-digital.png';
 import charPeople from '../../assets/start-run/tor/char-people.png';
 import charPartnerships from '../../assets/start-run/tor/char-partnerships.png';
-import { gateDepartments } from '../../data/department-gate';
+import { gateDepartments, type GateDepartment } from '../../data/department-gate';
 
 interface Props {
-	/** Link target of a passage, e.g. the department's panel in "What you will learn". */
-	learnHref: (id: string) => string;
+	/** Link target and accessible name of a department's passage. */
+	passage: (department: Pick<GateDepartment, 'id' | 'name'>) => { href: string; label: string };
 }
 
-const { learnHref } = Astro.props;
+const { passage: passageLink } = Astro.props;
 
 const characterImages = {
 	events: charEvents,
@@ -51,6 +52,7 @@ const departments = gateDepartments.map((department, index) => {
 		tab: box(tab.l, passageTop, tab.r - tab.l, h - passageTop),
 		character: { image: characterImages[department.id], style: box(character.x, character.y, character.w, character.h) },
 		nameX: `--gx: ${pctX((passage.l + passage.r) / 2)};`,
+		link: passageLink(department),
 	};
 });
 const badge = geometry.badge;
@@ -77,8 +79,8 @@ const gateLabel = 'The Brandenburger Tor drawn in pixels: four horses on top pul
 			{/* Decorative: it presses the sign below, which is the one real control. */}
 			<span class="gate__part gate__badge" style={box(badge.x, badge.y, badge.w, badge.h)} data-gate-badge aria-hidden="true"></span>
 			{departments.map((department) => (
-				<a class="gate__part gate__passage" href={learnHref(department.id)} style={department.tab} data-gate-passage>
-					<span class="sr-only">What you will learn in {department.name}</span>
+				<a class="gate__part gate__passage" href={department.link.href} style={department.tab} data-gate-passage>
+					<span class="sr-only">{department.link.label}</span>
 				</a>
 			))}
 			<span class="gate__cursor" data-gate-cursor aria-hidden="true">
