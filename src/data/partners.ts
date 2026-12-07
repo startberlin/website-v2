@@ -62,6 +62,7 @@ export const partners: Partner[] = [
 	{ slug: 'lakestar', name: 'Lakestar', group: 'investors', stripHeight: 60 },
 	{ slug: 'project-a', name: 'Project A', group: 'investors' },
 	{ slug: 'ey', name: 'EY', group: 'corporates' },
+	{ slug: 'google', name: 'Google', group: 'corporates' },
 	{ slug: 'ibm', name: 'IBM', group: 'corporates' },
 	{ slug: 'sap', name: 'SAP', group: 'corporates' },
 	{ slug: 'flaschenpost', name: 'flaschenpost', group: 'startups' },
