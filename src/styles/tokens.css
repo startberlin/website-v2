@@ -40,7 +40,6 @@
 	/* Light rising from the ground of a passage in hard pixel bands: warm, brighter
 	   on hover, START cyan for the open passage. */
 	--gradient-run-floodlight: linear-gradient(to bottom, transparent 0 52%, color-mix(in srgb, var(--color-run-floodlight) 5%, transparent) 52% 70%, color-mix(in srgb, var(--color-run-floodlight) 10%, transparent) 70% 86%, color-mix(in srgb, var(--color-run-floodlight) 18%, transparent) 86%);
-	--gradient-run-floodlight-hover: linear-gradient(to bottom, transparent 0 34%, color-mix(in srgb, var(--color-run-floodlight) 8%, transparent) 34% 56%, color-mix(in srgb, var(--color-run-floodlight) 16%, transparent) 56% 76%, color-mix(in srgb, var(--color-run-floodlight) 28%, transparent) 76%);
 	--gradient-run-open: linear-gradient(to bottom, color-mix(in srgb, var(--color-accent) 6%, transparent) 0 26%, color-mix(in srgb, var(--color-accent) 16%, transparent) 26% 50%, color-mix(in srgb, var(--color-accent) 30%, transparent) 50% 72%, color-mix(in srgb, var(--color-accent) 50%, transparent) 72%);
 	/* The sign's pixel frame: a white line with stepped corners, the blue margin
 	   around it and a hard pixel shadow below. */
@@ -117,6 +116,8 @@
 	--text-pixel-gate: 0.5rem;
 	--text-pixel-sign-note: 0.625rem;
 	--text-pixel-sign-note-narrow: 0.5625rem;
+	/* START Run's result and sheet buttons in the pixel face. */
+	--text-pixel-action: 0.6875rem;
 	--text-pixel-sign: clamp(1.25rem, 3.2vw, 1.625rem);
 	--type-hero: clamp(1.75rem, 7vw, 5.5rem);
 	--type-hero-mobile: clamp(2rem, 10.75vw, 2.8rem);

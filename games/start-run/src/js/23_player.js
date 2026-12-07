@@ -20,21 +20,6 @@ function tuneToggle(open) {
 { const sq = $('#qSkip'), sb = sq && sq.querySelector('[data-act="skip"]'); if (sb) sb.addEventListener('click', () => skipToConclusion()); }
 // embedded start screen: the picture is the start button (no "Ignite your journey" beside it)
 { const ss = $('#screenStart'); if (ss) ss.addEventListener('click', () => { if (G.phase === 'start') startRun(); }); }
-// embedded: the site's own controls (options.controls, e.g. Skip game; Close stays in the site's bar) sit at the top of the answer column while
-// that column is beside the game; on the full-size start screen and in the portrait layout they stay where the site keeps them
-const PCTL = EMBED && EOPT.controls && EOPT.controls.nodeType === 1 && EOPT.controls.parentNode
-  ? { el: EOPT.controls, home: EOPT.controls.parentNode, next: EOPT.controls.nextSibling } : null;
-// returns whether it moved them
-function placeControls(inPad) {
-  if (!PCTL) return false; const el = PCTL.el, pad = $('#pad');
-  const there = inPad ? !!pad && el.parentNode === pad && pad.firstChild === el : el.parentNode === PCTL.home;
-  if (there) return false;
-  const a = document.activeElement, had = !!a && el.contains(a);   // moving a node drops its focus: keep it
-  if (inPad && pad) pad.insertBefore(el, pad.firstChild);
-  else PCTL.home.insertBefore(el, PCTL.next && PCTL.next.parentNode === PCTL.home ? PCTL.next : null);
-  if (had && a.isConnected) { try { a.focus({ preventScroll: true }); } catch (e) { a.focus(); } }
-  return true;
-}
 // start screen <-> run: the picture glides between full size and its place beside the answers (none with reduced motion)
 function pIntroMove(r0, toRun) {
   const frame = $('#frame'), pad = $('#pad'); const r1 = frame.getBoundingClientRect();
@@ -54,49 +39,52 @@ function pLaneBtn(i, n, a, dest) {
 }
 // the result's primary action. Embedded: options.resultCta if given, else "Apply now" only while applications are open, else nothing
 function pResultCta() {
-  if (!EMBED) return `<li><a class="act act--go" href="${esc(APPLY_URL)}" target="_blank" rel="noopener">Apply now ↗</a></li>`;
+  if (!EMBED) return `<a class="act act--go" href="${esc(APPLY_URL)}" target="_blank" rel="noopener">Apply now <span class="ext" aria-hidden="true">↗</span></a>`;
   const c = EOPT.resultCta;
-  if (c && c.label && c.href) return `<li><a class="act act--go" href="${esc(c.href)}" data-act="cta">${esc(c.label)}</a></li>`;
-  if (EOPT.applicationsOpen && APPLY_URL) return `<li><a class="act act--go" href="${esc(APPLY_URL)}" target="_blank" rel="noopener" data-act="apply">Apply now ↗</a></li>`;
+  if (c && c.label && c.href) return `<a class="act act--go" href="${esc(c.href)}" data-act="cta">${esc(c.label)}</a>`;
+  if (EOPT.applicationsOpen && APPLY_URL) return `<a class="act act--go" href="${esc(APPLY_URL)}" target="_blank" rel="noopener" data-act="apply">Apply now <span class="ext" aria-hidden="true">↗</span></a>`;
   return '';
 }
 function renderPlayer(focus) {
-  const st = G.stages[G.cur]; const F = forkList().length;
+  const st = G.stages[G.cur];
   const wasIntro = $('#player').classList.contains('intro'), introFrom = PUI.fitted ? $('#frame').getBoundingClientRect() : null;
-  let kick = '', title = '', text = '', html = '', kind = 'acts';
+  // the sign shows a title and a line, no kicker above them (website v1.6): the game's own title card in the picture
+  // still names the crossroad and its number, and the screen reader hears "Crossroad k of F"
+  let title = '', text = '', html = '', kind = 'acts';
   if (G.phase === 'start') {
-    kick = 'START RUN · YOUR STUDENT ENTREPRENEUR JOURNEY'; title = 'Berlin never sleeps. Neither does founder spirit. Find your START personality.';
+    title = 'Berlin never sleeps. Neither does founder spirit. Find your START personality.';
     text = '';
     // embedded: no button here; the picture is the start button and the answer column only appears with the first crossroad
     html = EMBED ? '' : `<li><button class="act act--go" type="button" data-act="start" aria-keyshortcuts="1">▶ Ignite your journey</button></li>` +
-      (EMBED ? '' : `<li><a class="act act--line" href="${esc(APPLY_URL)}" target="_blank" rel="noopener">Proceed with application ↗</a></li>`) +   // embedded: the site's bar offers the skip
+      (EMBED ? '' : `<li><a class="act act--line" href="${esc(APPLY_URL)}" target="_blank" rel="noopener">Proceed with application ↗</a></li>`) +   // embedded: the site's own page links to the application
       // embedded: phones in portrait get the site's rotate screen and tablets play upright, so no hint
       (EMBED ? '' : `<li class="hint">Turn your phone sideways for the full picture.</li>`);
   } else if (st.kind === 'fork' || st.kind === 'duel') {
     const sg = stageSign(st);
-    kick = st.kind === 'fork' ? `CROSSROAD ${st.k + 1} / ${F} · ${sg.sign}` : 'TIEBREAK · LAST JUNCTION'; title = sg.title; text = sg.text;
+    title = sg.title; text = sg.text;
     kind = 'lanes'; html = stageAnswers(st).map((a, i) => pLaneBtn(i, st.n, a, st.dests[i])).join('');
   } else if (st.kind === 'finale') {
     const { r1, r2 } = G.result; const d1 = D[r1], d2 = D[r2];
     if (!G.revealed) {
-      kick = 'UNTER DEN LINDEN · THE GATES'; title = torFin() ? 'The Brandenburger Tor ahead' : 'Five neon gates ahead';
+      title = torFin() ? 'The Brandenburger Tor ahead' : 'Five neon gates ahead';
       text = `Your answers have added up. The car is heading for the ${torFin() ? 'passage' : 'gate'} that could fit you best, and someone just hopped into the passenger seat.`;
       html = `<li><button class="act act--line" type="button" data-act="reveal" aria-keyshortcuts="1">Skip to the result</button></li>`;
     } else {
-      kick = 'GOAL · ' + (torFin() ? 'BRANDENBURGER TOR' : 'THE GATES'); title = `Your gate: ${d1.name}`;
+      title = `Your gate: ${d1.name}`;
       text = `${d1.name} could be a match for you. Your co-driver, ${d2.name}, is the team you would likely share the most work with.`;
       html = `<li class="podium"><div class="slot" style="background:${d1.color}"><small>YOUR PATH</small><b>${esc(d1.name)}</b></div><div class="slot" style="background:${d2.color}"><small>CO-DRIVER</small><b>${esc(d2.name)}</b></div></li>` +
-        pResultCta() +
-        `<li><button class="act act--line" type="button" data-act="detail" aria-haspopup="dialog" aria-controls="sheet">Your result in detail</button></li>` +
-        `<li><button class="act act--line" type="button" data-act="restart">Drive again</button></li>`;
+        // website v1.6: one block of actions, the primary one across the column and the two others side by side below it
+        `<li class="result-acts">${pResultCta()}` +
+        `<button class="act act--line" type="button" data-act="detail" aria-haspopup="dialog" aria-controls="sheet">Full result</button>` +
+        `<button class="act act--line" type="button" data-act="restart">Drive again</button></li>`;
       if (EMBED && PUI.reported !== G.result) { PUI.reported = G.result; embedCall('onResult', { gate: r1, coDriver: r2, gateName: d1.name, coDriverName: d2.name }); }
     }
   }
-  $('#qKick').textContent = kick; $('#qTitle').textContent = title; $('#qText').textContent = text;
-  { const sk = $('#qSkip'); if (sk) { const on = canSkipToConclusion(); sk.hidden = !on; if (on) { const n = st.k; $('#qSkipNote').textContent = `${n} crossroads answered: enough for a result`; } } }
+  $('#qTitle').textContent = title; $('#qText').textContent = text;
+  { const sk = $('#qSkip'); if (sk) sk.hidden = !canSkipToConclusion(); }
   const opts = $('#options'); opts.className = 'opts ' + kind; opts.innerHTML = html;
   decoratePodium(opts);   // department characters: 23b_personas.js
-  creditCorners();   // copyright note and Credits button on the result screen: 23c_credits.js
+  creditCorners();   // Credits button on the result screen: 23c_credits.js
   opts.querySelectorAll('button[data-i]').forEach(b => b.addEventListener('click', () => pickLane(+b.dataset.i)));
   opts.querySelectorAll('[data-act="start"]').forEach(b => b.addEventListener('click', () => startRun()));
   opts.querySelectorAll('[data-act="reveal"]').forEach(b => b.addEventListener('click', reveal));
@@ -139,10 +127,9 @@ function openSheet() {
   if (!G.result) return; const { r1, r2 } = G.result; const d1 = D[r1], d2 = D[r2]; const sh = $('#sheet');
   sh.innerHTML = `<div class="sh-head"><h2 id="sheetTitle">YOUR RESULT</h2><button class="act act--line" type="button" data-act="close">Back to the gate</button></div>
     <p class="lead">Your answers point to ${chip(r1)}, which could be a match for you, with ${chip(r2)} as your co-driver: the team you would likely share the most work with.</p>
-    <p class="placeholder">[Description variant for ${esc(d1.name)} with ${esc(d2.name)} as rank 2: one of the 20 texts supplied by the Heads.]</p>
-    <ul class="tasks">${taskCards(r1, r2).map(t => t.own
-      ? `<li><small>Your job · ${esc(d1.name)}</small><span>${esc(t.text)}</span></li>`
-      : `<li style="border-left-color:${d2.color}"><small>With your co-driver · ${esc(d2.name)}</small><span>${esc(t.text)}</span></li>`).join('')}</ul>
+    <div><h3>What you could work on</h3><ul class="tasks">${taskCards(r1, r2).map(t => t.own
+      ? `<li style="--dc:${d1.color}"><small>Your job · ${esc(d1.name)}</small><span>${esc(t.text)}</span></li>`
+      : `<li style="--dc:${d2.color}"><small>With your co-driver · ${esc(d2.name)}</small><span>${esc(t.text)}</span></li>`).join('')}</ul></div>
     <div><h3>Why this gate</h3><ul class="why">${whyList(r1, r2)}</ul></div>
     <div><h3>All departments, ranked by your answers</h3><ol class="ranked" role="list">${resultOrder().map((id, i) => `<li class="rank-row" style="--dc:${D[id].color}"><span class="rank-fig"><span class="rank-n" aria-hidden="true">${i + 1}</span><span class="char-slot" data-dept="${id}"></span></span><span class="rank-text"><span class="rank-name"><b>${esc(D[id].name)}</b><small>${RANK_TAG[i]}</small></span><span class="bubble"><span class="bubble-text">${esc(deptLine(id, i))}</span></span></span></li>`).join('')}</ol></div>
     <p class="note">A suggestion, not a verdict: these teams could be a match for you, and every gate leads into START. When you apply, you can choose any department.${batchNote() ? ' ' + esc(batchNote()) : ''}</p>`;
@@ -166,8 +153,6 @@ function playerFit() {
   const vw = host ? (host.clientWidth || 1e5) : Math.min(de.clientWidth || 1e5, window.innerWidth || 1e5), vh = host ? (host.clientHeight || 1e5) : Math.min(de.clientHeight || 1e5, window.innerHeight || 1e5); const land = vw >= vh * 1.15;
   // embedded start screen: the picture alone, as large as the stage allows; it is its own start button
   const intro = !!EMBED && !!G && G.phase === 'start';
-  // moving the site's controls changes the site's bar and so this root's size: measure again (once)
-  if (placeControls(land && !intro) && !PUI.refit) { PUI.refit = true; try { return playerFit(); } finally { PUI.refit = false; } }
   root.classList.toggle('land', land); root.classList.toggle('port', !land);
   if (host) host.classList.toggle('port', !land); else { document.body.classList.toggle('port', !land); document.documentElement.classList.toggle('port', !land); }
   if (PUI.sheet) $('#pad').inert = !land;

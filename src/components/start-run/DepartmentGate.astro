@@ -1,10 +1,9 @@
 ---
-// The departments as the Brandenburger Tor of START Run: five equal passages
-// (real ARIA tabs), one character each, the START badge on the quadriga and the
-// game's blue motorway sign that opens START Run. The pixel images come from
-// scripts/start-run/tor-assets.py; the game itself is not loaded here.
-// Without JavaScript every department panel stays visible below the gate.
-import Icon from '../icons/Icon.astro';
+// The departments as the Brandenburger Tor of START Run: five equal passages,
+// one character each, the START badge on the quadriga and the game's blue
+// motorway sign that opens START Run. Each passage links to its department in
+// the page's "What you will learn" section (`learnHref`). The pixel images come
+// from scripts/start-run/tor-assets.py; the game itself is not loaded here.
 import geometry from '../../assets/start-run/tor/geometry.json';
 import gateBack from '../../assets/start-run/tor/gate-back.png';
 import gateFront from '../../assets/start-run/tor/gate-front.png';
@@ -14,6 +13,13 @@ import charOperations from '../../assets/start-run/tor/char-operations-digital.p
 import charPeople from '../../assets/start-run/tor/char-people.png';
 import charPartnerships from '../../assets/start-run/tor/char-partnerships.png';
 import { gateDepartments } from '../../data/department-gate';
+
+interface Props {
+	/** Link target of a passage, e.g. the department's panel in "What you will learn". */
+	learnHref: (id: string) => string;
+}
+
+const { learnHref } = Astro.props;
 
 const characterImages = {
 	events: charEvents,
@@ -41,7 +47,7 @@ const departments = gateDepartments.map((department, index) => {
 	return {
 		...department,
 		light: box(passage.l, passageTop + 1, passage.r - passage.l, passageHeight - 1),
-		// Each tab reaches from column centre to column centre, so the passages tile the gate.
+		// Each passage link reaches from column centre to column centre, so they tile the gate.
 		tab: box(tab.l, passageTop, tab.r - tab.l, h - passageTop),
 		character: { image: characterImages[department.id], style: box(character.x, character.y, character.w, character.h) },
 		nameX: `--gx: ${pctX((passage.l + passage.r) / 2)};`,
@@ -70,23 +76,11 @@ const gateLabel = 'The Brandenburger Tor drawn in pixels: four horses on top pul
 			<img class="gate__layer" src={gateFront.src} width={w} height={h} alt={gateLabel} decoding="async" />
 			{/* Decorative: it presses the sign below, which is the one real control. */}
 			<span class="gate__part gate__badge" style={box(badge.x, badge.y, badge.w, badge.h)} data-gate-badge aria-hidden="true"></span>
-			{/* Hidden until the script turns the stacked panels into tabs. */}
-			<div class="gate__tabs" role="tablist" aria-label="Departments" hidden data-gate-tablist>
-				{departments.map((department, index) => (
-					<button
-						type="button"
-						class="gate__part gate__tab"
-						role="tab"
-						id={`gate-tab-${department.id}`}
-						aria-controls={`department-${department.id}`}
-						aria-selected={index === 0 ? 'true' : 'false'}
-						tabindex={index === 0 ? 0 : -1}
-						style={department.tab}
-					>
-						<span class="sr-only">{department.name}</span>
-					</button>
-				))}
-			</div>
+			{departments.map((department) => (
+				<a class="gate__part gate__passage" href={learnHref(department.id)} style={department.tab} data-gate-passage>
+					<span class="sr-only">What you will learn in {department.name}</span>
+				</a>
+			))}
 			<span class="gate__cursor" data-gate-cursor aria-hidden="true">
 				<svg viewBox="0 0 6 8" shape-rendering="crispEdges" focusable="false">
 					<path class="gate__cursor-ink" d={arrowPath('X')} />
@@ -108,49 +102,16 @@ const gateLabel = 'The Brandenburger Tor drawn in pixels: four horses on top pul
 			START RUN
 		</span>
 	</button>
-
-	<div class="gate__panels">
-		{departments.map((department) => (
-			<section id={`department-${department.id}`} class="gate-panel" aria-labelledby={`department-heading-${department.id}`} data-gate-panel>
-				<div class="gate-panel__body">
-					<div class="gate-panel__intro">
-						<h3 class="gate-panel__name" id={`department-heading-${department.id}`}>{department.name}</h3>
-						<p class="gate-panel__text">{department.description}</p>
-					</div>
-					<div class="gate-panel__detail">
-						<h4 class="gate-panel__label">What we do</h4>
-						<ul class="gate-panel__work" role="list">
-							{department.work.map((item) => (
-								<li class="gate-panel__item">
-									<span class="gate-panel__icon"><Icon name={item.icon} /></span>
-									<span class="gate-panel__item-text">
-										<strong class="gate-panel__item-title">{item.title}</strong>
-										<span class="gate-panel__item-line">{item.text}</span>
-									</span>
-								</li>
-							))}
-						</ul>
-						<h4 class="gate-panel__label">What you will learn</h4>
-						<ul class="gate-panel__learn" role="list">
-							{department.learn.map((skill) => <li>{skill}</li>)}
-						</ul>
-					</div>
-				</div>
-			</section>
-		))}
-	</div>
 </div>
 
 <script>
-	// Progressive enhancement: tabs, passage light and the pixel cursor. Without
-	// JavaScript all panels stay stacked and visible and the sign stays hidden.
+	// Progressive enhancement: passage light and the pixel cursor. Without
+	// JavaScript the passages are plain links and the sign stays hidden.
 	const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 
 	document.querySelectorAll<HTMLElement>('[data-department-gate]').forEach((root) => {
 		const stage = root.querySelector<HTMLElement>('[data-gate-stage]')!;
-		const list = root.querySelector<HTMLElement>('[data-gate-tablist]')!;
-		const tabs = [...list.querySelectorAll<HTMLButtonElement>('[role="tab"]')];
-		const panels = tabs.map((tab) => document.getElementById(tab.getAttribute('aria-controls')!)!);
+		const passages = [...root.querySelectorAll<HTMLAnchorElement>('[data-gate-passage]')];
 		const lights = [...root.querySelectorAll<HTMLElement>('[data-gate-light]')];
 		const names = [...root.querySelectorAll<HTMLElement>('[data-gate-name]')];
 		const cursor = root.querySelector<HTMLElement>('[data-gate-cursor]')!;
@@ -158,42 +119,16 @@ const gateLabel = 'The Brandenburger Tor drawn in pixels: four horses on top pul
 		const badge = root.querySelector<HTMLElement>('[data-gate-badge]');
 		const grid = Number(getComputedStyle(root.querySelector<HTMLElement>('.gate__figure')!).getPropertyValue('--gate-w')) || 1;
 
-		const select = (index: number, focus = false) => {
-			tabs.forEach((tab, tabIndex) => {
-				const selected = tabIndex === index;
-				tab.setAttribute('aria-selected', String(selected));
-				tab.tabIndex = selected ? 0 : -1;
-				panels[tabIndex].hidden = !selected;
-				lights[tabIndex].toggleAttribute('data-open', selected);
-				names[tabIndex].toggleAttribute('data-open', selected);
-			});
-			if (focus) tabs[index].focus();
-		};
-
-		panels.forEach((panel, index) => {
-			panel.setAttribute('role', 'tabpanel');
-			panel.setAttribute('aria-labelledby', tabs[index].id);
-			panel.tabIndex = 0;
-		});
-
-		tabs.forEach((tab, index) => {
-			tab.addEventListener('click', () => select(index));
-			tab.addEventListener('pointerenter', () => lights[index].toggleAttribute('data-hover', true));
-			tab.addEventListener('pointerleave', () => lights[index].toggleAttribute('data-hover', false));
-			tab.addEventListener('keydown', (event) => {
-				const last = tabs.length - 1;
-				const target = {
-					ArrowRight: index === last ? 0 : index + 1,
-					ArrowDown: index === last ? 0 : index + 1,
-					ArrowLeft: index === 0 ? last : index - 1,
-					ArrowUp: index === 0 ? last : index - 1,
-					Home: 0,
-					End: last,
-				}[event.key];
-				if (target === undefined) return;
-				event.preventDefault();
-				select(target, true);
-			});
+		// A pointed-at or focused passage glows START cyan and its name lights up.
+		passages.forEach((passage, index) => {
+			const light = (on: boolean) => {
+				lights[index].toggleAttribute('data-open', on);
+				names[index].toggleAttribute('data-open', on);
+			};
+			passage.addEventListener('pointerenter', (event) => { if (event.pointerType !== 'touch') light(true); });
+			passage.addEventListener('pointerleave', () => light(passage === document.activeElement));
+			passage.addEventListener('focus', () => light(true));
+			passage.addEventListener('blur', () => light(false));
 		});
 
 		// The START badge presses the sign (the overlay then returns focus to the sign).
@@ -227,9 +162,7 @@ const gateLabel = 'The Brandenburger Tor drawn in pixels: four horses on top pul
 			}
 		});
 
-		list.hidden = false;
 		root.dataset.enhanced = '';
-		select(0);
 	});
 </script>
 
@@ -295,19 +228,17 @@ const gateLabel = 'The Brandenburger Tor drawn in pixels: four horses on top pul
 		background: var(--gradient-run-floodlight);
 	}
 
-	.gate__light[data-hover] { background: var(--gradient-run-floodlight-hover); }
 	.gate__light[data-open] { background: var(--gradient-run-open); }
 
 	.gate__badge { cursor: pointer; }
 
-	.gate__tab {
-		padding: 0;
-		border: 0;
-		background: none;
-		cursor: pointer;
-	}
+	.gate__passage { display: block; }
 
-	.gate__tabs[hidden] { display: none; }
+	/* The ring sits inside the passage, so neighbouring passages never cover it. */
+	.gate__passage:focus-visible {
+		outline: var(--focus-width) solid var(--color-accent);
+		outline-offset: calc(-1 * var(--focus-width));
+	}
 
 	/* The pointer becomes the pixel arrow over the gate (mouse and pen only). */
 	.gate__cursor {
@@ -334,7 +265,7 @@ const gateLabel = 'The Brandenburger Tor drawn in pixels: four horses on top pul
 
 	@media (hover: hover) and (pointer: fine) {
 		[data-enhanced] .gate__stage,
-		[data-enhanced] .gate__stage :is(.gate__tab, .gate__badge) {
+		[data-enhanced] .gate__stage :is(.gate__passage, .gate__badge) {
 			cursor: none;
 		}
 	}
@@ -363,7 +294,7 @@ const gateLabel = 'The Brandenburger Tor drawn in pixels: four horses on top pul
 
 	/* The labels need 27 rem in one row and 18 rem staggered (at the default text
 	   size the gate's 3x and 2x widths). With larger text they make way; the
-	   panel titles and the tabs' names still name every passage. */
+	   passage links' names still name every department. */
 	@container gate (max-width: 26.99rem) {
 		.gate__names { height: calc(var(--text-pixel-gate) * 3.2 * var(--leading-ui)); }
 		.gate__name:nth-child(even) { top: calc(var(--text-pixel-gate) * 1.8 * var(--leading-ui)); }
@@ -435,145 +366,11 @@ const gateLabel = 'The Brandenburger Tor drawn in pixels: four horses on top pul
 		.gate-sign__note { font-size: var(--text-pixel-sign-note-narrow); }
 	}
 
-	/* Department panels */
-
-	.gate__panels {
-		display: grid;
-		gap: var(--space-grid);
-		width: 100%;
-	}
-
-	.gate-panel {
-		container: gate-panel / inline-size;
-		padding: var(--space-6) var(--space-5);
-		border: var(--border-width) solid var(--border-subtle);
-		border-top: var(--space-1) solid var(--color-accent);
-		border-radius: var(--radius-card);
-		background: var(--surface-card);
-	}
-
-	.gate-panel__body {
-		display: grid;
-		gap: var(--space-8);
-	}
-
-	.gate-panel__name {
-		margin: 0 0 var(--space-4);
-		font-size: var(--text-3xl);
-		font-weight: var(--weight-display);
-		line-height: var(--leading-display);
-		text-transform: uppercase;
-		text-wrap: balance;
-	}
-
-	.gate-panel__text {
-		max-width: var(--layout-reading);
-		margin: 0;
-		font-size: var(--text-lg);
-		line-height: var(--leading-copy);
-		color: var(--text-copy);
-	}
-
-	.gate-panel__label {
-		margin: 0 0 var(--space-3);
-		font-family: var(--font-pixel);
-		font-size: var(--text-xs);
-		font-weight: var(--weight-regular);
-		line-height: var(--leading-ui);
-		letter-spacing: var(--tracking-label);
-		text-transform: uppercase;
-		color: var(--color-accent);
-	}
-
-	.gate-panel__work {
-		display: grid;
-		gap: var(--space-2);
-		margin: 0 0 var(--space-6);
-		padding: 0;
-		list-style: none;
-	}
-
-	.gate-panel__item {
-		display: grid;
-		grid-template-columns: var(--space-10) minmax(0, 1fr);
-		align-items: center;
-		gap: var(--space-4);
-		padding: var(--space-3) var(--space-4);
-		border-radius: var(--radius-field);
-		background: var(--surface-control);
-	}
-
-	.gate-panel__icon {
-		display: grid;
-		place-items: center;
-		width: var(--space-10);
-		height: var(--space-10);
-		border-radius: var(--radius-control);
-		background: var(--surface-accent);
-		color: var(--color-accent);
-	}
-
-	.gate-panel__icon :global(svg) {
-		width: var(--inline-icon-size);
-		height: var(--inline-icon-size);
-	}
-
-	.gate-panel__item-text {
-		display: grid;
-		min-width: 0;
-	}
-
-	.gate-panel__item-title {
-		font-size: var(--text-base);
-		font-weight: var(--weight-bold);
-		line-height: var(--leading-ui);
-	}
-
-	.gate-panel__item-line {
-		font-size: var(--text-sm);
-		line-height: var(--leading-ui);
-		color: var(--text-muted);
-	}
-
-	.gate-panel__learn {
-		display: flex;
-		flex-wrap: wrap;
-		gap: var(--space-2);
-		margin: 0;
-		padding: 0;
-		list-style: none;
-	}
-
-	.gate-panel__learn li {
-		padding: var(--space-1) var(--space-3);
-		border: var(--border-width) solid var(--border-accent);
-		border-radius: var(--radius-pill);
-		font-size: var(--text-sm);
-		line-height: var(--leading-ui);
-	}
-
-	@media (min-width: 768px) {
-		.gate-panel { padding: var(--space-8); }
-		.gate-panel__name { font-size: var(--text-4xl); }
-	}
-
-	/* With very large text the icon moves above its lines. */
-	@container gate-panel (max-width: 15rem) {
-		.gate-panel__item { grid-template-columns: minmax(0, 1fr); }
-	}
-
-	@container gate-panel (min-width: 44rem) {
-		.gate-panel__body {
-			grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-			gap: var(--space-columns);
-		}
-	}
-
 	@media (forced-colors: active) {
 		.gate__cursor { display: none; }
 		[data-enhanced] .gate__stage,
-		[data-enhanced] .gate__stage :is(.gate__tab, .gate__badge) { cursor: pointer; }
-		.gate__tab[aria-selected='true'] { outline: var(--focus-width) solid Highlight; outline-offset: calc(-1 * var(--focus-width)); }
+		[data-enhanced] .gate__stage :is(.gate__passage, .gate__badge) { cursor: pointer; }
+		.gate__passage:focus-visible { outline-color: Highlight; }
 		.gate__name[data-open] { color: Highlight; }
 		.gate-sign { border: var(--border-width-accent) solid ButtonText; }
 	}

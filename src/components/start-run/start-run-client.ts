@@ -16,15 +16,9 @@ function setUp(overlay: HTMLElement) {
 	const stage = overlay.querySelector<HTMLElement>('[data-start-run-stage]')!;
 	const status = overlay.querySelector<HTMLElement>('[data-start-run-status]')!;
 	const rotate = overlay.querySelector<HTMLElement>('[data-start-run-rotate]')!;
-	const controls = overlay.querySelector<HTMLElement>('[data-start-run-controls]')!;
-	const controlsHome = controls.parentElement!;
-	// Close stays in the bar; the skip control returns in front of it.
-	const controlsNext = controls.nextElementSibling;
 	const phonePortrait = window.matchMedia(PHONE_PORTRAIT);
 	const data = overlay.dataset;
 	const options: StartRunOptions = {
-		// Skip: the game shows it at the top of its answer column during a run.
-		controls,
 		applyUrl: data.applyUrl,
 		applicationsOpen: data.applicationsOpen === 'true',
 		batchNote: data.batchNote,
@@ -108,18 +102,12 @@ function setUp(overlay: HTMLElement) {
 		if (root && (active === overlay || active === document.body || !overlay.contains(active))) root.focus({ preventScroll: true });
 	}
 
-	// The skip control belongs in the top bar whenever the game cannot show it.
-	const restoreControls = () => {
-		if (controls.parentElement !== controlsHome) controlsHome.insertBefore(controls, controlsNext);
-	};
-
 	const unmount = () => {
 		try {
 			api?.destroy?.();
 		} catch (error) {
 			console.error(error);
 		}
-		restoreControls();
 		root?.replaceChildren();
 		root?.remove();
 		api = undefined;
@@ -134,7 +122,6 @@ function setUp(overlay: HTMLElement) {
 		rotate.hidden = !upright;
 		if (upright) {
 			api?.pause?.();
-			restoreControls();
 		} else if (api) {
 			api.resume?.();
 			requestAnimationFrame(() => api?.fit?.());
@@ -224,15 +211,9 @@ function setUp(overlay: HTMLElement) {
 		button.addEventListener('click', () => close());
 	});
 
-	// Closed round: skipping leads to the page's departments. Open round: the skip
-	// controls are plain links to the application form.
-	overlay.querySelectorAll<HTMLElement>('button[data-start-run-skip]').forEach((button) => {
-		button.addEventListener('click', () => close(goToSection(data.skipTarget ?? 'departments')));
-	});
-
 	// Links to a section of this page (such as the newsletter) close the game first.
 	overlay.addEventListener('click', (event) => {
-		// "Drive again" starts a new run: bring back the skip control and keep focus in the game.
+		// "Drive again" starts a new run: bring back the open round's skip link and keep focus in the game.
 		if ((event.target as Element).closest('[data-act="restart"]')) {
 			delete overlay.dataset.result;
 			requestAnimationFrame(focusGame);
@@ -251,8 +232,8 @@ function setUp(overlay: HTMLElement) {
 	window.addEventListener('resize', () => {
 		if (isOpen && !phonePortrait.matches) api?.fit?.();
 	});
-	// The stage also changes size without a window resize, e.g. when the skip control
-	// leaves the top bar for the game's answer column.
+	// The stage also changes size without a window resize, e.g. when the bar wraps
+	// with enlarged text.
 	new ResizeObserver(() => {
 		if (isOpen && !phonePortrait.matches) api?.fit?.();
 	}).observe(stage);

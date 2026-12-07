@@ -37,27 +37,23 @@ button { font: inherit; }
 /* sign + game: one card, the sign hangs over the windscreen */
 .frame { position: relative; flex: none; display: flex; flex-direction: column; border: 2px solid #fff; border-radius: 10px; overflow: hidden; background: #000; box-shadow: 0 10px 40px -12px rgba(2,195,222,.35); }
 .q { background: var(--sign); border-bottom: 2px solid #fff; padding: .45em .8em .55em; font-size: clamp(12px, calc(var(--gw) * .028), 17px); }
-.q-kick { font-family: var(--font-pixel); font-size: .56em; line-height: 1.7; letter-spacing: .08em; color: rgba(255,255,255,.82); }
 .q-title { margin: .25em 0 .3em; font-family: var(--font-pixel); font-size: .8em; line-height: 1.5; letter-spacing: .02em; font-weight: 400; }
 .q-text { margin: 0; line-height: 1.38; color: rgba(255,255,255,.95); }
 .q-text:empty { display: none; }
-.short .q-kick { display: none; }
 /* website v1.5: "Skip to conclusion" in the question sign from crossroad 4 on (sketch 11): below the text on narrow signs,
-   beside it on wider ones, with the reason line only where there is room */
+   beside it on wider ones. The sign has no kicker line: the title leads (website v1.6) */
 .frame { container-type: inline-size; }
 .q { display: grid; grid-template-columns: minmax(0, 1fr); }
 .q > * { min-width: 0; }
-.q-kick { grid-row: 1; } .q-title { grid-row: 2; } .q-text { grid-row: 3; }
-.q-skip { grid-row: 4; display: flex; flex-direction: column; align-items: flex-end; gap: .3em; margin-top: .5em; }
+.q-title { grid-row: 1; } .q-text { grid-row: 2; }
+.q-skip { grid-row: 3; display: flex; justify-content: flex-end; margin-top: .5em; }
 .q .q-skip-btn { width: auto; min-height: 44px; padding: .35em .85em; font-size: .8em; line-height: 1.2; max-width: 100%; text-wrap: balance; border-color: rgba(255,255,255,.72); background: rgba(0,0,44,.28); }
-.q-skip-note { display: none; font-size: .62em; line-height: 1.3; color: var(--fg-muted); text-align: right; }
 @container (min-width: 400px) {
   .q { grid-template-columns: minmax(0, 1fr) auto; column-gap: 1em; }
-  .q-kick, .q-title { grid-column: 1 / -1; }
+  .q-title { grid-column: 1 / -1; }
   .q-text { grid-column: 1; }
-  .q-skip { grid-row: 3; grid-column: 2; align-self: end; margin-top: 0; }
+  .q-skip { grid-row: 2; grid-column: 2; align-self: end; margin-top: 0; }
 }
-@container (min-width: 640px) { .q-skip-note { display: block; } }
 .screen { position: relative; width: 100%; max-width: 100%; aspect-ratio: 16 / 9; background: #000; }
 .screen canvas { display: block; width: 100%; height: 100%; image-rendering: pixelated; image-rendering: crisp-edges; cursor: pointer; touch-action: manipulation; }
 .screen::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: repeating-linear-gradient(0deg, rgba(0,0,0,.14) 0 1px, transparent 1px 3px); mix-blend-mode: multiply; opacity: .5; }
@@ -94,21 +90,20 @@ button { font: inherit; }
 .pad.t2 .lane { gap: .22em; padding-bottom: .4em; }
 .pad.t2 .lane .top { padding: .22em .55em; }
 .pad.t2 .lane .txt { line-height: 1.28; }
-/* tight column at the result (low landscape screens): "Your result in detail" and "Drive again" share a row */
-.land .pad.t2 .opts.acts { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-content: center; }
-.land .pad.t2 .opts.acts > li { grid-column: 1 / -1; }
-.land .pad.t2 .opts.acts > li:has(> [data-act="detail"]) { grid-column: auto; }
-.land .pad.t2 .opts.acts > li:has(> [data-act="restart"]) { grid-column: auto; }
-.land .pad.t2 .act { padding-inline: .6em; }
-.land .pad.t2 .act--go { min-height: 48px; }
-/* result beside the picture: when the podium's full descriptions make the column scroll, the primary action stays in
-   view at its foot (it settles back into place above "Your result in detail" at the end of the column) */
-.land .opts.acts > li:has(> .act--go) { position: sticky; bottom: 0; z-index: 1; }
+/* result actions (website v1.6): the primary action across the column, "Full result" and "Drive again" side by side
+   below it, all one height. Beside the picture the block stays in view at the column's foot while the podium's full
+   descriptions scroll above it */
+.opts.acts .result-acts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.result-acts > .act--go { grid-column: 1 / -1; }
+.opts .result-acts .act { min-height: 48px; padding-inline: .6em; }
+.land .opts.acts .result-acts { position: sticky; bottom: 0; z-index: 1; margin-top: auto; padding-top: 8px; background: var(--bg); }
 
 .act { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; min-height: max(48px, 3.2em); padding: .7em 1em; border-radius: 8px; border: 2px solid transparent;
   font-weight: 700; font-size: 1.05em; line-height: 1.3; text-align: center; text-decoration: none; cursor: pointer; touch-action: manipulation; transition: background-color var(--dur), color var(--dur), border-color var(--dur); }
 .act--go { min-height: max(60px, 4em); background: var(--accent); color: var(--accent-ink); font-family: var(--font-pixel); font-size: .86em; font-weight: 400; line-height: 1.6; }
 .act--line { background: transparent; color: var(--fg); border-color: rgba(255,255,255,.45); }
+/* the pixel face has no diagonal arrow: the external-link mark keeps the body face */
+.act .ext { font-family: var(--font-body); font-weight: 700; }
 .hint { display: none !important; font-size: .9em; color: var(--fg-subtle); text-align: center; padding-top: 2px; }
 .port .hint { display: block !important; }
 .podium { display: grid !important; gap: 8px; }
@@ -119,17 +114,18 @@ button { font: inherit; }
 /* result in detail: a sheet over sign and game */
 .sheet { position: absolute; inset: 0; z-index: 5; overflow-y: auto; overscroll-behavior: contain; background: var(--bg-2); padding: 14px 16px 18px; display: grid; gap: 12px; align-content: start; }
 .port .sheet { position: fixed; inset: 0; padding: max(14px, env(safe-area-inset-top, 0px)) max(16px, env(safe-area-inset-right, 0px)) max(18px, env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-left, 0px)); }
-.sh-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+/* website v1.6: the head stays at the top while the sheet scrolls; section titles in the pixel face; every card dark with
+   its department's colour on the left edge, like the ranked list */
+.sh-head { position: sticky; top: -14px; z-index: 1; display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: -14px -16px 0; padding: 14px 16px 10px; background: var(--bg-2); }
 .sh-head h2 { margin: 0; font-family: var(--font-pixel); font-size: 12px; line-height: 1.5; color: var(--accent); font-weight: 400; }
 .sh-head .act { width: auto; min-height: 44px; font-size: 14px; }
-.sheet h3 { margin: 0 0 6px; font-size: 12px; letter-spacing: .06em; text-transform: uppercase; color: var(--fg-muted); }
+.sheet h3 { margin: 0 0 8px; font-family: var(--font-pixel); font-size: 10px; font-weight: 400; line-height: 1.5; letter-spacing: .06em; text-transform: uppercase; color: var(--fg-muted); }
 .sheet .lead { margin: 0; font-size: 15px; }
 .dept { display: inline-block; padding: 1px 8px; border-radius: 999px; font-size: 13px; font-weight: 700; color: var(--accent-ink); white-space: nowrap; }
-.placeholder { color: var(--fg-subtle); font-style: italic; margin: 0; }
 .tasks { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; grid-template-columns: repeat(2, minmax(0, 1fr)); }
 @container (max-width: 520px) { .tasks { grid-template-columns: minmax(0, 1fr); } }
-.tasks li { display: grid; gap: 2px; padding: 9px 12px; background: var(--paper); color: var(--ink); border-radius: 4px; border-left: 5px solid var(--accent); font-size: 14px; }
-.tasks li small { color: #4a4a6a; font-size: 11px; letter-spacing: .05em; text-transform: uppercase; }
+.tasks li { display: grid; gap: 2px; padding: 9px 12px; background: var(--bg); color: var(--fg); border-radius: 6px; border-left: 5px solid var(--dc, var(--accent)); font-size: 14px; }
+.tasks li small { color: var(--fg-muted); font-size: 11px; letter-spacing: .05em; text-transform: uppercase; }
 .why { margin: 0; padding: 0; list-style: none; display: grid; gap: 6px; font-size: 14px; }
 .why li { padding: 8px 10px; background: var(--bg); border-radius: 4px; border-left: 3px solid var(--bg-3); }
 .why li b { font-family: var(--font-pixel); font-size: 9px; letter-spacing: .04em; font-weight: 400; }
@@ -160,13 +156,11 @@ canvas.char { flex: none; display: block; width: 64px; height: 88px; image-rende
 .short .slot .bubble, .pad.t1 .slot .bubble { padding: .35em .6em; font-size: .72rem; }
 .short .slot .bubble::before, .pad.t1 .slot .bubble::before { top: 8px; }.toast { position: fixed; left: 50%; bottom: max(12px, env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); background: var(--paper); color: var(--ink); padding: 8px 12px; border-radius: 6px; font-size: 14px; z-index: 30; opacity: 0; pointer-events: none; transition: opacity var(--dur); }
 .toast.show { opacity: 1; }
-/* result screen: the copyright note and the Credits button in two corners of the picture, small and on a dark chip
-   so they stay legible over any scenery; the button's tap area is 44 px although the chip is smaller (23c_credits.js) */
-.credit-note, .credits-btn .corner-vis { display: block; padding: 1px 5px; border-radius: 3px; background: rgba(0,0,44,.72); color: rgba(255,255,255,.8); font-family: var(--font-body); font-size: clamp(10px, calc(var(--gw) * .012), 11px); line-height: 1.3; font-weight: 400; }
-.credit-note { position: absolute; left: 4px; bottom: 4px; z-index: 2; max-width: 34%; margin: 0; text-wrap: balance; }
-.credit-note span { white-space: nowrap; }
-.credits-btn { position: absolute; top: 0; right: 0; z-index: 2; display: flex; align-items: flex-start; justify-content: flex-end; min-width: 44px; min-height: 44px; margin: 0; padding: 4px; border: 0; background: transparent; color: inherit; cursor: pointer; touch-action: manipulation; }
-.credits-btn .corner-vis { border: 1px solid rgba(255,255,255,.5); }
+/* result screen: a small Credits button in the bottom-left corner of the picture (the bottom-right holds the tachometer),
+   on a dark chip so it stays legible over any scenery; its tap area is 44 px although the chip is smaller (23c_credits.js).
+   The copyright line is the last line of the credits sheet, not on the picture (website v1.6) */
+.credits-btn .corner-vis { display: block; padding: 1px 4px; border: 1px solid rgba(255,255,255,.4); border-radius: 3px; background: rgba(0,0,44,.72); color: rgba(255,255,255,.78); font-family: var(--font-body); font-size: clamp(9px, calc(var(--gw) * .0105), 10px); line-height: 1.3; font-weight: 400; }
+.credits-btn { position: absolute; left: 0; bottom: 0; z-index: 2; display: flex; align-items: flex-end; justify-content: flex-start; min-width: 44px; min-height: 44px; margin: 0; padding: 4px; border: 0; background: transparent; color: inherit; cursor: pointer; touch-action: manipulation; }
 .credits-btn:focus-visible { outline: none; }
 .credits-btn:focus-visible .corner-vis { outline: 2px solid var(--accent); outline-offset: 1px; }
 @media (hover: hover) { .credits-btn:hover .corner-vis { border-color: var(--accent); } }
@@ -189,18 +183,15 @@ canvas.char { flex: none; display: block; width: 64px; height: 88px; image-rende
   <section class="frame" id="frame" aria-label="Game">
     <div class="q" id="q">
       <button class="tune-btn" id="tuneBtn" type="button" aria-expanded="false" aria-controls="tunePanel" title="Tuning (temporary)">⚙</button>
-      <div class="q-kick" id="qKick">START RUN · YOUR STUDENT ENTREPRENEUR JOURNEY</div>
       <h1 class="q-title" id="qTitle" tabindex="-1">Berlin never sleeps. Neither does founder spirit. Find your START personality.</h1>
       <p class="q-text" id="qText"></p>
       <div class="q-skip" id="qSkip" hidden>
         <button class="act act--line q-skip-btn" type="button" data-act="skip" aria-label="Skip to conclusion: go straight to the Brandenburger Tor">Skip to conclusion <span aria-hidden="true">⇥</span></button>
-        <span class="q-skip-note" id="qSkipNote" aria-hidden="true"></span>
       </div>
     </div>
     <div class="screen" id="screen">
       <canvas id="scene" width="240" height="135" role="img" aria-label="START Run: find your START personality"></canvas>
       <button class="screen-start" id="screenStart" type="button" aria-label="Start START Run" aria-keyshortcuts="Enter" hidden></button>
-      <p class="credit-note" id="creditNote" hidden>START Berlin e.V., <span>© Leander Neubronner</span></p>
       <button class="credits-btn" id="creditsBtn" type="button" aria-haspopup="dialog" aria-controls="sheet" hidden><span class="corner-vis">Credits</span></button>
     </div>
     <div class="tune" id="tunePanel" role="dialog" aria-label="Tuning (temporary)" hidden></div>

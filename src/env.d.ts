@@ -28,13 +28,6 @@ declare module 'virtual:start-run' {
     batchNote?: string;
     /** Replaces "Apply now" as the result's primary action (same tab). */
     resultCta?: { label: string; href: string };
-    /**
-     * The site's own controls (e.g. Skip and Close). While the answer column is
-     * beside the game the game moves this element to the top of that column; on
-     * the full-size start screen, in the portrait layout and on destroy() it goes
-     * back to where it was when the game was mounted.
-     */
-    controls?: HTMLElement;
     /** A result link was used; the link still navigates on its own. */
     onExit?: (reason: 'apply' | 'cta', detail: { href: string }) => void;
     /** Called once each time a run's result is revealed. */
@@ -50,7 +43,7 @@ declare module 'virtual:start-run' {
     readonly paused: boolean;
     /** Starts a new game at the title screen. */
     restart(): void;
-    /** Re-fits the game to the root's current size (call after the root resizes without a window resize); also puts `controls` in place. */
+    /** Re-fits the game to the root's current size (call after the root resizes without a window resize). */
     fit(): void;
   }
   /**
