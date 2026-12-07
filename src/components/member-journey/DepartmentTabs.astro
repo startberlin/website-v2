@@ -82,7 +82,20 @@ const { departments } = Astro.props;
 
 		list.hidden = false;
 		root.dataset.enhanced = '';
-		select(0);
+
+		// A link to a department (such as a passage of the department gate) selects its tab
+		// before the page scrolls there.
+		const indexFor = (hash: string) => panels.findIndex((panel) => hash.length > 1 && panel.id === decodeURIComponent(hash.slice(1)));
+		const selectFor = (hash: string) => {
+			const index = indexFor(hash);
+			if (index >= 0) select(index);
+		};
+		document.addEventListener('click', (event) => {
+			const link = event.target instanceof Element ? event.target.closest<HTMLAnchorElement>('a[href*="#"]') : null;
+			if (link && link.origin === location.origin && link.pathname === location.pathname) selectFor(link.hash);
+		});
+		window.addEventListener('hashchange', () => selectFor(location.hash));
+		select(Math.max(0, indexFor(location.hash)));
 	});
 </script>
 

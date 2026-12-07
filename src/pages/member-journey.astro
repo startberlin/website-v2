@@ -6,12 +6,12 @@ import DepartmentTabs from '../components/member-journey/DepartmentTabs.astro';
 import SectionHeading from '../components/SectionHeading.astro';
 import MemberStories from '../components/MemberStories.astro';
 import { pageSeo } from '../lib/seo/pages';
-import StartRunLauncher from '../components/start-run/StartRunLauncher.astro';
+import DepartmentGate from '../components/start-run/DepartmentGate.astro';
 import StartRunOverlay from '../components/start-run/StartRunOverlay.astro';
-import { departments, departmentsSection, game, hero, stages } from '../data/member-journey';
+import { departments, departmentsSection, hero, stages } from '../data/member-journey';
 
-// No application call to action while applications are closed; the START Run
-// launcher is the page's only action.
+// No application call to action while applications are closed; the gate's
+// START Run sign is the page's only action, as on Join.
 
 ---
 
@@ -33,14 +33,21 @@ import { departments, departmentsSection, game, hero, stages } from '../data/mem
 				{departmentsSection.headingSolid}{' '}<span data-outline>{departmentsSection.headingOutline}</span>
 				<Fragment slot="lead">{departmentsSection.subheading}</Fragment>
 			</SectionHeading>
-			<DepartmentTabs departments={departments} />
-		</section>
-
-		<section id={game.id} class="page-container" aria-labelledby={`${game.id}-heading`}>
-			<StartRunLauncher variant="feature" headingId={`${game.id}-heading`} />
+			<div class="departments-stack">
+				<DepartmentGate passage={({ id, name }) => ({ href: `#department-${id}`, label: `About ${name}` })} />
+				<DepartmentTabs departments={departments} />
+			</div>
 		</section>
 
 		<MemberStories />
 	</div>
 	<StartRunOverlay />
 </Layout>
+
+<style>
+	/* The gate and its sign, then the department the passage leads to. */
+	.departments-stack {
+		display: grid;
+		gap: var(--space-section);
+	}
+</style>

@@ -7,6 +7,7 @@ import SectionHeading from '../components/SectionHeading.astro';
 import CommunityStats from '../components/CommunityStats.astro';
 import PhotoCardStack from '../components/PhotoCardStack.astro';
 import DepartmentGate from '../components/start-run/DepartmentGate.astro';
+import HomeDepartments from '../components/HomeDepartments.astro';
 import JoinTrips from '../components/JoinTrips.astro';
 import MemberStories from '../components/MemberStories.astro';
 import groupPhoto from '../assets/hero/hero-1.jpg';
@@ -18,7 +19,12 @@ import workshopPhoto from '../assets/events/workshops.jpg';
 import { pageSeo } from '../lib/seo/pages';
 import { departmentsSection, membershipFee } from '../data/member-journey';
 import { applicationsOpen, applicationUrl, nextApplicationRound } from '../data/applications';
+import { gateDepartments } from '../data/department-gate';
 import StartRunOverlay from '../components/start-run/StartRunOverlay.astro';
+
+// "What you will learn": one panel per department. The gate's passages link to them.
+const learnId = (id: string) => `learn-${id}`;
+const learnPanels = gateDepartments.map((department) => ({ id: learnId(department.id), name: department.name, skills: department.learn }));
 
 const stats = [
 	{ count: 500, suffix: '+', label: 'Alumni' },
@@ -219,8 +225,12 @@ const faqs: { question: string; answer: string }[] = [
 				{departmentsSection.headingSolid}{' '}<span data-outline>{departmentsSection.headingOutline}</span>
 				<Fragment slot="lead">{departmentsSection.subheading}</Fragment>
 			</SectionHeading>
-			<DepartmentGate />
+			<DepartmentGate passage={({ id, name }) => ({ href: `#${learnId(id)}`, label: `What you will learn in ${name}` })} />
 		</section>
+
+		<HomeDepartments id="learn" group="learn-department" panels={learnPanels} lead="Choose a department to see the skills you build there.">
+			What you will <span data-outline>learn</span>
+		</HomeDepartments>
 
 		<MemberStories />
 

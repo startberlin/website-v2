@@ -1,7 +1,7 @@
 
 // ------------------------------------------------------------------
-// Player build, result screen: the copyright note and the Credits button in the corners of the picture,
-// and the credits sheet (the same #sheet as "Your result in detail"; Esc and Close go back to the button).
+// Player build, result screen: the Credits button in the bottom-left corner of the picture, and the credits sheet
+// (the same #sheet as the full result; Esc and Close go back to the button). The copyright line closes the sheet.
 // The image list comes from CREDITS (08_ref_sprites_data.js), with each image's own title. The credits make no
 // claim about who owns the seat pattern.
 // ------------------------------------------------------------------
@@ -29,10 +29,9 @@ function creditsHTML() {
     <div><h3>Used for proportions and colour (${g.ref.length})</h3><ul class="credit-list">${g.ref.map(creditItem).join('')}</ul></div>
     <p class="note">${esc(COPYRIGHT)}</p>`;
 }
-// the corner note and button only on the result screen
+// the corner button only on the result screen
 function creditCorners() {
-  const on = !!G && G.phase === 'finale' && !!G.revealed;
-  const n = $('#creditNote'), b = $('#creditsBtn'); if (n) n.hidden = !on; if (b) b.hidden = !on;
+  const b = $('#creditsBtn'); if (b) b.hidden = !(G && G.phase === 'finale' && G.revealed);
 }
 function openCredits() {
   const sh = $('#sheet'); if (!sh) return;

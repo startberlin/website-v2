@@ -3,14 +3,6 @@
 // data-start-run-open opens it. See docs/STYLE_GUIDE.md.
 import Icon from '../icons/Icon.astro';
 import { applicationsOpen, applicationUrl, batchNote, nextApplicationRound } from '../../data/applications';
-
-interface Props {
-	/** Section that "Skip game" moves to while applications are closed. */
-	skipTarget?: string;
-}
-
-const { skipTarget = 'departments' } = Astro.props;
-const closedNote = `Applications open again in ${nextApplicationRound.label}.`;
 ---
 
 <div
@@ -24,25 +16,16 @@ const closedNote = `Applications open again in ${nextApplicationRound.label}.`;
 	data-apply-url={applicationUrl}
 	data-applications-open={String(applicationsOpen)}
 	data-batch-note={batchNote}
-	data-skip-target={skipTarget}
 	data-result-href={applicationsOpen ? undefined : '#newsletter'}
 	data-result-label={applicationsOpen ? undefined : `Get notified for ${nextApplicationRound.label}`}
 >
 	<div class="bar">
-		<p class="bar__title">START Run</p>
-		<!-- The game moves the skip control to the top of its answer column while that column is beside the picture. -->
-		<div class="bar__actions" data-start-run-controls>
-			{applicationsOpen ? (
-				<a href={applicationUrl} class="button button--outline bar__button bar__skip">
-					Skip to application <Icon name="arrow-up-right" />
-				</a>
-			) : (
-				<button type="button" class="button button--outline bar__button bar__skip" data-start-run-skip>
-					Skip game <Icon name="arrow-right" />
-				</button>
-			)}
-		</div>
-		<!-- Close always stays here, at the right end of the bar. -->
+		{/* Close does what a "Skip game" would do. Only an open round adds a second way out: straight to the form. */}
+		{applicationsOpen && (
+			<a href={applicationUrl} class="button button--outline bar__button">
+				Skip to application <Icon name="arrow-up-right" />
+			</a>
+		)}
 		<button type="button" class="icon-action bar__close" aria-label="Close START Run" data-start-run-close>
 			<span class="bar__close-box"><Icon name="close" /></span>
 		</button>
@@ -57,15 +40,10 @@ const closedNote = `Applications open again in ${nextApplicationRound.label}.`;
 			<Icon name="rotate-device" class="rotate__icon" size={64} stroke-width={1.5} />
 			<h2 class="rotate__title">Turn your phone sideways to play START Run</h2>
 			<p class="rotate__text">The game needs the wide view. Hold your phone in landscape and it starts right away.</p>
-			{applicationsOpen ? (
+			{applicationsOpen && (
 				<a href={applicationUrl} class="button rotate__action" data-accent>
 					Skip to application <Icon name="arrow-up-right" />
 				</a>
-			) : (
-				<Fragment>
-					<button type="button" class="button button--outline rotate__action" data-start-run-skip>Skip the game</button>
-					<p class="rotate__note">{closedNote}</p>
-				</Fragment>
 			)}
 		</div>
 	</div>
@@ -100,45 +78,20 @@ const closedNote = `Applications open again in ${nextApplicationRound.label}.`;
 		to { opacity: 1; }
 	}
 
-	/* Top bar: the title and the icon-only Close at its right end, in every state.
-	   Skip sits between them on the full-size start screen, while loading and in the
-	   portrait layout; during a run the game moves it into its answer column. */
+	/* Top bar: only the icon-only Close at its right end, in every state. The game names
+	   itself in its picture and its sign, so the bar has no title (the dialog keeps its
+	   accessible name). During an open round "Skip to application" sits left of Close. */
 
 	.bar {
 		position: relative;
 		z-index: 1;
 		display: flex;
 		align-items: center;
-		justify-content: space-between;
+		justify-content: flex-end;
 		flex-wrap: wrap;
 		gap: var(--space-1) var(--space-3);
 		padding-block: 0;
 		padding-inline: max(var(--page-gutter), env(safe-area-inset-left)) max(var(--page-gutter), env(safe-area-inset-right));
-		border-bottom: var(--border-width) solid var(--border-subtle);
-	}
-
-	.bar__title {
-		flex: 1 1 auto;
-		/* Never narrower than the name: with large text the actions wrap below instead. */
-		min-width: min-content;
-		margin: 0;
-		padding-block: var(--space-1);
-		font-family: var(--font-pixel);
-		font-size: var(--text-xs);
-		line-height: var(--leading-ui);
-		letter-spacing: var(--tracking-label);
-		text-transform: uppercase;
-		white-space: nowrap;
-		color: var(--color-accent);
-	}
-
-	.bar__actions {
-		display: flex;
-		flex-shrink: 0;
-		flex-wrap: wrap;
-		gap: var(--space-2);
-		margin-inline-start: auto;
-		padding-block: var(--space-1);
 	}
 
 	/* Close: a small outlined square inside a 44 px tap area. The bar is only 36 px
@@ -191,10 +144,9 @@ const closedNote = `Applications open again in ${nextApplicationRound.label}.`;
 		outline-offset: var(--focus-width);
 	}
 
-	/* The game's own stylesheet resets fonts and link colours inside its root, so the
-	   controls state their button type and colours in full wherever they sit. */
 	.bar__button {
 		min-block-size: var(--target-min);
+		margin-block: var(--space-1);
 		padding-inline: var(--space-4);
 		font-family: var(--font-sans);
 		font-size: var(--text-sm);
@@ -217,34 +169,8 @@ const closedNote = `Applications open again in ${nextApplicationRound.label}.`;
 		height: var(--space-4);
 	}
 
-	/* The result screen and the rotate notice offer Close only (the rotate notice has
-	   its own skip action), so the whole row goes and the answer column gets its space. */
-	.start-run-overlay:is([data-result], [data-rotate]) .bar__actions { display: none; }
-
-	/* Inside the game's answer column: Skip as a full-width row at its top that stays
-	   in view while the answers scroll. */
-	.stage .bar__actions {
-		position: sticky;
-		top: 0;
-		z-index: 2;
-		margin: 0;
-		padding-block: 0 var(--space-2);
-		background: var(--color-dark-blue);
-	}
-
-	/* Skip wraps between words only. */
-	.stage .bar__skip {
-		flex: 1 1 0;
-		min-width: min-content;
-		padding-inline: var(--space-3);
-		overflow-wrap: normal;
-		white-space: normal;
-	}
-
-	.stage .bar__button:focus-visible {
-		outline: var(--focus-width) solid var(--color-accent);
-		outline-offset: calc(-1 * var(--focus-offset));
-	}
+	/* The result has its own "Apply now" and the rotate notice its own skip action. */
+	.start-run-overlay:is([data-result], [data-rotate]) .bar__button { display: none; }
 
 	/* Game */
 
@@ -314,10 +240,49 @@ const closedNote = `Applications open again in ${nextApplicationRound.label}.`;
 			color: var(--color-accent);
 		}
 
+		.stage :global(.start-run :is(.pad, .sh-head) .act--line:hover) {
+			background: var(--color-run-sign-shade);
+		}
+
+		.stage :global(.start-run :is(.pad, .sh-head) .act--go:hover) { border-color: var(--color-white); }
+
 		.stage :global(.start-run .lane:hover) { border-color: var(--border-accent); }
 	}
 
 	.stage :global(.start-run .lane) { border-radius: var(--radius-card); }
+
+	/* The actions in the answer column and the sheets' back buttons speak the game's
+	   sign language, like the gate's START RUN sign: pixel face in capitals, one height,
+	   the cyan primary action and blue road-sign buttons with a white edge. */
+	.stage :global(.start-run :is(.pad, .sh-head) .act) {
+		min-height: var(--target-min);
+		padding: var(--space-2) var(--space-3);
+		font-family: var(--font-pixel);
+		font-size: var(--text-pixel-action);
+		font-weight: var(--weight-regular);
+		line-height: var(--leading-copy);
+		letter-spacing: var(--tracking-label);
+		text-transform: uppercase;
+		text-wrap: balance;
+	}
+
+	.stage :global(.start-run :is(.pad, .sh-head) .act--line) {
+		border-width: var(--border-width-accent);
+		border-color: var(--color-white);
+		background: var(--color-run-sign);
+	}
+
+	.stage :global(.start-run :is(.pad, .sh-head) .act--go) {
+		border-width: var(--border-width-accent);
+		border-color: var(--color-accent);
+	}
+
+	/* A narrow answer column (low landscape phones) keeps each label on one line. */
+	.stage :global(.start-run .pad) { container: run-pad / inline-size; }
+
+	@container run-pad (max-width: 16rem) {
+		.stage :global(.start-run .pad .act) { font-size: var(--text-pixel-sign-note-narrow); }
+	}
 
 	/* The answer and action column scrolls, so focus is drawn inside each control. */
 	.stage :global(.start-run :is(.act, .lane):focus-visible) {
@@ -380,13 +345,6 @@ const closedNote = `Applications open again in ${nextApplicationRound.label}.`;
 	.rotate__action :global(svg) {
 		width: var(--space-4);
 		height: var(--space-4);
-	}
-
-	.rotate__note {
-		margin: 0;
-		font-size: var(--text-sm);
-		line-height: var(--leading-ui);
-		color: var(--text-subtle);
 	}
 
 	@media (forced-colors: active) {

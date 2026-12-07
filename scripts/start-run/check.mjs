@@ -34,11 +34,19 @@ check('embed start screen: the picture is a named start button', () => {
 	assert.ok(mod.includes(".start-run .play.intro .pad { display: none; }"));
 });
 
+check('the question sign has no kicker or reason line and the result sheet no placeholder', () => {
+	const mod = buildEmbed();
+	for (const gone of ['qKick', 'q-kick', 'qSkipNote', 'q-skip-note', 'YOUR STUDENT ENTREPRENEUR JOURNEY']) assert.ok(!mod.includes(gone), `${gone} left in the embed`);
+	assert.ok(!gameModules().some((m) => m.code.includes('FIND YOUR START PERSONALITY')), 'title screen subtitle');
+	const player = gameModules().find((m) => m.name === '23_player.js').code;
+	assert.ok(!player.includes('class="placeholder"'), 'placeholder paragraph in the player result sheet');
+});
+
 check('embed CSS scopes the rules inside @container blocks', () => {
 	const mod = buildEmbed();
 	assert.ok(mod.includes('@container'));
 	assert.ok(!mod.includes('.start-run @container'));
-	assert.ok(mod.includes('.start-run .q-skip-note { display: block; }'));
+	assert.ok(mod.includes('@container (max-width: 520px) { .start-run .tasks { grid-template-columns: minmax(0, 1fr); } }'));
 });
 
 check('embed fonts are self-hosted and present', () => {
@@ -70,12 +78,12 @@ function creditsSheetHtml() {
 }
 const visibleText = (html) => html.replace(/<[^>]*>/g, ' ').replace(/&amp;/g, '&').replace(/&quot;/g, '"').replace(/&lt;/g, '<').replace(/&gt;/g, '>');
 
-check('result screen carries the copyright note and the Credits button', () => {
+check('result screen carries the Credits button and no copyright note on the picture', () => {
 	const mod = buildEmbed();
-	const note = (html) => { const m = html.match(/<p class="credit-note" id="creditNote" hidden>(.*?)<\/p>/); return m && m[1].replace(/<[^>]*>/g, ''); };
-	assert.equal(note(JSON.parse(mod.match(/const MARKUP = (".*");/)[1])), COPYRIGHT, 'copyright note in the embed markup');
 	assert.ok(mod.includes('id=\\"creditsBtn\\"'));
-	for (const opts of [{}, { offline: true }]) assert.equal(note(buildStandalone(opts)), COPYRIGHT, 'standalone note');
+	for (const html of [JSON.parse(mod.match(/const MARKUP = (".*");/)[1]), buildStandalone(), buildStandalone({ offline: true })]) {
+		assert.ok(!html.includes('creditNote') && !html.includes('© Leander Neubronner</span>'), 'copyright note on the picture');
+	}
 });
 
 // Image titles may name BVG; the credits must never present BVG as the owner of the seat pattern.
@@ -83,7 +91,7 @@ const BVG_OWNS_PATTERN = /bvg[^.]{0,60}(pattern|design)|(pattern|design)[^.]{0,6
 check('credits sheet: copyright, font, image sources, no BVG pattern ownership claim', () => {
 	const html = creditsSheetHtml();
 	const text = visibleText(html);
-	assert.ok(text.includes(COPYRIGHT), 'copyright line');
+	assert.ok(text.trim().endsWith(COPYRIGHT), 'copyright line closes the sheet');
 	assert.ok(text.includes('Press Start 2P') && text.includes('SIL Open Font License'), 'font credit');
 	assert.ok((html.match(/<li>/g) || []).length > 300, 'image list');
 	assert.ok(!BVG_OWNS_PATTERN.test(text), 'credits present BVG as owner of the pattern');

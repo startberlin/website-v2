@@ -178,6 +178,10 @@ const imageWidths = image ? [...[640, 1080, 1600].filter((width) => width < imag
 		.page-hero--wide-photo :is(.page-hero__image, .page-hero__shade) {
 			height: var(--wide-hero-photo-height);
 		}
+
+		/* A short compact title (board profiles) starts at the photo's foot like the
+		   directory's heading instead of sinking to the minimum hero height. */
+		.page-hero--wide-photo.page-hero--compact-title { min-height: 0; }
 	}
 
 	@media (forced-colors: active) {
