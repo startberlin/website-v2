@@ -10,6 +10,7 @@ import lionAbboudHerbert from '../assets/member-journey/stories/lion-abboud-herb
 import soenkePeters from '../assets/member-journey/stories/soenke-peters.jpg';
 // Existing member portraits are reused rather than duplicated.
 import antoniaHill from '../assets/members/antonia-hill.webp';
+import jannikSchaefer from '../assets/members/jannik-schaefer.webp';
 import rhemaTamunoiyowuna from '../assets/members/rhema-tamunoiyowuna.webp';
 
 // Member Journey page content. All public text is approved copy; keep it
@@ -201,5 +202,11 @@ export const memberStories: MemberStory[] = [
 		role: 'Head of Growth 2026/27',
 		portrait: rhemaTamunoiyowuna,
 		quote: "START gave me the community I'd been looking for as a student in Berlin: ambitious people who inspire me to build. Through the chapters in Munich, Paris and beyond, my connections now reach far past Berlin. In a short time, it has completely changed how I see the tech world.",
+	},
+	{
+		name: 'Jannik Schaefer',
+		role: 'Head of Operations & Digital 2026/27',
+		portrait: jannikSchaefer,
+		quote: "I'm from Berlin and already had my circle of friends here. At START I met people who shared my excitement about entrepreneurship and were just as eager to learn. I get to ask startup founders how they raised venture capital and hear how teams use AI in their work. Those are conversations I wouldn't have had otherwise.",
 	},
 ];
