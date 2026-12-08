@@ -65,6 +65,37 @@ export function sourceHref(path: string, source: Source = "direct"): string {
   const namespaced = path === "/" ? "/jobs" : (path === "/jobs" || path.startsWith("/jobs/")) ? path : `/jobs${path}`;
   return namespaced + (source !== "direct" ? `?source=${encodeURIComponent(source)}` : "");
 }
+const applicationSignatureParams = new Set([
+  "signature", "sig", "hmac", "x-amz-signature", "x-goog-signature",
+]);
+
+/** Tag an approved application URL without rewriting the employer's query or fragment. */
+export function applicationHref(approvedUrl: string, jobId: string): string {
+  const keys = new Set(
+    Array.from(new URL(approvedUrl).searchParams.keys(), (key) => key.toLowerCase()),
+  );
+  for (const key of keys) {
+    if (applicationSignatureParams.has(key)) return approvedUrl;
+  }
+
+  const tags = new URLSearchParams();
+  for (const [key, value] of Object.entries({
+    utm_source: "start_berlin",
+    utm_medium: "referral",
+    utm_campaign: "jobboard",
+    utm_content: jobId,
+  })) {
+    if (!keys.has(key)) tags.set(key, value);
+  }
+  if (!tags.size) return approvedUrl;
+
+  const hash = approvedUrl.indexOf("#");
+  const base = hash === -1 ? approvedUrl : approvedUrl.slice(0, hash);
+  const fragment = hash === -1 ? "" : approvedUrl.slice(hash);
+  const separator = !base.includes("?") ? "?" : /[?&]$/.test(base) ? "" : "&";
+  return `${base}${separator}${tags}${fragment}`;
+}
+
 export const formatDate = displayDate;
 
 export function isActive(
