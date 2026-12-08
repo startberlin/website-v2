@@ -1,7 +1,7 @@
 import type { APIRoute } from "astro";
 import { getJob, CockpitError } from "../../../lib/jobboard/api";
 import { isSafePublicUrl } from "../../../lib/jobboard/contracts";
-import { isActive, jobPath } from "../../../lib/jobboard/public-utils";
+import { applicationHref, isActive, jobPath } from "../../../lib/jobboard/public-utils";
 
 export const prerender = false;
 export const GET: APIRoute = async ({ request, params, locals }) => {
@@ -20,7 +20,7 @@ export const GET: APIRoute = async ({ request, params, locals }) => {
     locals.jobNavigation = { type: "apply_redirect", jobId: job.id };
     return new Response(null, {
       status: 303,
-      headers: { location: job.content.applyUrl, "cache-control": "no-store", "x-robots-tag": "noindex, nofollow", "referrer-policy": "no-referrer" },
+      headers: { location: applicationHref(job.content.applyUrl, job.id), "cache-control": "no-store", "x-robots-tag": "noindex, nofollow", "referrer-policy": "no-referrer" },
     });
   } catch (error) {
     const missing = error instanceof CockpitError && error.code === "not_found";
