@@ -52,9 +52,12 @@ function submission(body: unknown, clientAddress = "192.0.2.1", headers: Record<
 test("applications recheck expiry and use only the approved URL", async () => {
   await configured(async () => {
     globalThis.fetch = async () => reply({ version: "1", job: exampleJob() });
-    const allowed = await apply(context("https://www.start-berlin.com/jobs/apply/job-example?url=https://evil.example.com", { id: "job-example" }));
+    const allowed = await apply(context("https://www.start-berlin.com/jobs/apply/job-example?url=https://evil.example.com&utm_source=spoof&email=test%40example.com", { id: "job-example" }));
     assert.equal(allowed.status, 303);
-    assert.equal(allowed.headers.get("location"), exampleJob().content.applyUrl);
+    assert.equal(
+      allowed.headers.get("location"),
+      `${exampleJob().content.applyUrl}?utm_source=start_berlin&utm_medium=referral&utm_campaign=jobboard&utm_content=job-example`,
+    );
     assert.equal(allowed.headers.get("referrer-policy"), "no-referrer");
     globalThis.fetch = async () => reply({ version: "1", job: { ...exampleJob(), expiresAt: "2020-01-01T00:00:00.000Z" } });
     const expired = await apply(context("https://www.start-berlin.com/jobs/apply/job-example", { id: "job-example" }));
@@ -62,6 +65,36 @@ test("applications recheck expiry and use only the approved URL", async () => {
     assert.equal(expired.headers.get("location"), "https://www.start-berlin.com/jobs/job-example/product-intern");
     globalThis.fetch = async () => reply({ version: "1", job: { ...exampleJob(), content: { ...exampleJob().content, applyUrl: "javascript:alert(1)" } } });
     assert.equal((await apply(context("https://www.start-berlin.com/jobs/apply/job-example", { id: "job-example" }))).status, 503);
+  });
+});
+
+test("application attribution preserves partner values, encoding and fragments", async () => {
+  await configured(async () => {
+    const job = exampleJob();
+    const base = "https://example.com/apply?foo=one%20two&foo=another&UTM_Source=partner";
+    const applyUrl = `${base}#form?step=1`;
+    globalThis.fetch = async () => reply({ version: "1", job: { ...job, content: { ...job.content, applyUrl } } });
+    const response = await apply(context("https://www.start-berlin.com/jobs/apply/job-example", { id: job.id }));
+    assert.equal(response.status, 303);
+    assert.equal(
+      response.headers.get("location"),
+      `${base}&utm_medium=referral&utm_campaign=jobboard&utm_content=job-example#form?step=1`,
+    );
+  });
+});
+
+test("signed and fully tagged application URLs are unchanged", async () => {
+  await configured(async () => {
+    const job = exampleJob();
+    for (const applyUrl of [
+      "https://example.com/apply?X-Amz-Signature=abc%2Bdef&x=1#form",
+      "https://example.com/apply?utm_source=employer&utm_medium=partner&utm_campaign=hiring&utm_content=custom#form",
+    ]) {
+      globalThis.fetch = async () => reply({ version: "1", job: { ...job, content: { ...job.content, applyUrl } } });
+      const response = await apply(context("https://www.start-berlin.com/jobs/apply/job-example", { id: job.id }));
+      assert.equal(response.status, 303);
+      assert.equal(response.headers.get("location"), applyUrl);
+    }
   });
 });
 
