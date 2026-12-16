@@ -8,6 +8,7 @@ import { mkdtemp, mkdir, writeFile, rm } from 'node:fs/promises';
 import * as nodeFs from 'node:fs';
 import { tmpdir } from 'node:os';
 import { setTimeout as delay } from 'node:timers/promises';
+import { svgoOptimizer } from 'astro/config';
 
 const require = createRequire(import.meta.url);
 const astroRequire = createRequire(require.resolve('astro/package.json'));
@@ -29,6 +30,35 @@ const { z } = require('zod');
 
 const flatMap = { version: 3, sources: ['input.js'], names: [], mappings: 'AAAA', sourcesContent: ['x'] };
 const indexedMap = (line, column = 0, map = flatMap) => ({ version: 3, sections: [{ offset: { line, column }, map }] });
+
+test('SVGO and css-select preserve escaped delimiters and deeply nested selectors', () => {
+  const svgoRequire = createRequire(astroRequire.resolve('svgo'));
+  const nested = ':is('.repeat(4096) + '.accent' + ')'.repeat(4096);
+  for (const consumer of [svgoRequire, createRequire(svgoRequire.resolve('css-select'))]) {
+    const { parse, stringify } = consumer('css-what');
+    for (const selector of [String.raw`.a\{b\}`, String.raw`.a\;b`, nested]) {
+      assert.equal(stringify(parse(selector)), selector);
+    }
+  }
+});
+
+test('Astro can inline SVG styles through the patched selector parser', async () => {
+  const optimizer = svgoOptimizer({ plugins: ['inlineStyles'] });
+  const svg = '<svg xmlns="http://www.w3.org/2000/svg"><style>g > .accent { fill: red }</style>' +
+    '<g><path class="accent" d="M0 0h8v8H0z"/></g></svg>';
+  assert.match(await optimizer.optimize(svg, 'icon.svg'), /<path [^>]*style="fill:red"/);
+});
+
+test('Sharp and Vercel native tracing use patched semver for version ranges', () => {
+  const sharpRequire = createRequire(require.resolve('sharp'));
+  const binaryRequire = createRequire(nftRequire.resolve('@mapbox/node-pre-gyp'));
+  for (const consumer of [sharpRequire, binaryRequire]) {
+    const semver = consumer('semver');
+    assert.ok(semver.gte(consumer('semver/package.json').version, '7.8.6'));
+    assert.ok(semver.satisfies('22.24.0', '>= 22.23.5 < 23'));
+    assert.equal(semver.satisfies('24.0.0', '>= 22.23.5 < 23'), false);
+  }
+});
 
 test('build and watcher glob consumers use the patched Picomatch fork', () => {
   const storageRequire = createRequire(astroRequire.resolve('unstorage'));
