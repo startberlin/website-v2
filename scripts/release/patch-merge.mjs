@@ -1,6 +1,7 @@
 // Runs only from the protected main branch. Treat PR content as data.
 import { execFileSync } from 'node:child_process';
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { pathToFileURL } from 'node:url';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { config, github as get, verifiedStagingSource } from './verify-github.mjs';
@@ -87,10 +88,11 @@ async function run() {
   if (latest?.conclusion !== 'success') return console.log('Waiting for verified production.');
   for (const pr of prs.filter(p => active(p) && dependabotPR(p) && p.base.sha === main).sort((a, b) => a.number - b.number)) {
     const patch = await inspectPatch(get, main, pr.head.sha);
-    if (patch && await passing(pr)) return apply(pr, patch);
+    if (!patch) continue;
+    if (await passing(pr)) return apply(pr, patch);
+    if (patch.synced) return console.log('Waiting for lockfile verification on PR', pr.number);
   }
   console.log('No eligible patch with passing checks.');
 }
 
-import { pathToFileURL } from 'node:url';
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) await run();
