@@ -4,7 +4,7 @@ import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { config, github as get, verifiedStagingSource } from './verify-github.mjs';
-import { dependabotPR, green, inspectPatch, lockMatches, patchBot, patchRelease } from './patch-policy.mjs';
+import { dependabotPR, green, inspectPatch, projectLock, patchBot, patchRelease } from './patch-policy.mjs';
 
 const ref = async branch => (await get('git/ref/heads/' + branch)).object.sha;
 const active = pr => !pr.draft && pr.state === 'open' && !pr.auto_merge
@@ -29,7 +29,7 @@ async function passing(pr) {
   return green(checks.check_runs.filter(c => c.app.id !== 15368 || suites.has(c.check_suite.id)), status.statuses);
 }
 
-function syncLock(patch) {
+export function syncLock(patch) {
   const cwd = mkdtempSync(join(tmpdir(), 'patch-lock-'));
   try {
     writeFileSync(join(cwd, 'package.json'), patch.after);
@@ -37,8 +37,17 @@ function syncLock(patch) {
     execFileSync('npm', ['install', '--package-lock-only', '--ignore-scripts', '--no-fund', '--no-audit'], {
       cwd, timeout: 90000, env: { PATH: process.env.PATH, HOME: cwd }, stdio: 'pipe',
     });
-    const text = readFileSync(join(cwd, 'package-lock.json'), 'utf8');
-    return lockMatches(JSON.parse(patch.lock), JSON.parse(text), patch.changes, patch.pnpm) ? text : null;
+    const path = join(cwd, 'package-lock.json');
+    const original = JSON.parse(patch.lock);
+    const generated = JSON.parse(readFileSync(path, 'utf8'));
+    const next = projectLock(original, generated, patch.changes, patch.pnpm);
+    if (!next) return null;
+    const text = JSON.stringify(next, null, 2) + '\n';
+    writeFileSync(path, text);
+    execFileSync('npm', ['ci', '--dry-run', '--ignore-scripts', '--no-fund', '--no-audit'], {
+      cwd, timeout: 90000, env: { PATH: process.env.PATH, HOME: cwd }, stdio: 'pipe',
+    });
+    return text;
   } finally { rmSync(cwd, { force: true, recursive: true }); }
 }
 
@@ -76,11 +85,12 @@ async function run() {
   const deployed = await get('actions/workflows/deploy-production.yml/runs?head_sha=' + prod + '&per_page=10');
   const latest = deployed.workflow_runs.find(r => r.head_branch === 'production' && r.event === 'push');
   if (latest?.conclusion !== 'success') return console.log('Waiting for verified production.');
-  for (const pr of prs.filter(p => active(p) && dependabotPR(p) && p.base.sha === main)) {
+  for (const pr of prs.filter(p => active(p) && dependabotPR(p) && p.base.sha === main).sort((a, b) => a.number - b.number)) {
     const patch = await inspectPatch(get, main, pr.head.sha);
     if (patch && await passing(pr)) return apply(pr, patch);
   }
   console.log('No eligible patch with passing checks.');
 }
 
-await run();
+import { pathToFileURL } from 'node:url';
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) await run();
