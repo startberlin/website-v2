@@ -339,6 +339,14 @@ The staging pipeline for `2e27814` ran on Node.js 22.23.5 and reported no known 
 
 GitHub withdrew the advisory that prompted the Picomatch fork on 18 November. [GitHub advisory](https://github.com/advisories/GHSA-fc5q-39xc-vjpf).
 
+## Dependency audit, 16 December 2026
+
+The [audit on main](https://github.com/startberlin/website-v2/actions/runs/49702841073) reported four moderate advisories. SVGO 4.1.0 and css-select 6.0.0 both request css-what 7. The npm and pnpm overrides limit css-what 8.1.0 to those two consumers. This addresses [selector escaping](https://github.com/advisories/GHSA-4x64-245j-54h4) and stack exhaustion during [parsing](https://github.com/advisories/GHSA-2xp8-p559-r942) and [serialization](https://github.com/advisories/GHSA-9j36-46c5-8qff). Recheck both overrides when either parent changes. The new parser requires Node 20.19 or later.
+
+Both lockfiles resolve semver 7.8.6 within the existing ranges for Sharp, Vercel tracing and development tools. This fixes [excessive processing time in range parsing](https://github.com/advisories/GHSA-rfgr-cjwv-66j6). No visitor-controlled input path to either issue was established.
+
+On Node 22.24.0, both audits returned zero findings and both installations passed the dependency tests. The tests cover selector round trips and Astro SVG style inlining. They also check the semver patch level and ordinary range comparisons. Both adapter builds and the isolated runtime checks passed locally.
+
 ## cross-spawn advisory, 7 December 2026
 
 The audit reported the high-severity cross-spawn advisory for 7.1.0 (command injection on Windows when the command is not a plain program name or path). It reaches the build through `@vercel/functions` › `@vercel/oidc` › `@vercel/cli-exec` › `execa` in both Astro adapters. Both package managers now replace cross-spawn 7.0.0–7.1.0 with 7.1.2, which has the same dependencies. Remove the override when the parents require a patched release. Both lockfile audits report zero known findings. [Advisory](https://github.com/advisories/GHSA-w3gc-668g-rf8f).
