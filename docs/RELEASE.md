@@ -1,5 +1,17 @@
 # Website release
 
+## Automatic patch releases
+
+The private START Berlin Website Patches app (6247611) is installed only on website-v2. Its installation has Contents and Pull requests write access. Only the two admin review rulesets allow this integration to merge a PR without a human review. Keep the four technical protections on both branches, with no exceptions. The app does not have workflow or repository administration rights.
+
+The Website patch merges workflow runs from protected main after successful PR checks and production deployment, or on manual dispatch. The patch-merge environment allows only the main branch and stores PATCH_APP_PRIVATE_KEY. Set the repository variable PATCH_MERGES_ENABLED to true to activate, or false to pause new automatic operations. Cancel any already running patch job when pausing urgently. No personal token or external runner is required.
+
+- Start with a verified Dependabot commit directly based on current main. Allow up to three existing exact npm pins moving forward within the same major and minor, with only package.json and a small pnpm lockfile diff. Mixed groups, workflow updates and new dependencies require review.
+- Generate the npm lock in an isolated temporary directory with scripts disabled. Accept only the same package entries and verify tarballs and integrity against pnpm. The app adds that lock change to the PR, then waits for fresh CI and both audits. PR checks must pass on the exact candidate. A draft, a change request or a manual label puts automation on hold.
+- Wait for a successful production deployment and identical main and production trees before the next patch. Merge by expected head SHA and preserve both parents. After staging, the app opens the patch release PR so its checks can start immediately. Before merging and again in the production guard, reconstruct the patch provenance from both parents and the previous production tree. Require the exact staged source. A mixed release stays manual.
+
+For key rotation generate a new app key, replace the environment secret, verify the workflow and revoke the old key. Keep private keys out of repository files and logs. If a candidate is held, inspect Website patch merges and the checks on the PR. Resolve the cause and dispatch the workflow from main. The usual admin release procedure applies to all other changes.
+
 ## Selected hosting
 
 Use the new `website-v2` project in the START Berlin Vercel team, project ID `prj_kamZS2JZZFZNqzw34uJU3xbbEPkO`. The current live `start-berlin.com` project remains the legacy site's host until the approved cutover. Never copy its project.json into V2.
@@ -10,7 +22,7 @@ The repository is public by Jannik's instruction on 10 October 2026. This permit
 
 Vercel supports collaboration on public repositories under Hobby. This does not add shared dashboard team seats; the contributors work through GitHub PRs and deployment previews. See the [collaboration rules](https://vercel.com/docs/deployments/troubleshoot-project-collaboration) and [Hobby plan comparison](https://vercel.com/docs/plans/hobby).
 
-Production has only a `production` deployment branch policy and no required environment reviewer. The release PR is the single human production approval. Staging and PR-preview environments accept workflow runs from `main` only. Tokens default to read access. GitHub's combined create/approve setting permits the release bot to open PRs; a bot vote does not satisfy the human admin CODEOWNERS rule or the production review guard.
+Production has only a `production` deployment branch policy and no required environment reviewer. For ordinary changes the release PR is the single human production approval. Staging and PR-preview environments accept workflow runs from `main` only. Tokens default to read access. GitHub's combined create/approve setting permits the release bot to open PRs; a bot vote does not satisfy the human admin CODEOWNERS rule or the production review guard.
 
 ## Flow
 

@@ -1,0 +1,49 @@
+name: Website patch merges
+
+on:
+  workflow_run:
+    workflows: [CI, Dependency audit, Deploy production]
+    types: [completed]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  actions: read
+  checks: read
+  statuses: read
+  pull-requests: read
+
+concurrency:
+  group: website-patch-merges
+  cancel-in-progress: false
+
+jobs:
+  patches:
+    if: >-
+      github.ref == 'refs/heads/main' && vars.PATCH_MERGES_ENABLED == 'true' &&
+      vars.DEPLOYMENTS_ENABLED == 'true' && vars.PRODUCTION_RELEASE_ENABLED == 'true' &&
+      (github.event_name == 'workflow_dispatch' ||
+      (github.event.workflow_run.conclusion == 'success' &&
+      (github.event.workflow_run.event == 'pull_request' || github.event.workflow_run.name == 'Deploy production')))
+    runs-on: ubuntu-latest
+    environment: patch-merge
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: package.json
+          package-manager-cache: false
+      - uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
+        id: app
+        with:
+          client-id: Iv23liMvbYpV6wvoZiVi
+          private-key: ${{ secrets.PATCH_APP_PRIVATE_KEY }}
+          permission-contents: write
+          permission-pull-requests: write
+      - run: node scripts/release/patch-merge.mjs
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PATCH_TOKEN: ${{ steps.app.outputs.token }}

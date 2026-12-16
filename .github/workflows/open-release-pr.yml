@@ -16,6 +16,7 @@ concurrency:
 
 jobs:
   open:
+    environment: patch-merge
     if: vars.DEPLOYMENTS_ENABLED == 'true' && github.event.workflow_run.conclusion == 'success' && contains(fromJSON('["push", "workflow_dispatch"]'), github.event.workflow_run.event) && github.event.workflow_run.head_branch == 'main'
     runs-on: ubuntu-latest
     timeout-minutes: 5
@@ -34,6 +35,27 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           STAGING_RUN_ID: ${{ github.event.workflow_run.id }}
           STAGED_SHA: ${{ github.event.workflow_run.head_sha }}
+      - name: Identify a verified patch release
+        id: policy
+        if: vars.PATCH_MERGES_ENABLED == 'true'
+        run: |
+          node --input-type=module <<'JS' >> "$GITHUB_OUTPUT"
+          import { github } from './scripts/release/verify-github.mjs';
+          import { patchRelease } from './scripts/release/patch-policy.mjs';
+          const production = (await github('git/ref/heads/production')).object.sha;
+          console.log('patch=' + await patchRelease(github, production, process.env.STAGED_SHA));
+          JS
+        env:
+          GH_TOKEN: ${{ github.token }}
+          STAGED_SHA: ${{ github.event.workflow_run.head_sha }}
+      - uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
+        id: app
+        if: steps.policy.outputs.patch == 'true'
+        with:
+          client-id: Iv23liMvbYpV6wvoZiVi
+          private-key: ${{ secrets.PATCH_APP_PRIVATE_KEY }}
+          permission-contents: read
+          permission-pull-requests: write
       - name: Open or update main-to-production PR after successful staging
         run: |
           latest=$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/main" --jq .object.sha)
@@ -48,7 +70,7 @@ jobs:
           Staging: https://staging.start-berlin.com
           Verification: $STAGING_RUN_URL
 
-          One repository admin authorizes the latest commit by review or intentional merge, including on their own PR. Technical checks and resolved discussions still apply. If GitHub shows an "Approve workflows to run" banner for this bot-created PR, approve CI and wait for Required checks.
+          Verified patch-only releases can merge automatically after passing checks. Otherwise one repository admin authorizes the latest commit by review or intentional merge, including on their own PR. Technical checks and resolved discussions still apply. If GitHub shows an "Approve workflows to run" banner for this bot-created PR, approve CI and wait for Required checks.
 
           Before merging, complete docs/RELEASE.md acceptance, including backend and external form checks. A staging 503 is a controlled preview state, not Jobboard acceptance. Merging only deploys when PRODUCTION_RELEASE_ENABLED is explicitly enabled.
           EOF
@@ -59,6 +81,6 @@ jobs:
             gh pr create --repo "$GITHUB_REPOSITORY" --base production --head main --title 'Release reviewed website to production' --body-file "$body"
           fi
         env:
-          GH_TOKEN: ${{ github.token }}
+          GH_TOKEN: ${{ steps.app.outputs.token || github.token }}
           STAGED_SHA: ${{ github.event.workflow_run.head_sha }}
           STAGING_RUN_URL: ${{ github.event.workflow_run.html_url }}

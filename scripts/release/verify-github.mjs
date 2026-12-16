@@ -1,3 +1,4 @@
+import { patchBot, patchRelease } from './patch-policy.mjs';
 import { readFileSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import { pathToFileURL } from 'node:url';
@@ -32,8 +33,12 @@ export function assertBranchRules(rules, branch) {
 export function assertRulesetBypass(ruleset) {
   const actors = ruleset.bypass_actors || [];
   if (!actors.length) return;
-  if (actors.length !== 1 || actors[0].actor_type !== 'RepositoryRole' || actors[0].actor_id !== 5 || actors[0].bypass_mode !== 'pull_request' || ruleset.rules.length !== 1 || ruleset.rules[0].type !== 'pull_request') {
-    throw new Error('Only repository admins may bypass the review-only rule, and only when merging a PR. Technical checks cannot be bypassed.');
+  const admin = actors.filter(a => a.actor_type === 'RepositoryRole' && a.actor_id === 5);
+  const app = actors.filter(a => a.actor_type === 'Integration' && a.actor_id === 6247611);
+  if (admin.length !== 1 || app.length > 1 || actors.length !== 1 + app.length ||
+      actors.some(a => a.bypass_mode !== 'pull_request') || ruleset.rules.length !== 1 || ruleset.rules[0].type !== 'pull_request'
+      || (app.length && !['Admin approval main', 'Admin approval production'].includes(ruleset.name))) {
+    throw new Error('Only admins and the dedicated website patch app may merge under the review-only exception.');
   }
 }
 
@@ -71,7 +76,7 @@ export async function stagingEvidence(run) {
   return { run, jobs: data.jobs };
 }
 
-async function verifiedStagingSource(sourceSha = null) {
+export async function verifiedStagingSource(sourceSha = null) {
   const filter = sourceSha ? `head_sha=${sourceSha}` : 'branch=main&status=success';
   const runs = await github(`actions/workflows/deploy-staging.yml/runs?${filter}&per_page=100`);
   for (const run of runs.workflow_runs.filter(item => item.conclusion === 'success')) {
@@ -88,7 +93,7 @@ export async function verifyStagingRun(runId, sourceSha) {
   return evidence;
 }
 
-export function assertRelease(pr, reviews, adminLogins, targetCommit, sourceTree, targetTree, stagedRuns) {
+export function assertRelease(pr, reviews, adminLogins, targetCommit, sourceTree, targetTree, stagedRuns, verifiedPatch = false) {
   if (!pr.merged || pr.base.ref !== 'production' || pr.head.ref !== 'main' || pr.head.repo.full_name !== config.repository || pr.merge_commit_sha !== targetCommit) {
     throw new Error('Production must be the merge of a main-to-production release PR.');
   }
@@ -99,7 +104,7 @@ export function assertRelease(pr, reviews, adminLogins, targetCommit, sourceTree
   }
   const approval = [...latest.values()].some(review => review.state === 'APPROVED' && review.commit_id === pr.head.sha && review.user.login !== pr.user.login && adminLogins.includes(review.user.login));
   const adminMerge = pr.merged_by?.type === 'User' && adminLogins.includes(pr.merged_by.login);
-  if (!approval && !adminMerge) throw new Error('One repository admin must approve the exact release commit or authorize it by merging the release PR.');
+  if (!approval && !adminMerge && !(verifiedPatch && patchBot(pr.merged_by) && patchBot(pr.user))) throw new Error('One repository admin must approve the exact release commit or authorize it by merging the release PR.');
   if (!stagedRuns.some(evidence => isStagingDeployment(evidence, pr.head.sha))) {
     throw new Error('The exact release source has no successful staging deployment.');
   }
@@ -153,7 +158,8 @@ export async function verifyRelease(owners) {
   const targetTree = execFileSync('git', ['rev-parse', 'HEAD^{tree}'], { encoding: 'utf8' }).trim();
   const staged = await verifiedStagingSource(full.head.sha);
   const evidence = staged ? [staged] : [];
-  assertRelease(full, await github(`pulls/${pr.number}/reviews?per_page=100`), owners, targetCommit, source.tree.sha, targetTree, evidence);
+  const verifiedPatch = patchBot(full.merged_by) && await patchRelease(github, full.base.sha, full.head.sha);
+  assertRelease(full, await github(`pulls/${pr.number}/reviews?per_page=100`), owners, targetCommit, source.tree.sha, targetTree, evidence, verifiedPatch);
 }
 
 export async function verifyPreview() {
