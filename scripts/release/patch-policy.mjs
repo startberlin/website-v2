@@ -63,6 +63,19 @@ export function lockMatches(oldLock, newLock, changes, pnpm) {
   return isDeepStrictEqual(expected, newLock);
 }
 
+// npm also rewrites metadata outside the requested package. Copy just the
+// approved entries and let npm ci validate the resulting full dependency tree.
+export function projectLock(original, generated, changes, pnpm) {
+  const next = structuredClone(original);
+  for (const { section, name, to } of changes) {
+    const key = 'node_modules/' + name;
+    if (generated.packages[''][section]?.[name] !== to || !generated.packages[key]) return null;
+    next.packages[''][section][name] = to;
+    next.packages[key] = generated.packages[key];
+  }
+  return lockMatches(original, next, changes, pnpm) ? next : null;
+}
+
 const readFile = async (get, sha, file) => {
   const blob = await get('contents/' + file + '?ref=' + sha);
   if (blob.encoding !== 'base64' || !blob.content) throw new Error('Missing file ' + file);
