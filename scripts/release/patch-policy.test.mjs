@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { patchChanges, green, validSource, onlyLockSync, lockMatches, patchRelease } from './patch-policy.mjs';
+import { patchChanges, green, validSource, onlyLockSync, projectLock, lockMatches, patchRelease } from './patch-policy.mjs';
 import { assertRulesetBypass, assertRelease } from './verify-github.mjs';
 
 const bot = { login: 'start-berlin-website-patches[bot]', id: 369822996, type: 'Bot' };
@@ -89,4 +89,19 @@ test('a different production tree, untrusted merge or mixed release stops public
   const release={...pr,user:bot,merged_by:bot,base:{ref:'production'},head:{...pr.head,ref:'main'}};
   assert.throws(()=>assertRelease(release,[],[],'main','new','new',[]),/admin/);
   assert.throws(()=>assertRelease(release,[],[],'main','new','new',[],true),/staging/);
+});
+
+test('sync copies just the pinned package and preserves all unrelated lock data', () => {
+  const old = lock('1.2.3');
+  old.packages['node_modules/b'] = {version:'4.0.0',dev:true};
+  const generated = lock('1.2.5');
+  generated.packages['node_modules/b'] = {version:'4.1.0'};
+  generated.packages['node_modules/c'] = {version:'3.0.0'};
+  const projected = projectLock(old,generated,changes,pnpm);
+  assert.deepEqual(projected.packages['node_modules/b'],old.packages['node_modules/b']);
+  assert.ok(!projected.packages['node_modules/c']);
+  assert.ok(lockMatches(old,projected,changes,pnpm));
+  assert.equal(projectLock(old,generated,changes,'wrong integrity'),null);
+  generated.packages['node_modules/a'].resolved = 'https://example.test/not-npm';
+  assert.equal(projectLock(old,generated,changes,pnpm),null);
 });
