@@ -59,7 +59,8 @@
 
 .button,
 .text-action {
-	gap: var(--space-2);
+	gap: var(--control-gap);
+	overflow-wrap: anywhere;
 	font-size: var(--text-sm);
 	font-weight: var(--weight-bold);
 	line-height: var(--leading-ui);
@@ -70,7 +71,7 @@
 	--button-hover-fill: var(--color-accent);
 	min-block-size: var(--control-height);
 	justify-content: center;
-	padding: var(--space-2) var(--space-5);
+	padding: var(--control-pad-block) var(--button-inset);
 	border: var(--border-width) solid transparent;
 	border-radius: var(--radius-control);
 	background: var(--button-fill);
@@ -104,6 +105,11 @@
 .text-action svg,
 .icon-action svg { flex-shrink: 0; }
 
+:is(.button, .text-action) > svg {
+	inline-size: var(--control-icon);
+	block-size: var(--control-icon);
+}
+
 .text-action {
 	color: var(--color-white);
 	text-align: start;
@@ -128,10 +134,11 @@
 }
 
 .ui-control {
+	display: block;
 	width: 100%;
 	min-inline-size: 0;
 	min-block-size: var(--control-height);
-	padding: var(--space-2) var(--space-4);
+	padding: var(--control-pad-block) var(--control-inset);
 	border: var(--border-width) solid var(--border-control);
 	border-radius: var(--radius-field);
 	background: var(--surface-control);
@@ -144,25 +151,37 @@
 }
 
 .ui-control::placeholder { color: var(--text-subtle); opacity: 1; }
+.ui-control:where(:enabled):hover { border-color: var(--text-muted); }
 .ui-control:focus { border-color: var(--color-accent); }
 .ui-control[aria-invalid='true'] { border-color: var(--color-error); }
 
+select.ui-control:enabled { cursor: pointer; }
+select.ui-control option { background: var(--color-dark-blue); color: var(--color-white); }
+
+/* Icons sit inside the border. The native field owns the full hit area. */
 .control-with-icon { position: relative; display: block; min-width: 0; }
 .control-with-icon > svg {
 	position: absolute;
 	inset-block-start: 50%;
-	inset-inline-start: var(--space-3);
-	width: var(--space-4);
-	height: var(--space-4);
-	color: var(--text-subtle);
+	inset-inline-start: calc(var(--border-width) + var(--control-inset));
+	inline-size: var(--control-icon);
+	block-size: var(--control-icon);
+	color: var(--text-muted);
 	transform: translateY(-50%);
 	pointer-events: none;
+	transition: color var(--duration-fast);
 }
-.control-with-icon > .ui-control { padding-inline-start: var(--space-10); }
-.control-with-icon--end > svg { inset-inline: auto var(--space-3); }
-.control-with-icon--end > .ui-control {
-	padding-inline: var(--space-4) var(--space-10);
+.control-with-icon:has(:disabled) > svg { opacity: var(--opacity-disabled); }
+.control-with-icon:focus-within > svg { color: var(--color-accent); }
+.control-with-icon:has([aria-invalid='true']) > svg { color: var(--color-error); }
+.control-with-icon:not(.control-with-icon--end) > .ui-control { padding-inline-start: var(--control-icon-padding); }
+.control-with-icon--end > svg { inset-inline: auto calc(var(--border-width) + var(--control-inset)); }
+.control-with-icon--end > select.ui-control {
+	padding-inline-end: var(--control-icon-padding);
 	appearance: none;
+	/* WebKit otherwise adds the full selected value to the page's scroll width. */
+	overflow: clip;
+	text-overflow: ellipsis;
 }
 
 :where(a[href], button, input, select, textarea, summary, [tabindex]):focus-visible {
@@ -184,6 +203,15 @@
 
 @media (forced-colors: active) {
 	.button { border-color: ButtonText; }
+	button:is([aria-pressed='true'], [aria-selected='true'], [aria-current='page']) {
+		text-decoration: underline;
+		text-underline-offset: 0.2em;
+	}
+	.control-with-icon--end > select.ui-control {
+		appearance: auto;
+		padding-inline-end: var(--control-inset);
+	}
+	.control-with-icon--end > svg { display: none; }
 	.line-art-card::before { display: none; }
 	:where(a[href], button, input, select, textarea, summary, [tabindex]):focus-visible { outline-color: Highlight; }
 }
