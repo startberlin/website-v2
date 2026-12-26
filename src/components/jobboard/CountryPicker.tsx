@@ -24,6 +24,12 @@ export function CountryPicker({ id, label = 'Eligible countries', value, onChang
 	const atLimit = selected.size >= MAX_ELIGIBLE_COUNTRIES;
 
 	const removeCountry = (code: string) => onChange(value.filter((item) => item !== code));
+	const removeChip = (code: string, button: HTMLButtonElement) => {
+		const item = button.closest('li');
+		const next = item?.nextElementSibling ?? item?.previousElementSibling;
+		(next?.querySelector('button') ?? summaryRef.current)?.focus();
+		removeCountry(code);
+	};
 	const toggleCountry = (code: string) => {
 		if (selected.has(code)) removeCountry(code);
 		else if (!atLimit) onChange([...value, code]);
@@ -61,10 +67,14 @@ export function CountryPicker({ id, label = 'Eligible countries', value, onChang
 					}}
 					className="jb-country-picker__summary"
 					aria-describedby={describedBy}
+					aria-invalid={invalid || undefined}
 				>
-					<span>Choose countries</span>
-					<span className="jb-country-picker__count">{selected.size} selected</span>
-					<Icon name="chevron-down" size={16} />
+					<span className="sr-only">{label} </span>
+					<span className="jb-country-picker__value">
+						<span>Choose countries</span>
+						<span className="jb-country-picker__count">{selected.size} selected</span>
+					</span>
+					<Icon name="chevron-down" />
 				</summary>
 				<div className="jb-country-picker__panel">
 					<label className="jb-country-picker__search control-with-icon">
@@ -103,7 +113,7 @@ export function CountryPicker({ id, label = 'Eligible countries', value, onChang
 				<ul className="jb-country-picker__selected" aria-label="Selected countries">
 					{selectedCodes.map((code) => (
 						<li key={code}>
-							<button type="button" className="jb-country-picker__chip" aria-label={`Remove ${getCountryName(code)}`} onClick={() => removeCountry(code)}>
+							<button type="button" className="jb-country-picker__chip" aria-label={`Remove ${getCountryName(code)}`} onClick={(event) => removeChip(code, event.currentTarget)}>
 								<span>{getCountryName(code)}</span>
 								<Icon name="close" size={14} />
 							</button>
@@ -111,7 +121,7 @@ export function CountryPicker({ id, label = 'Eligible countries', value, onChang
 					))}
 				</ul>
 			) : null}
-			<span className="jb-country-picker__sr-only" role="status" aria-live="polite">{selected.size} {selected.size === 1 ? 'country' : 'countries'} selected.</span>
+			<span className="sr-only" role="status" aria-live="polite">{selected.size} {selected.size === 1 ? 'country' : 'countries'} selected.</span>
 		</div>
 	);
 }

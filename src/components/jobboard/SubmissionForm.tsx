@@ -10,6 +10,8 @@ import {
 import { employmentLabels, seniorityLabels } from "../../lib/jobboard/public-utils";
 import { createSubmissionAttempt } from "../../lib/jobboard/submission-attempt";
 import { defaultSalaryFields, submissionFormSchema } from "../../lib/jobboard/submission-form";
+import { Icon } from "../icons/Icon";
+import { NativeSelect } from "./NativeSelect";
 import { CountryPicker } from "./CountryPicker";
 
 type FormInput = z.input<typeof submissionFormSchema>;
@@ -165,7 +167,7 @@ export function SubmissionForm() {
 					referral-based fee before the role goes live.
 				</p>
 				<a className="button" href="/jobs">
-					Back to jobs ↗
+					<Icon name="arrow-left" /> Back to jobs
 				</a>
 			</section>
 		);
@@ -243,14 +245,13 @@ export function SubmissionForm() {
 					</div>
 					<div className="jb-field">
 						<label htmlFor="job.employmentType">Role type</label>
-						<select
+						<NativeSelect
 							{...register("job.employmentType", {
 								onChange: (event) => {
 									if (event.target.value !== "internship")
 										setValue("job.internshipDurationMonths", null);
 								},
 							})}
-							className="ui-control"
 							{...inputProps("job.employmentType")}
 						>
 							{employmentTypes.map((value) => (
@@ -258,14 +259,13 @@ export function SubmissionForm() {
 									{employmentLabels[value]}
 								</option>
 							))}
-						</select>
+						</NativeSelect>
 						{errorText("job.employmentType")}
 					</div>
 					<div className="jb-field">
 						<label htmlFor="job.seniority">Experience</label>
-						<select
+						<NativeSelect
 							{...register("job.seniority")}
-							className="ui-control"
 							{...inputProps("job.seniority")}
 						>
 							{seniorities.map((value) => (
@@ -273,7 +273,7 @@ export function SubmissionForm() {
 									{seniorityLabels[value]}
 								</option>
 							))}
-						</select>
+						</NativeSelect>
 						{errorText("job.seniority")}
 					</div>
 					<div className="jb-field">
@@ -316,15 +316,14 @@ export function SubmissionForm() {
 					</div>
 					<div className="jb-field">
 						<label htmlFor="job.remoteMode">Working setup</label>
-						<select
+						<NativeSelect
 							{...register("job.remoteMode")}
-							className="ui-control"
 							{...inputProps("job.remoteMode")}
 						>
 							<option value="onsite">On-site</option>
 							<option value="hybrid">Hybrid</option>
 							<option value="remote">Fully remote</option>
-						</select>
+						</NativeSelect>
 						{errorText("job.remoteMode")}
 					</div>
 					<div className="jb-field">
@@ -377,7 +376,7 @@ export function SubmissionForm() {
 				<div className="jb-form-grid">
 					<div className="jb-field">
 						<label htmlFor="job.salaryStatus">Compensation</label>
-						<select
+						<NativeSelect
 							{...register("job.salaryStatus", {
 								onChange: (event) => {
 									if (event.target.value !== "disclosed") {
@@ -386,13 +385,12 @@ export function SubmissionForm() {
 									}
 								},
 							})}
-							className="ui-control"
 							{...inputProps("job.salaryStatus")}
 						>
 							<option value="not_disclosed">Not disclosed</option>
 							<option value="disclosed">Include a salary or range</option>
 							<option value="unpaid">Unpaid</option>
-						</select>
+						</NativeSelect>
 						{errorText("job.salaryStatus")}
 					</div>
 					<div className="jb-field">
@@ -471,15 +469,14 @@ export function SubmissionForm() {
 							</div>
 							<div className="jb-field">
 								<label htmlFor="job.salaryPeriod">Salary period</label>
-								<select
+								<NativeSelect
 									{...register("job.salaryPeriod")}
-									className="ui-control"
 									{...inputProps("job.salaryPeriod")}
 								>
 									<option value="year">Per year</option>
 									<option value="month">Per month</option>
 									<option value="hour">Per hour</option>
-								</select>
+								</NativeSelect>
 								{errorText("job.salaryPeriod")}
 							</div>
 						</>
@@ -610,7 +607,7 @@ export function SubmissionForm() {
 					disabled={isSubmitting}
 				>
 					{isSubmitting ? "Submitting role" : "Submit for review"}
-					<span aria-hidden="true">↗</span>
+					<Icon name="arrow-right" />
 				</button>
 			</div>
 		</form>

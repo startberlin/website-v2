@@ -31,6 +31,9 @@ Check the existing server and port before starting one. Use `astro dev logs` and
 
 - Reuse layouts, PageHero, MemberCard and the shared icon registry. Extend with props or slots instead of copying components.
 - Define colours, type sizes and radii in `src/styles/tokens.css`. Use `src/styles/primitives.css` for native buttons, fields and focus.
+- Use [NativeSelect.astro](src/components/NativeSelect.astro) or [NativeSelect.tsx](src/components/jobboard/NativeSelect.tsx) for single choices. Keep a real labelled select with native keyboard and touch behaviour. Do not position arrows in page CSS.
+- Follow the [control spacing rules](docs/STYLE_GUIDE.md#control-spacing). Use the shared button classes and control tokens, including `--control-gap` inside a control and `--control-group-gap` between controls. Extend a shared variant for new geometry and document any exception.
+- Run `check:design`. Check the arrow hit area, longest value, focus and disabled/error states in Chromium and WebKit. Include forced colours, 320 px reflow and enlarged text. Verify every consuming route for shared changes.
 - Use `.page-container` for consistent content width and horizontal edges on every route. Keep narrower reading/form limits inside it.
 - Keep page layout in scoped Astro CSS. Keep React limited to interactive Jobs islands.
 - Update the styleguide alongside intentional design changes. Public UI copy stays English.

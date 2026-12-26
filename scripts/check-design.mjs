@@ -4,6 +4,7 @@ import path from 'node:path';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
 const tokenPath = 'src/styles/tokens.css';
+const selectComponents = new Set(['src/components/NativeSelect.astro', 'src/components/jobboard/NativeSelect.tsx']);
 const violations = [];
 const definitions = new Set();
 const references = [];
@@ -29,6 +30,15 @@ function location(file, source, offset) {
 for (const file of await sourceFiles(path.join(root, 'src'))) {
 	const source = await readFile(file, 'utf8');
 	const relative = path.relative(root, file).replaceAll(path.sep, '/');
+	if (selectComponents.has(relative)) {
+		for (const part of ['control-with-icon--end', 'ui-control', 'chevron-down', '<select']) {
+			if (!source.includes(part)) violations.push(`${relative} - missing ${part} in the shared native select`);
+		}
+	} else if (!file.endsWith('.css')) {
+		for (const match of source.matchAll(/<select(?=[\s/>])/g)) {
+			violations.push(`${location(file, source, match.index)} - use NativeSelect for consistent spacing and a native picker`);
+		}
+	}
 	// Include custom properties passed in Astro's inline style attributes.
 	for (const match of source.matchAll(/(--[\w-]+)\s*:/g)) definitions.add(match[1]);
 	const regions = file.endsWith('.css')
@@ -44,6 +54,14 @@ for (const file of await sourceFiles(path.join(root, 'src'))) {
 			references.push({ token: match[1], at: location(file, source, offset + match.index) });
 		}
 		if (relative === tokenPath) continue;
+		if (relative !== 'src/styles/primitives.css') {
+			for (const match of clean.matchAll(/([^{}]+)\{([^{}]*)\}/g)) {
+				if (/\.(?:ui-control|control-with-icon(?:--end)?)\b/.test(match[1]) &&
+					/(?:^|;)\s*(?:(?:padding|inset)(?:-[\w-]+)?|top|right|bottom|left|(?:-webkit-)?appearance)\s*:/i.test(match[2])) {
+					violations.push(`${location(file, source, offset + match.index)} - define control padding, icon position and appearance in primitives.css`);
+				}
+			}
+		}
 		for (const match of clean.matchAll(/([\w-]+)\s*:\s*([^;{}]+)(?=;|})/g)) {
 			const [, property, rawValue] = match;
 			const value = rawValue.trim();

@@ -170,6 +170,7 @@ const gateLabel = 'The Brandenburger Tor drawn in pixels: four horses on top pul
 
 <style>
 	.gate {
+		container: gate-layout / inline-size;
 		display: grid;
 		justify-items: center;
 		gap: var(--space-8);
@@ -366,6 +367,14 @@ const gateLabel = 'The Brandenburger Tor drawn in pixels: four horses on top pul
 
 	@media (max-width: 419.98px) {
 		.gate-sign__note { font-size: var(--text-pixel-sign-note-narrow); }
+	}
+
+	@container gate-layout (width < 12rem) {
+		.gate-sign {
+			grid-template-columns: minmax(0, 1fr);
+			padding-inline: var(--space-1);
+		}
+		.gate-sign__title { overflow-wrap: anywhere; }
 	}
 
 	@media (forced-colors: active) {

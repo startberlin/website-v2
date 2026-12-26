@@ -87,9 +87,9 @@ const groups = partnerGroups
 
 			{/* Hidden until the script turns the stacked groups into a filter. */}
 			<div class="filters" role="group" aria-label="Filter partners by group" hidden data-partner-filters>
-				<button type="button" class="filter" aria-pressed="true" data-filter="all">All</button>
+				<button type="button" class="button button--outline filter" aria-pressed="true" data-filter="all">All</button>
 				{groups.map((group) => (
-					<button type="button" class="filter" aria-pressed="false" data-filter={group.id}>{group.name}</button>
+					<button type="button" class="button button--outline filter" aria-pressed="false" data-filter={group.id}>{group.name}</button>
 				))}
 			</div>
 			<p class="sr-only" role="status" aria-live="polite" data-partner-status></p>
@@ -167,28 +167,14 @@ const groups = partnerGroups
 	.filters {
 		display: flex;
 		flex-wrap: wrap;
-		gap: var(--space-2);
+		gap: var(--control-group-gap);
 		margin-bottom: var(--space-10);
 	}
 
 	.filters[hidden] { display: none; }
 
 	.filter {
-		min-height: var(--target-min);
-		padding: var(--space-2) var(--space-5);
-		color: var(--text-copy);
-		font: inherit;
-		font-size: var(--text-sm);
-		font-weight: var(--weight-bold);
-		border: var(--border-width) solid var(--border-default);
 		border-radius: var(--radius-pill);
-		background: transparent;
-		cursor: pointer;
-		transition: background-color var(--duration-fast), border-color var(--duration-fast), color var(--duration-fast);
-	}
-
-	.filter:hover {
-		border-color: var(--border-accent);
 	}
 
 	.filter[aria-pressed='true'] {
@@ -258,7 +244,6 @@ const groups = partnerGroups
 
 	@media (prefers-reduced-motion: reduce) {
 		.logo { animation: none; }
-		.filter { transition: none; }
 	}
 </style>
 

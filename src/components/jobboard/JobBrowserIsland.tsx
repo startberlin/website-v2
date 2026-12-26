@@ -2,13 +2,14 @@ import { useEffect, useRef, useState } from 'react';
 import { Icon } from '../icons/Icon';
 import { parseAsInteger, parseAsString, useQueryStates } from 'nuqs';
 import { NuqsAdapter } from 'nuqs/adapters/react';
-import { employmentTypes } from '../../lib/jobboard/contracts';
 import {
 	employmentLabels,
+	remoteLabels,
 	sourceFrom,
 	isActive,
 } from '../../lib/jobboard/public-utils';
 import { JobRow, type JobSummary } from './JobRow';
+import { JobFilter } from './JobFilter';
 import { JobPagination } from './JobPagination';
 import { getPageRange } from '../../lib/jobboard/pagination';
 
@@ -77,7 +78,7 @@ function JobBrowser({ jobs, initialSource }: Omit<JobBrowserIslandProps, 'server
 		<section className="jb-board" aria-labelledby="jobs-list-heading">
 			<h2 className="sr-only" id="jobs-list-heading">Open jobs</h2>
 			<div className="jb-filters" role="search" aria-label="Filter jobs" aria-busy={!filtersReady}>
-				<label className="jb-filter-field jb-filter-search">
+				<label className="jb-filter-field">
 					<span>Search</span>
 					<span className="control-with-icon">
 						<Icon name="search" size={18} />
@@ -96,29 +97,12 @@ function JobBrowser({ jobs, initialSource }: Omit<JobBrowserIslandProps, 'server
 						/>
 					</span>
 				</label>
-				<label className="jb-filter-field">
-					<span>Role type</span>
-					<select className="ui-control" name="type" disabled={!filtersReady} value={filters.type} onChange={(event) => update('type', event.target.value)}>
-						<option value="">Any role type</option>
-						{employmentTypes.map((type) => <option key={type} value={type}>{employmentLabels[type]}</option>)}
-					</select>
-				</label>
-				<label className="jb-filter-field">
-					<span>Location</span>
-					<select className="ui-control" name="location" disabled={!filtersReady} value={filters.location} onChange={(event) => update('location', event.target.value)}>
-						<option value="">Anywhere</option>
-						{locations.map((location) => <option key={location}>{location}</option>)}
-					</select>
-				</label>
-				<label className="jb-filter-field">
-					<span>Working setup</span>
-					<select className="ui-control" name="mode" disabled={!filtersReady} value={filters.mode} onChange={(event) => update('mode', event.target.value)}>
-						<option value="">Any setup</option>
-						<option value="onsite">On-site</option>
-						<option value="hybrid">Hybrid</option>
-						<option value="remote">Remote</option>
-					</select>
-				</label>
+				<JobFilter name="type" label="Role type" placeholder="Any role type" options={Object.entries(employmentLabels)}
+					value={filters.type} disabled={!filtersReady} onChange={(value) => update('type', value)} />
+				<JobFilter name="location" label="Location" placeholder="Anywhere" options={locations.map((location) => [location, location])}
+					value={filters.location} disabled={!filtersReady} onChange={(value) => update('location', value)} />
+				<JobFilter name="mode" label="Working setup" placeholder="Any setup" options={Object.entries(remoteLabels)}
+					value={filters.mode} disabled={!filtersReady} onChange={(value) => update('mode', value)} />
 			</div>
 			<div className="jb-results-heading">
 				<p className="jb-results-count" ref={resultsHeading} tabIndex={-1} aria-live="polite" aria-atomic="true">

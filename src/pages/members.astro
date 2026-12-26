@@ -2,6 +2,7 @@
 import Icon from '../components/icons/Icon.astro';
 import Layout from '../layouts/Layout.astro';
 import MemberCard from '../components/MemberCard.astro';
+import NativeSelect from '../components/NativeSelect.astro';
 import PageHero from '../components/PageHero.astro';
 import { membersHero } from '../data/members-hero';
 import type { ImageMetadata } from 'astro';
@@ -92,13 +93,12 @@ const departments = [
 				}
 			</div>
 
-			<label class="select control-with-icon control-with-icon--end">
+			<label class="select">
 				<span class="visually-hidden">Filter by department</span>
-				<select class="ui-control" data-member-department>
+				<NativeSelect data-member-department>
 					<option value="">All departments</option>
 					{departments.map(([id, name]) => <option value={id}>{name}</option>)}
-				</select>
-				<Icon name="chevron-down" />
+				</NativeSelect>
 			</label>
 		</div>
 	</div>
@@ -156,7 +156,9 @@ const departments = [
 	const filters = document.querySelector<HTMLElement>('.filters')!;
 	// Follow the actual filter height when text size or orientation changes.
 	const syncFilterHeight = () => {
-		const height = getComputedStyle(filters).position === 'sticky' ? filters.offsetHeight : 0;
+		const measured = filters.offsetHeight;
+		filters.toggleAttribute('data-tall', measured > window.innerHeight / 3);
+		const height = getComputedStyle(filters).position === 'sticky' ? measured : 0;
 		document.documentElement.style.setProperty('--member-filter-height', `${height}px`);
 	};
 
@@ -279,7 +281,7 @@ const departments = [
 	.filters__inner {
 		display: flex;
 		flex-direction: column;
-		gap: var(--space-3);
+		gap: var(--control-group-gap);
 		padding-block: var(--space-4);
 	}
 
@@ -288,15 +290,10 @@ const departments = [
 		min-width: 0;
 	}
 
-	.select select { cursor: pointer; }
-
-	.select option {
-		background: var(--color-dark-blue);
-	}
-
 	.timeline__season:focus-visible {
 		outline-offset: calc(-1 * var(--focus-offset));
 	}
+	.timeline__season[aria-selected='true']:focus-visible { outline-color: var(--color-dark-blue); }
 
 	.timeline {
 		display: flex;
@@ -304,7 +301,7 @@ const departments = [
 		align-self: flex-start;
 		gap: var(--space-1);
 		max-width: 100%;
-		padding: var(--space-1);
+		padding: 0;
 		overflow-x: auto;
 		background: var(--surface-control);
 		border: var(--border-width) solid var(--border-default);
@@ -314,9 +311,9 @@ const departments = [
 
 	.timeline__season {
 		flex-shrink: 0;
-		padding: 0 var(--space-3);
-		min-height: var(--target-min);
-		border-radius: var(--radius-control);
+		padding: var(--control-pad-block) var(--control-inset);
+		min-height: calc(var(--control-height) - 2 * var(--border-width));
+		border-radius: var(--radius-field);
 		font-size: var(--text-sm);
 		font-weight: var(--weight-bold);
 		color: var(--text-subtle);
@@ -393,6 +390,7 @@ const departments = [
 	@container member-filters (min-width: 40rem) {
 		.filters__inner {
 			flex-direction: row;
+			align-items: center;
 		}
 
 		.select {
@@ -413,7 +411,8 @@ const departments = [
 		}
 	}
 
-	/* Leave the content reachable in landscape and other short viewports. */
+	/* Leave the content reachable with enlarged text or a short viewport. */
+	.filters[data-tall] { position: static; }
 	@media (max-height: 600px) {
 		.filters { position: static; }
 		:global(html) { --member-filter-height: 0px; }
