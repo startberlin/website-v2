@@ -181,6 +181,13 @@
 	--home-partner-gap: var(--space-32);
 	--target-min: 2.75rem;
 	--control-height: 3rem;
+	--control-pad-block: var(--space-2);
+	--control-inset: var(--space-4);
+	--button-inset: var(--space-5);
+	--control-gap: var(--space-2);
+	--control-group-gap: var(--space-grid-dense);
+	--control-icon: var(--space-5);
+	--control-icon-padding: calc(var(--control-inset) + var(--control-icon) + var(--control-gap));
 	--company-mark-size: 3rem;
 	--inline-icon-size: 1.25rem;
 	--ratio-square: 1;

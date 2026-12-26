@@ -339,6 +339,14 @@ The staging pipeline for `2e27814` ran on Node.js 22.23.5 and reported no known 
 
 GitHub withdrew the advisory that prompted the Picomatch fork on 18 November. [GitHub advisory](https://github.com/advisories/GHSA-fc5q-39xc-vjpf).
 
+## SVG dependency and workflow review, 26 December 2026
+
+The scheduled [audit on main](https://github.com/startberlin/website-v2/actions/runs/51955540975) and both local lockfile audits reproduced six advisories on `0322e49`. Astro uses SVGO 4.1.0, whose css-select 6.0.0 resolved domutils 3.2.2. The advisories concern [feed parsing](https://github.com/advisories/GHSA-67qx-9g9r-35qr), [subset removal](https://github.com/advisories/GHSA-42h4-gpjh-8xhf), [search](https://github.com/advisories/GHSA-qx47-vpjg-465w), [text extraction](https://github.com/advisories/GHSA-f3vc-4w2g-4762), [single-node lookup](https://github.com/advisories/GHSA-5pwf-qwq7-cwxj) and [node ordering](https://github.com/advisories/GHSA-pvqx-4ghw-x6gp). The observed dependency path is SVG processing during builds. No visitor-controlled feed processing was identified.
+
+Both package managers now override only SVGO's css-select to 7.0.0. Both locks resolve domutils 4.1.0 and dom-serializer 3.2.0. Overriding domutils alone broke the default adapter's tag check. The regression test exercises that adapter, DOM traversal and SVG style inlining. Recheck the override when SVGO updates. Workflow and composite action references use the same verified commit pins for Node and pnpm setup. Permissions and runtime credentials are unchanged.
+
+Local verification on Node 22.24.0 included frozen pnpm installation, isolated npm CI with scripts disabled, 17 dependency tests per installation and both audits at the low threshold. Both reported zero known vulnerabilities. The Node smoke suite verified security headers and the isolated Vercel function started. Gitleaks 8.30.1 reported two game asset identifiers in the tracked tree and history. Both name building graphics. Jobboard and newsletter submission checks used local fixtures. No external submissions or production penetration tests were run.
+
 ## Dependency audit, 16 December 2026
 
 The [audit on main](https://github.com/startberlin/website-v2/actions/runs/49702841073) reported four moderate advisories. SVGO 4.1.0 and css-select 6.0.0 both request css-what 7. The npm and pnpm overrides limit css-what 8.1.0 to those two consumers. This addresses [selector escaping](https://github.com/advisories/GHSA-4x64-245j-54h4) and stack exhaustion during [parsing](https://github.com/advisories/GHSA-2xp8-p559-r942) and [serialization](https://github.com/advisories/GHSA-9j36-46c5-8qff). Recheck both overrides when either parent changes. The new parser requires Node 20.19 or later.

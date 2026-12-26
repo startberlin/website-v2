@@ -35,6 +35,7 @@ const { heading = 'Get in touch', text = 'We are happy to talk!', action = { lab
 		position: relative;
 		isolation: isolate;
 		display: grid;
+		grid-template-columns: minmax(0, 1fr);
 		place-items: center;
 		min-block-size: 20rem;
 		padding: var(--space-page-start) var(--space-card);
@@ -51,6 +52,8 @@ const { heading = 'Get in touch', text = 'We are happy to talk!', action = { lab
 		opacity: 0.35;
 		pointer-events: none;
 	}
+
+	.footer-contact__copy { max-inline-size: 100%; }
 
 	.footer-contact__copy h2 {
 		margin: 0;

@@ -1,0 +1,11 @@
+---
+import type { HTMLAttributes } from 'astro/types';
+import Icon from './icons/Icon.astro';
+
+type Props = Omit<HTMLAttributes<'select'>, 'class' | 'multiple' | 'size'>;
+---
+
+<span class="control-with-icon control-with-icon--end">
+	<select {...Astro.props} class="ui-control"><slot /></select>
+	<Icon name="chevron-down" />
+</span>

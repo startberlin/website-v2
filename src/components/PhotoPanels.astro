@@ -45,7 +45,7 @@ const Heading = headingLevel === 2 ? 'h2' : 'h3';
 
 <style>
 	.photo-panels { background: var(--color-white); color: var(--color-dark-blue); }
-	.photo-panel { display: grid; }
+	.photo-panel { display: grid; grid-template-columns: minmax(0, 1fr); }
 
 	.photo-panel__media {
 		position: relative;

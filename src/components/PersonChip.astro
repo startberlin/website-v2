@@ -62,7 +62,10 @@ const initials = (parts[0][0] + (parts.length > 1 ? parts[parts.length - 1][0] :
 	/* With contact lines the text runs longer than the avatar; align both to the top. */
 	.person--contact {
 		align-items: start;
+		flex-wrap: wrap;
 	}
+
+	.person--contact .person__meta { flex: 1 1 14rem; }
 
 	.person__avatar {
 		display: flex;
@@ -97,6 +100,9 @@ const initials = (parts[0][0] + (parts.length > 1 ? parts[parts.length - 1][0] :
 	}
 
 	a.person__name {
+		display: inline-flex;
+		align-items: center;
+		min-block-size: var(--target-min);
 		text-decoration: underline;
 		text-decoration-color: transparent;
 		text-underline-offset: 0.2em;
@@ -114,6 +120,7 @@ const initials = (parts[0][0] + (parts.length > 1 ? parts[parts.length - 1][0] :
 
 	.person__heading {
 		display: flex;
+		flex-wrap: wrap;
 		align-items: center;
 		gap: var(--space-1);
 	}
@@ -127,7 +134,6 @@ const initials = (parts[0][0] + (parts.length > 1 ? parts[parts.length - 1][0] :
 		overflow-wrap: anywhere;
 	}
 
-	/* A 44-px target; the negative margin keeps it from pushing the name row apart. */
 	.person__icon {
 		display: inline-flex;
 		flex-shrink: 0;
@@ -135,7 +141,6 @@ const initials = (parts[0][0] + (parts.length > 1 ? parts[parts.length - 1][0] :
 		justify-content: center;
 		width: var(--target-min);
 		height: var(--target-min);
-		margin-block: calc(-1 * var(--space-3));
 		color: var(--text-copy);
 		transition: color var(--duration-fast);
 	}

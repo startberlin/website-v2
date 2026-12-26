@@ -129,7 +129,7 @@ const { standalone = false } = Astro.props;
 	.newsletter__fields {
 		display: grid;
 		align-items: end;
-		gap: var(--space-3);
+		gap: var(--control-group-gap);
 		min-width: 0;
 	}
 
@@ -137,7 +137,7 @@ const { standalone = false } = Astro.props;
 
 	.newsletter__label {
 		display: block;
-		margin-bottom: var(--space-2);
+		margin-bottom: var(--control-gap);
 		font-size: var(--text-sm);
 		font-weight: var(--weight-bold);
 	}
@@ -145,7 +145,6 @@ const { standalone = false } = Astro.props;
 	.newsletter__note { margin: var(--space-3) 0 0; font-size: var(--text-sm); line-height: var(--leading-copy); }
 	.newsletter__note a { color: inherit; text-decoration: underline; }
 
-	.newsletter-form--standalone .newsletter__fields { gap: var(--space-5); }
 	.newsletter-form--standalone .newsletter__note { margin-block-start: var(--space-5); }
 
 	@container (min-width: 34rem) {

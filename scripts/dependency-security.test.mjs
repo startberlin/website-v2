@@ -42,6 +42,24 @@ test('SVGO and css-select preserve escaped delimiters and deeply nested selector
   }
 });
 
+test('SVGO resolves a patched domutils and preserves DOM traversal order', () => {
+  const svgoRequire = createRequire(astroRequire.resolve('svgo'));
+  const selectorRequire = createRequire(svgoRequire.resolve('css-select'));
+  const domRequire = createRequire(selectorRequire.resolve('domutils'));
+  const { Element, Text } = domRequire('domhandler');
+  const { findAll, textContent, removeSubsets } = selectorRequire('domutils');
+  const first = new Element('text', {}, [new Text('START')]);
+  const second = new Element('text', {}, [new Text(' Berlin')]);
+  const group = new Element('g', {}, [first, second]);
+  first.parent = second.parent = group;
+  assert.deepEqual(svgoRequire('css-select').selectAll('text', [group]), [first, second]);
+  assert.deepEqual(findAll(node => node.name === 'text', [group]), [first, second]);
+  assert.equal(textContent(group), 'START Berlin');
+  assert.deepEqual(removeSubsets([first, group, second]), [group]);
+  const semver = createRequire(require.resolve('sharp'))('semver');
+  assert.ok(semver.gte(domRequire('../package.json').version, '4.1.0'));
+});
+
 test('Astro can inline SVG styles through the patched selector parser', async () => {
   const optimizer = svgoOptimizer({ plugins: ['inlineStyles'] });
   const svg = '<svg xmlns="http://www.w3.org/2000/svg"><style>g > .accent { fill: red }</style>' +

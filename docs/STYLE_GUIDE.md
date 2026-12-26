@@ -8,7 +8,7 @@ Use [design.md](../design.md) for shared values, interaction rules and exception
 | --- | --- |
 | [Layout](../src/layouts/Layout.astro) | Every page's HTML shell, global styles, Header and Footer. Requires `seo` from the [page registry](../src/lib/seo/pages.ts). One main content region per page, with a skip link before navigation. The footer sits at the bottom on short pages. |
 | [SEOHead](../src/components/SEOHead.astro) | Search/social metadata and JSON-LD for every layout. Follow the [SEO contract](SEO.md); register routes instead of copying head tags. |
-| [Header](../src/components/Header.astro) | Shared navigation with one header row. In the compact layout, Apply Now and Jobs appear inside the open menu. Desktop links and CTAs appear when the navigation container reaches 64 rem, so enlarged text retains the compact layout. Community contains About Us, Our Members and Member Journey. Jobs remains a separate CTA on desktop and in the mobile menu. Events and Partners are direct links; Partners points to `/partners` without subitems. Disclosures expose `aria-expanded` and `aria-controls`; controls have a 44-px minimum height. The open mobile menu makes the underlying page and skip link inert. A native disclosure supplies the links without JavaScript. The Apply Now and Jobs pair keeps its filled style. Two destinations, About Us and Partners, remain reserved until their pages exist. |
+| [Header](../src/components/Header.astro) | Shared navigation with one header row. In the compact layout, Apply Now and Jobs appear inside the open menu. Desktop links and CTAs appear when the navigation container reaches 64 rem, so enlarged text retains the compact layout. Community contains About Us, Our Members and Member Journey. Jobs remains a separate CTA on desktop and in the mobile menu. Events and Partners are direct links; Partners points to `/partners` without subitems. Disclosures expose `aria-expanded` and `aria-controls`; controls have a 44-px minimum height. The open mobile menu makes the underlying page and skip link inert. A native disclosure supplies the links without JavaScript. The Apply Now and Jobs pair keeps its filled style. |
 | [AnnouncementBar](../src/components/AnnouncementBar.astro) | Full-width cyan announcement below the sticky navigation. The strip links to the footer signup. On phones its text is 0.59375 rem and its track runs in 66 seconds. From 640 px the track runs in 95 seconds. The link keeps a 44 px minimum touch target. The message stays still on keyboard focus or when the system requests reduced motion. |
 | [PartnerStrip](../src/components/PartnerStrip.astro) | Two rows of partner logos form a single link to `/partners`. The rows scroll in opposite directions when motion is enabled and wrap when reduced motion is active. |
 | [News](../src/components/News.astro) | Temporarily hidden on Home. Photo cards use overlaid copy and a horizontal desktop rail. On smaller screens the list expands in place and sends keyboard focus to the first new story. Short screens, keyboard use and reduced motion use native scrolling. |
@@ -85,6 +85,28 @@ Partners owns the shared partner inventory in `src/data/partners.ts`: name, grou
 
 [design.md](../design.md) defines the roles and allowed exceptions. Use the shared layout and control classes from [primitives.css](../src/styles/primitives.css).
 
+### Control spacing
+
+Use the 4 px scale in [tokens.css](../src/styles/tokens.css). These values assume a 16 px root font. Allow the controls to grow with text.
+
+| Placement | Token | Default |
+| --- | --- | --- |
+| Field and button minimum height | `--control-height` | 48 px |
+| Compact or icon target | `--target-min` | At least 44 × 44 px |
+| Block padding | `--control-pad-block` | 8 px |
+| Field text or icon box from the inside border | `--control-inset` | 16 px |
+| Filled or outlined button side padding | `--button-inset` | 20 px |
+| Search icon and dropdown chevron | `--control-icon` | 20 px square, vertically centred |
+| Icon to text and label to field | `--control-gap` | 8 px |
+| Text clearance on the icon side | `--control-icon-padding` | 44 px from inset + icon + gap |
+| Adjacent actions and fields | `--control-group-gap` | 12 px, 16 px from 768 px |
+
+Use `.button` for a primary action and add `.button--outline` for a secondary action. Use `.text-action` and `.icon-action` for compact actions. Keep labels readable when they wrap. Adjacent controls share a baseline. The header pair keeps its shared divider. Pagination uses compact gaps to fit its 44 px buttons. The newsletter confirmation retains its 56 px minimum.
+
+Wrap single choices in [NativeSelect for Astro](../src/components/NativeSelect.astro) or [NativeSelect for Jobs](../src/components/jobboard/NativeSelect.tsx). Put the label outside the icon wrapper. The browser handles the option list. The decorative chevron ignores pointer events, and forced colours restore the system indicator. The country picker keeps its native disclosure and checkboxes. Its text can wrap while the chevron stays in the end column. The navigation and FAQ use the same icon size. Department cards keep their circular frame and card padding.
+
+Use container widths for form columns. Jobs uses one column below 30 rem, two from 30 rem and four from 60 rem. Employer fields split from 40 rem. A saved Jobs filter whose value is no longer available displays "Unavailable" until the visitor resets it. Test long locations and the conditional salary period, then reset filters and check focus. `check:design` rejects raw selects outside the components and local overrides of shared field padding or icon positioning.
+
 ## Typography and layout
 
 Use SectionHeading for ordinary section titles and the shared reading width for long copy. Keep flexible children shrinkable and let headings and controls wrap where needed.
@@ -95,7 +117,7 @@ The trip section follows onboarding. The cards use native horizontal scrolling. 
 
 The Members board uses two separate card rows: President, Vice President and Head of Finance first, then the remaining board members. The rows use the same card sizing as the departments and wrap independently on narrow screens. No additional leadership label is shown. An optional `profileUrl` gives Board members a stretched card link with a visible focus outline; contact links remain independent targets above it. Only current Board members receive profile routes, including links from their department cards.
 
-Members filters switch to one row when their container reaches 40 rem. This preserves the search field with enlarged text instead of shrinking it to zero. Below 600 px viewport height the filter bar scrolls with the page, leaving the content reachable in landscape. A ResizeObserver and resize handler measure the sticky filter bar for the route's keyboard/anchor scroll offset, so wrapping and orientation changes keep focused cards below the visible sticky bars.
+Members filters switch to one row when their container reaches 40 rem. The bar scrolls with the page when it takes more than one third of the viewport height or the viewport is at most 600 px tall. A ResizeObserver and resize handler measure the sticky filter bar for the route's keyboard and anchor scroll offset.
 
 Board detail titles use `--type-hero-detail`. Portraits keep their existing square crop and never request pixels beyond the 256-px source. The portrait's sticky parent spans only the introduction so the photograph leaves at least the following section's padding before the left CV labels. Its top offset uses `--header-height` plus `--space-10`. Extra reading width stays inside the common page container. Projects with the same URL as an existing experience entry are shown once. Projects & interests is not a separate section. The complete quote block is removed, including its labels and placeholders; Jannik's model-ranking entry is omitted at his request. His Founder period follows LinkedIn. All profile content is server-rendered; no profile-specific client JavaScript is needed. Profiles have no visible breadcrumbs and therefore publish no breadcrumb schema. Public profiles with an introduction can join the production sitemap; previews remain noindex.
 
